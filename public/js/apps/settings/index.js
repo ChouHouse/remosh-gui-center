@@ -1,7 +1,8 @@
 // 設定: categories on the left, their options on the right. 儲存 writes
 // ~/.remosh-gui/setting.inv-remosh_gui-config on the SSH host (see core/settings.js).
 //
-// To add a category, push another entry to CATEGORIES: { id, label, render }.
+// To add a category, push another entry to CATEGORIES: { id, label, render },
+// with `group` when it belongs under a heading (桌面 or 平板; the others apply to both).
 // render(draft, changed) returns the pane's element; it edits `draft` in place
 // and calls changed() after every edit.
 import './i18n.js'; // this app's texts in the other languages
@@ -18,6 +19,7 @@ import { createWindow } from '../../shell/wm.js';
 import { registerApp, listApps, useAppStyle } from '../../shell/apps.js';
 import { fmtSize } from '../../core/format.js';
 import { setTaskbar } from '../../shell/taskbar.js';
+import { setTabletLayout } from '../../shell/tablet/layout.js';
 import { COLORS, systemColor, MODES, setColor, setMode, setControls, uploadWallpaper, useWallpaper, clearWallpaper, wallpaperUrl } from '../../shell/style.js';
 import { tt, tm, LANGS } from '../../core/i18n.js';
 
@@ -38,7 +40,7 @@ const segmented = (id, label, options, value, onPick) =>
     }, tt(text))));
 
 // Categories whose changes apply and save at once (the others wait for 儲存).
-const LIVE = ['system', 'style', 'taskbar'];
+const LIVE = ['system', 'style', 'taskbar', 'tablet'];
 
 const CATEGORIES = [
   {
@@ -181,26 +183,6 @@ const CATEGORIES = [
     },
   },
   {
-    id: 'taskbar',
-    label: tm('工作列'),
-    render(draft) {
-      const t = draft.taskbar;
-      const autoHide = h('input', { type: 'checkbox', id: 'tb-autohide', class: 'switch', role: 'switch', 'aria-label': tt('自動隱藏'), checked: t.autoHide });
-      autoHide.addEventListener('change', () => setTaskbar({ autoHide: autoHide.checked }).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true)));
-      return h('div', null,
-        h('h2', null, tt('工作列')),
-        h('p', { class: 'set-desc' }, tt('變更會立即套用。')),
-        row(tt('自動隱藏'), tt('滑鼠移到畫面底部才出現'), autoHide),
-        row(tt('大小'), '', segmented('tb-size', tt('大小'), [['small', tt('小')], ['medium', tt('中')], ['large', tt('大')]], t.size, (size) => setTaskbar({ size }))),
-        row(tt('項目顯示'), '', segmented('tb-labels', tt('項目顯示'), [[true, tt('圖示與文字')], [false, tt('只顯示圖示')]], t.labels, (labels) => setTaskbar({ labels }))),
-        row(tt('樣式'), '', segmented('tb-float', tt('樣式'), [[false, tt('貼齊底部')], [true, tt('懸浮')]], t.float, (float) => setTaskbar({ float }))),
-        row(tt('對齊'), '', segmented('tb-align', tt('對齊'), [['left', tt('靠左')], ['center', tt('置中')]], t.align, (align) => setTaskbar({ align }))),
-        row(tt('合併視窗'), tt('同一個應用程式的視窗合成一個項目'), segmented('tb-group', tt('合併視窗'), [[false, tt('不合併')], [true, tt('合併')]], t.group, (group) => setTaskbar({ group }))),
-        row(tt('工作區按鈕'), tt('也可以連按兩下 Tab 叫出工作區'), segmented('tb-ws', tt('工作區按鈕'), [[true, tt('顯示')], [false, tt('隱藏')]], t.workspaces, (workspaces) => setTaskbar({ workspaces }))),
-        row(tt('時間'), '', segmented('tb-clock', tt('時間'), [[true, tt('顯示')], [false, tt('隱藏')]], t.clock, (clock) => setTaskbar({ clock }))));
-    },
-  },
-  {
     id: 'account',
     label: tm('帳號'),
     render() {
@@ -279,6 +261,42 @@ const CATEGORIES = [
       return box;
     },
   },
+  {
+    id: 'taskbar',
+    group: tm('桌面'),
+    label: tm('工作列'),
+    render(draft) {
+      const t = draft.taskbar;
+      const autoHide = h('input', { type: 'checkbox', id: 'tb-autohide', class: 'switch', role: 'switch', 'aria-label': tt('自動隱藏'), checked: t.autoHide });
+      autoHide.addEventListener('change', () => setTaskbar({ autoHide: autoHide.checked }).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true)));
+      return h('div', null,
+        h('h2', null, tt('工作列')),
+        h('p', { class: 'set-desc' }, tt('變更會立即套用。')),
+        row(tt('自動隱藏'), tt('滑鼠移到畫面底部才出現'), autoHide),
+        row(tt('大小'), '', segmented('tb-size', tt('大小'), [['small', tt('小')], ['medium', tt('中')], ['large', tt('大')]], t.size, (size) => setTaskbar({ size }))),
+        row(tt('項目顯示'), '', segmented('tb-labels', tt('項目顯示'), [[true, tt('圖示與文字')], [false, tt('只顯示圖示')]], t.labels, (labels) => setTaskbar({ labels }))),
+        row(tt('樣式'), '', segmented('tb-float', tt('樣式'), [[false, tt('貼齊底部')], [true, tt('懸浮')]], t.float, (float) => setTaskbar({ float }))),
+        row(tt('對齊'), '', segmented('tb-align', tt('對齊'), [['left', tt('靠左')], ['center', tt('置中')]], t.align, (align) => setTaskbar({ align }))),
+        row(tt('合併視窗'), tt('同一個應用程式的視窗合成一個項目'), segmented('tb-group', tt('合併視窗'), [[false, tt('不合併')], [true, tt('合併')]], t.group, (group) => setTaskbar({ group }))),
+        row(tt('工作區按鈕'), tt('也可以連按兩下 Tab 叫出工作區'), segmented('tb-ws', tt('工作區按鈕'), [[true, tt('顯示')], [false, tt('隱藏')]], t.workspaces, (workspaces) => setTaskbar({ workspaces }))),
+        row(tt('時間'), '', segmented('tb-clock', tt('時間'), [[true, tt('顯示')], [false, tt('隱藏')]], t.clock, (clock) => setTaskbar({ clock }))));
+    },
+  },
+  {
+    id: 'tablet-home',
+    group: tm('平板'),
+    label: tm('桌面'),
+    render(draft) {
+      const t = draft.tablet;
+      const save = (change) => setTabletLayout(change);
+      return h('div', null,
+        h('h2', null, tt('平板的桌面')),
+        h('p', { class: 'set-desc' }, tt('平板模式主畫面上的圖示排列方式。變更會立即套用。')),
+        row(tt('圖示大小'), '', segmented('tb-home-size', tt('圖示大小'), [['small', tt('小')], ['medium', tt('中')], ['large', tt('大')]], t.iconSize, (iconSize) => save({ iconSize }))),
+        row(tt('排列順序'), tt('依類型：資料夾、應用程式、捷徑，然後是檔案'), segmented('tb-home-sort', tt('排列順序'), [['name', tt('名稱')], ['kind', tt('類型')], ['date', tt('修改時間')]], t.sort, (sort) => save({ sort }))),
+        row(tt('名稱'), tt('圖示底下的名稱'), segmented('tb-home-labels', tt('名稱'), [[true, tt('顯示')], [false, tt('隱藏')]], t.labels, (labels) => save({ labels }))));
+    },
+  },
 ];
 
 let win = null;
@@ -316,8 +334,11 @@ function openSettings(args) {
   };
   const show = (cat) => {
     active = cat;
-    nav.replaceChildren(...CATEGORIES.map((c) =>
-      h('button', { type: 'button', class: c === active ? 'current' : '', 'aria-current': c === active ? 'page' : null, onclick: () => show(c) }, tt(c.label))));
+    // a heading before the first category of each group: 「桌面 ────」, 「平板 ────」
+    nav.replaceChildren(...CATEGORIES.flatMap((c, i) => [
+      c.group && c.group !== CATEGORIES[i - 1]?.group ? h('div', { class: 'set-group', role: 'presentation' }, h('span', null, tt(c.group))) : null,
+      h('button', { type: 'button', class: c === active ? 'current' : '', 'data-cat': c.id, 'aria-current': c === active ? 'page' : null, onclick: () => show(c) }, tt(c.label)),
+    ]).filter(Boolean));
     pane.replaceChildren(cat.render(draft, refresh));
   };
   saveBtn.addEventListener('click', async () => {

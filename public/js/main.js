@@ -14,6 +14,7 @@ import './shell/preview.js';
 import './shell/navigation.js';
 import './shell/desktop-icons.js';
 import './shell/fullscreen.js';
+import './shell/tablet/index.js';
 import { initStartMenu } from './shell/start-menu.js';
 import { initLogin } from './shell/login.js';
 import { ensureGate } from './shell/gate.js';

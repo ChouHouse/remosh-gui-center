@@ -41,6 +41,13 @@ const DEFAULTS = {
   start: {
     pinned: null, // app ids pinned to the start menu, in order; null = every app
   },
+  tablet: {
+    // the home screen of tablet mode (shell/tablet); whether a browser is in
+    // tablet mode is kept in that browser, not here
+    iconSize: 'medium', // 'small' | 'medium' | 'large'
+    sort: 'name', // 'name' | 'kind' (folders, apps, shortcuts, files) | 'date' (newest first)
+    labels: true, // names under the icons
+  },
   style: {
     mode: 'auto', // 'auto' (follow the device), 'light' or 'dark'
     controls: 'left', // which end of the title bar holds close / minimise / maximise
@@ -79,6 +86,11 @@ function normalise(obj) {
         : null,
     },
     style: normaliseStyle(obj?.style),
+    tablet: {
+      iconSize: ['small', 'medium', 'large'].includes(obj?.tablet?.iconSize) ? obj.tablet.iconSize : DEFAULTS.tablet.iconSize,
+      sort: ['name', 'kind', 'date'].includes(obj?.tablet?.sort) ? obj.tablet.sort : DEFAULTS.tablet.sort,
+      labels: obj?.tablet?.labels !== false,
+    },
     taskbar: {
       autoHide: obj?.taskbar?.autoHide === true,
       size: ['small', 'medium', 'large'].includes(obj?.taskbar?.size) ? obj.taskbar.size : DEFAULTS.taskbar.size,

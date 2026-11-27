@@ -189,6 +189,7 @@ async function load(force) {
     listed = signature;
     items = next;
     render();
+    emit('desktop:items');
   } catch {
     /* keep what is shown; the next round tries again */
   }
@@ -411,4 +412,13 @@ on('session:end', () => {
   clearTimeout(saveTimer);
   resolved.clear();
   render();
+  emit('desktop:items');
 });
+
+// ---- for the tablet home screen (shell/tablet/home.js), which shows the same
+// icons in its own grid. Each item: { entry, path, label, icon, kind, shortcut };
+// 'desktop:items' is emitted whenever the list changes.
+export const desktopItems = () => items;
+export const openDesktopItem = (it) => open(it);
+export const removeDesktopItems = (list) => remove(list);
+export const isFolderItem = (it) => isDir(it.entry);

@@ -11,7 +11,10 @@ export const setActiveTitle = (t) => {
 };
 // workspaces: ids in display order; ws: the one on screen. Every window
 // belongs to one workspace; the others' windows and taskbar entries are hidden.
-export const wm = { wins: [], z: 10, focused: null, cascade: 0, workspaces: [1], ws: 1, nextWs: 2 };
+// tablet: set by shell/tablet/mode.js. Windows then fill the screen one at a time:
+// no moving, resizing or maximising, and nothing comes forward by itself when
+// the one in front is closed or minimised (the home screen shows instead).
+export const wm = { wins: [], z: 10, focused: null, cascade: 0, workspaces: [1], ws: 1, nextWs: 2, tablet: false };
 export const MAX_WORKSPACES = 5;
 
 // Called after a window opens, closes, is minimised or takes the focus.
@@ -158,15 +161,15 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
     if (wm.focused !== win) win.focus();
   }, true);
   bar.addEventListener('dblclick', (ev) => {
-    if (!ev.target.closest('.traffic, .win-tools button')) win.toggleMax();
+    if (!wm.tablet && !ev.target.closest('.traffic, .win-tools button')) win.toggleMax();
   });
   bar.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0 || ev.target.closest('.traffic, .win-tools button')) return;
+    if (wm.tablet || ev.button !== 0 || ev.target.closest('.traffic, .win-tools button')) return;
     dragRect(ev, win, 'move');
   });
   for (const handle of win.el.querySelectorAll('.rs')) {
     handle.addEventListener('pointerdown', (ev) => {
-      if (ev.button === 0) dragRect(ev, win, handle.dataset.dir);
+      if (ev.button === 0 && !wm.tablet) dragRect(ev, win, handle.dataset.dir);
     });
   }
 
@@ -177,6 +180,7 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
 }
 
 export function focusTop() {
+  if (wm.tablet) return;
   const next = wm.wins.filter((w) => !w.minimized && w.workspace === wm.ws).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
   if (next) next.focus();
 }

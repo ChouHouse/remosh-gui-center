@@ -1,0 +1,193 @@
+// The tablet dock, always at the bottom, in three parts:
+//   pinned apps | the three apps used most recently | 桌面模式, 多工, 應用程式庫
+// Pinned apps are the taskbar's pinned launchers (設定 shares them with the
+// desktop), or a few everyday apps while none are pinned. A pinned app that is
+// running gets a dot instead of a second icon. Tapping the app in front again
+// goes back to the home screen.
+//   多工: every open app as a card; tap one to go to it, × to close it, an
+//         empty spot for the home screen.
+//   應用程式庫: every app, with a search box, the account and 登出.
+import { $, h } from '../../core/dom.js';
+import { on } from '../../core/events.js';
+import { conn } from '../../core/rpc.js';
+import { getSettings } from '../../core/settings.js';
+import { tt, tm, translateDom } from '../../core/i18n.js';
+import { wm, winLayer, onWindowsChange } from '../wm.js';
+import { listApps, getApp, launchApp, missingFor } from '../apps.js';
+import { cloneWindow, copyScroll } from '../preview.js';
+import { hostLabel } from '../sessions.js';
+import { logout } from '../desktop.js';
+import { isTablet, setTablet } from './mode.js';
+
+const EVERYDAY = ['files', 'editor', 'terminal', 'settings'];
+const RECENT = 3;
+const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  desktop: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>'),
+  switcher: svg('<rect x="3" y="7" width="12" height="13" rx="2"/><path d="M7 4h10a2 2 0 0 1 2 2v10"/>'),
+  library: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>'),
+};
+
+// ---- which app a window is, and which windows were used last
+const appOf = (win) => listApps().find((app) => app.name === win.el.dataset.app) || null;
+let order = []; // windows, the one used most recently first
+onWindowsChange(() => {
+  order = order.filter((w) => wm.wins.includes(w));
+  for (const w of wm.wins) if (!order.includes(w)) order.push(w);
+  if (wm.focused) order = [wm.focused, ...order.filter((w) => w !== wm.focused)];
+  render();
+  if (!switcher.hidden) showSwitcher(); // a window closed or opened meanwhile
+});
+const windowsOf = (id) => order.filter((w) => appOf(w)?.id === id);
+const pinnedIds = () => {
+  const ids = getSettings().taskbar.pinned.filter((id) => getApp(id));
+  return ids.length ? ids : EVERYDAY.filter((id) => getApp(id));
+};
+
+function goHome() {
+  wm.focused?.minimize();
+}
+
+// Tap on an app in the dock: back to its last window, home if it is in front, or start it.
+function openApp(id) {
+  const win = windowsOf(id)[0];
+  if (!win) return launchApp(id);
+  if (wm.focused === win) return goHome();
+  win.focus();
+}
+
+// ---- the dock
+const pins = h('div', { class: 'td-part td-pins' });
+const recent = h('div', { class: 'td-part td-recent' });
+const tool = (cls, label, icon, run) => h('button', { type: 'button', class: 'td-btn ' + cls, title: label, 'aria-label': label, 'data-i18n-title': label, 'data-i18n-aria-label': label, html: icon, onclick: run });
+const tools = h('div', { class: 'td-part td-tools' },
+  tool('td-desktop', tm('桌面模式'), ICON.desktop, () => setTablet(false)),
+  tool('td-switcher', tm('多工'), ICON.switcher, () => (switcher.hidden ? showSwitcher() : hideOverlays())),
+  tool('td-library', tm('應用程式庫'), ICON.library, () => (library.hidden ? showLibrary() : hideOverlays())));
+const dock = h('nav', { id: 'tablet-dock', 'aria-label': tm('Dock'), 'data-i18n-aria-label': tm('Dock') }, pins, h('span', { class: 'td-sep' }), recent, h('span', { class: 'td-sep' }), tools);
+$('#dock').after(dock);
+
+const appButton = (app, { running }) =>
+  h('button', {
+    type: 'button',
+    class: 'td-app' + (running ? ' running' : '') + (wm.focused && appOf(wm.focused)?.id === app.id ? ' front' : '') + (missingFor(app).length ? ' needs' : ''),
+    'data-app': app.id,
+    title: tt(app.name),
+    'aria-label': tt(app.name),
+    onclick: () => {
+      hideOverlays();
+      openApp(app.id);
+    },
+  }, h('span', { class: 'ico', html: app.icon() }));
+
+function render() {
+  const pinned = pinnedIds();
+  pins.replaceChildren(...pinned.map((id) => appButton(getApp(id), { running: windowsOf(id).length > 0 })));
+  const others = [];
+  for (const w of order) {
+    const app = appOf(w);
+    if (app && !pinned.includes(app.id) && !others.includes(app)) others.push(app);
+  }
+  recent.replaceChildren(...others.slice(0, RECENT).map((app) => appButton(app, { running: true })));
+  recent.hidden = !recent.children.length;
+  recent.previousElementSibling.hidden = recent.hidden; // no empty part between two separators
+}
+
+// ---- overlays (多工 and 應用程式庫)
+const switcher = h('div', { id: 'tablet-switcher', class: 'tablet-overlay', hidden: true });
+const library = h('div', { id: 'tablet-library', class: 'tablet-overlay', hidden: true });
+$('#windows').append(switcher, library);
+
+function hideOverlays() {
+  switcher.hidden = true;
+  library.hidden = true;
+  switcher.replaceChildren(); // the copies of the windows are not kept
+}
+
+const CARD_W = 300;
+function showSwitcher() {
+  library.hidden = true;
+  const area = winLayer.getBoundingClientRect();
+  const scale = Math.min(CARD_W / area.width, 1);
+  const cards = order.map((win) => {
+    const copy = cloneWindow(win, { width: area.width, height: area.height, scale });
+    copy.classList.add('focused'); // shown as it looks in front, not hidden
+    const stage = h('div', { class: 'ts-stage' }, copy);
+    Object.assign(stage.style, { width: Math.round(area.width * scale) + 'px', height: Math.round(area.height * scale) + 'px' });
+    const card = h('div', { class: 'ts-card', 'data-app': appOf(win)?.id || '' },
+      h('div', { class: 'ts-title' },
+        h('span', { class: 'ico', html: win.dockEl.querySelector('.ico').innerHTML }),
+        h('span', { class: 'lbl' }, win.title),
+        h('button', { type: 'button', class: 'ts-close', title: tt('關閉'), 'aria-label': tt('關閉'), onclick: async (ev) => {
+          ev.stopPropagation();
+          await win.close(); // asks first when there is unsaved work; the list redraws itself
+        } }, '×')),
+      stage);
+    card.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      hideOverlays();
+      win.focus();
+    });
+    return { card, win, copy };
+  });
+  switcher.replaceChildren(cards.length
+    ? h('div', { class: 'ts-row' }, cards.map((c) => c.card))
+    : h('div', { class: 'ts-empty' }, tt('沒有開啟的應用程式')));
+  switcher.hidden = false;
+  for (const c of cards) copyScroll(c.win, c.copy);
+}
+// an empty spot: the home screen, as on a phone
+switcher.addEventListener('click', () => {
+  hideOverlays();
+  goHome();
+});
+
+const search = h('input', { type: 'search', class: 'tl-search', placeholder: tm('搜尋應用程式'), 'data-i18n-placeholder': tm('搜尋應用程式'), 'aria-label': tm('搜尋應用程式'), 'data-i18n-aria-label': tm('搜尋應用程式') });
+const appGrid = h('div', { class: 'tl-grid' });
+const who = h('span', { class: 'tl-who' });
+const libraryBox = h('div', { class: 'tl-box' },
+  h('div', { class: 'tl-head' }, search, who,
+    h('button', { type: 'button', class: 'tl-logout', 'data-i18n': tm('登出'), onclick: () => {
+      hideOverlays();
+      logout();
+    } }, tm('登出'))),
+  appGrid);
+library.append(libraryBox);
+library.addEventListener('click', (ev) => ev.target === library && hideOverlays());
+libraryBox.addEventListener('click', (ev) => ev.stopPropagation());
+
+function paintLibrary() {
+  const q = search.value.trim().toLowerCase();
+  const apps = listApps().filter((app) => app.startMenu && (!q || tt(app.name).toLowerCase().includes(q) || app.id.includes(q)));
+  appGrid.replaceChildren(...(apps.length ? apps.map((app) =>
+    h('button', { type: 'button', class: 'tl-app' + (missingFor(app).length ? ' needs' : ''), 'data-app': app.id, onclick: () => {
+      hideOverlays();
+      openApp(app.id);
+    } }, h('span', { class: 'ico', html: app.icon() }), h('span', { class: 'name' }, tt(app.name))))
+    : [h('div', { class: 'tl-none' }, tt('找不到應用程式'))]));
+}
+search.addEventListener('input', paintLibrary);
+
+function showLibrary() {
+  hideOverlays();
+  search.value = '';
+  who.textContent = conn.info ? hostLabel(conn.info) : '';
+  paintLibrary();
+  library.hidden = false;
+}
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && isTablet() && (!switcher.hidden || !library.hidden)) hideOverlays();
+});
+translateDom(dock);
+translateDom(library);
+on('settings:changed', render);
+on('apps:requirements', render);
+on('lang:changed', render);
+on('tablet:changed', hideOverlays);
+on('session:end', () => {
+  hideOverlays();
+  order = [];
+  render();
+});
+render();

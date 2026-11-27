@@ -14,7 +14,8 @@ module.exports = {
     };
     await sw.waitFor();
     check((await sw.locator('.titlebar .ttext').textContent()) === '設定', 'settings window opens from the start menu');
-    check((await sw.locator('.set-nav button').allTextContents()).join() === '系統,動畫,樣式,工作列,帳號', 'settings categories');
+    check((await sw.locator('.set-nav button').allTextContents()).join() === '系統,動畫,樣式,帳號,工作列,桌面' && (await sw.locator('.set-nav .set-group').allTextContents()).join() === '桌面,平板',
+      'settings categories: the shared ones, then 桌面 (工作列) and 平板 (桌面) under their headings', (await sw.locator('.set-nav').innerText()).replace(/\n/g, '|'));
     await page.locator('.set-nav button', { hasText: '動畫' }).click();
     check(await page.isChecked('#set-anim-enabled') && (await page.inputValue('#set-anim-speed')) === 'normal', 'defaults: animations on, normal speed');
     check(await page.isDisabled('#set-save'), 'nothing to save yet');
@@ -334,7 +335,7 @@ module.exports = {
       check(await waitSetting((st) => st.system?.lang === 'en'), 'the language is saved with the settings');
       await page.waitForFunction(() => document.documentElement.lang === 'en');
       await sw.locator('.set-nav button', { hasText: 'System' }).waitFor();
-      check((await navText()) === 'System,Animation,Style,Taskbar,Account' && (await sw.locator('.set-main h2').textContent()) === 'System', 'English: the settings window switches at once', await navText());
+      check((await navText()) === 'System,Animation,Style,Account,Taskbar,Desktop' && (await sw.locator('.set-nav .set-group').allTextContents()).join() === 'Desktop,Tablet' && (await sw.locator('.set-main h2').textContent()) === 'System', 'English: the settings window switches at once', await navText());
       check((await page.getAttribute('#start-btn', 'title')) === 'Menu' && (await page.getAttribute('#show-desktop', 'title')) === 'Show desktop', 'the taskbar\'s own texts follow');
       await page.click('#start-btn');
       await page.waitForSelector('#start-menu:not([hidden])');

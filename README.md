@@ -85,6 +85,7 @@ public/
     shell/              wm (windows), menubar, context-menu, drag, file-drop, shortcuts, terminal-view (a shell in an element),
                         desktop-icons, login, gate, start-menu, clock, style, fullscreen,
                         desktop, apps (registry), file-open (「用 … 開啟」)
+      tablet/           平板模式: mode (on/off, per browser), home (icon grid, edit mode), dock (+ 多工, 應用程式庫), windows (one app full screen)
     apps/               one folder per app: index.js, icon.js, style.css, i18n.js (its texts in English and Japanese)
       files/            檔案櫃
       editor/           Procoder: windows with tabs, a file tree and a terminal panel (index.js, window.js, tree.js, terminal-panel.js, welcome.js, prefs.js, monaco.js, modules.js)
@@ -209,6 +210,17 @@ On a narrow screen only the form is shown.
   stays connected; signed-in users are listed on the user card and at the bottom
   left of the login screen, and one click switches back without a password.
   Each extra user is the same page in a full-size frame (`shell/sessions.js`).
+- **平板模式** (tablet mode): 開始 › the user card › 平板模式; the dock's 桌面模式
+  button goes back. This browser remembers which mode it is in. Apps fill the
+  screen one at a time; the thin strip at the top pulls their title bar down
+  (close, back home, the app's own tools). The home screen shows the desktop's
+  icons in a grid (設定 › 平板 › 桌面: icon size, order, names); a tap opens
+  one. Hold the screen or an icon for edit mode, then drag an icon onto the
+  trash at the top to delete it. The dock: pinned apps (the taskbar's, or a few
+  everyday ones) | the three apps used last | 桌面模式, 多工 (the open apps as
+  cards: tap to go there, × to close, an empty spot for home) and 應用程式庫
+  (every app, search, the account and 登出). Tapping the app in front again
+  goes home.
 - **Desktop**: shows whatever is in `~/.remosh-gui/desktop`. New icons fill
   columns from the top left; an icon dragged to another grid cell stays there
   (positions are an array of `{ name, col, row }` in
