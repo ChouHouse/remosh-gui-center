@@ -27,9 +27,19 @@ module.exports = {
     const shown = (sel) => page.locator(sel).isVisible();
 
     // switching it on from the user card
-    await page.click('#start-btn');
-    await page.click('#sm-user');
-    await page.click('#sm-tablet');
+    const toTablet = async () => {
+      await page.click('#start-btn');
+      await page.click('#sm-user');
+      await page.click('#sm-tablet');
+      await page.locator('.modal h2').waitFor();
+    };
+    await toTablet();
+    check((await page.locator('.modal h2').textContent()) === '切換到平板模式？' && (await page.locator('.modal .btns button').allTextContents()).join() === '取消,切換',
+      '平板模式 asks first');
+    await page.locator('.modal button', { hasText: '取消' }).click();
+    check(!(await page.evaluate(() => document.documentElement.classList.contains('tablet'))), '取消 keeps the desktop');
+    await toTablet();
+    await page.locator('.modal button', { hasText: '切換' }).click();
     await page.waitForFunction(() => document.documentElement.classList.contains('tablet'));
     check(await shown('#tablet-dock') && !(await shown('#dock')) && !(await shown('#start-menu')), '平板模式 on the user card: the tablet dock replaces the taskbar');
     check((await page.evaluate(() => localStorage.getItem('sshdesk.tablet'))) === 'true', 'the mode is remembered in this browser');
@@ -50,29 +60,35 @@ module.exports = {
     check((await page.locator('#tablet-dock .td-tools .td-btn').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).join() === '桌面模式,多工,應用程式庫',
       'and ends with 桌面模式, 多工 and 應用程式庫');
 
-    // an app fills the screen; the strip at the top brings its title bar down
+    // an app fills the screen, with its title bar at the top; it grows in
+    // (animations follow 設定 › 動畫: when they are off, nothing moves)
+    const animOn = (await page.evaluate(() => import('/js/core/settings.js').then((m) => m.animationMs()))) > 0;
     await page.click('#tablet-dock .td-pins .td-app[data-app="files"]');
     const fwin = page.locator('#windows > .win.focused[data-app="檔案櫃"]');
     await fwin.waitFor();
-    await sleep(300);
+    const grow = await fwin.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration]);
+    check(grow[0] === 'tb-open' && (animOn ? grow[1] !== '0s' : grow[1] === '0s'), 'an app coming to the front grows in (an animation, as long as 設定 › 動畫 says)', grow.join());
+    await sleep(600);
     const fb = await fwin.boundingBox();
     const wa = await winArea();
     check(Math.abs(fb.x - wa.x) < 1 && Math.abs(fb.y - wa.y) < 1 && Math.abs(fb.width - wa.width) < 1 && Math.abs(fb.height - wa.height) < 1, 'an app fills the whole screen above the dock');
-    const barTop = async () => (await fwin.locator('.titlebar').boundingBox())?.y ?? -999;
-    check((await barTop()) < wa.y - 5, 'its title bar is tucked away above the top');
-    check(await shown('#tablet-pull'), 'leaving a strip at the top to pull it down');
-    await page.click('#tablet-pull');
-    await sleep(350);
-    check(Math.abs((await barTop()) - wa.y) < 2 && await fwin.locator('.traffic .close').isVisible() && !(await fwin.locator('.traffic .max').isVisible()),
-      'a tap on the strip brings the title bar down: close is there, maximise is not');
-    await fwin.locator('.win-body').click({ position: { x: 300, y: 200 } });
-    await sleep(350);
-    check((await barTop()) < wa.y - 5, 'a tap in the app puts it away');
+    const tbar = await fwin.locator('.titlebar').boundingBox();
+    check(Math.abs(tbar.y - wa.y) < 1 && await fwin.locator('.traffic .close').isVisible() && await fwin.locator('.traffic .min').isVisible() && !(await fwin.locator('.traffic .max').isVisible()),
+      'its title bar stays at the top: close and back home, no maximise');
+    await page.mouse.move(tbar.x + tbar.width / 2, tbar.y + tbar.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(tbar.x + tbar.width / 2 + 120, tbar.y + 140, { steps: 5 });
+    await page.mouse.up();
+    const fbMoved = await fwin.boundingBox();
+    check(Math.abs(fbMoved.x - wa.x) < 1 && Math.abs(fbMoved.y - wa.y) < 1, 'dragging the title bar does not move it');
     check(await page.locator('#tablet-dock .td-app[data-app="files"]').evaluate((el) => el.classList.contains('running') && el.classList.contains('front')), 'the pinned app shows that it runs and is in front');
 
     // tapping the app in front again: home
     await page.click('#tablet-dock .td-pins .td-app[data-app="files"]');
     await page.waitForFunction(() => !document.querySelector('#windows > .win.focused'));
+    const leaving = await page.evaluate(() => [document.querySelector('#windows > .win[data-app="檔案櫃"]').classList.contains('tb-leave'), document.querySelector('#tablet-home').classList.contains('tb-back')]);
+    check(leaving.join() === (animOn ? 'true,true' : 'false,false'), 'going home: the app shrinks away and the icons come up (animations)', leaving.join());
+    await sleep(600);
     check(await page.locator('#tablet-home .th-item').first().isVisible(), 'tapping the app in front again goes back to the home screen');
 
     // 應用程式庫: search, open
@@ -157,6 +173,9 @@ module.exports = {
       'ordered by kind: folders, apps, then files');
     // back to the desktop
     await page.click('#tablet-dock .td-desktop');
+    await page.locator('.modal h2', { hasText: '切換到桌面模式？' }).waitFor();
+    check(true, '桌面模式 asks first too');
+    await page.locator('.modal button', { hasText: '切換' }).click();
     await page.waitForFunction(() => !document.documentElement.classList.contains('tablet'));
     check(await shown('#dock') && !(await shown('#tablet-dock')) && (await page.evaluate(() => localStorage.getItem('sshdesk.tablet'))) === 'false', '桌面模式 in the dock goes back to the desktop, and that is remembered');
     // what was sent home is minimised on the taskbar; brought back, it is an ordinary window

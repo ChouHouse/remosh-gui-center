@@ -1,37 +1,30 @@
-// Apps in tablet mode fill the screen, one at a time (the CSS in tablet.css
-// does the sizing; wm.tablet stops moving and resizing). Their title bar is
-// tucked away above the top edge; the thin strip left at the top brings it
-// down (title, the app's own tools, close and back to the home screen), and a
-// tap in the app puts it away again.
-import { $, h } from '../../core/dom.js';
-import { tm, translateDom } from '../../core/i18n.js';
+// Apps in tablet mode fill the screen, one at a time; tablet.css does the
+// sizing and wm.tablet stops moving and resizing. The title bar stays at the
+// top as usual (close, back to the home screen, the app's own tools).
+//
+// The animations when the app in front changes: the new one grows in (CSS,
+// on .focused), the one leaving shrinks away (.tb-leave, added here for as
+// long as the animation runs), and going home brings the icons in (.tb-back).
+// Their length follows 設定 › 動畫; with animations off nothing moves.
+import { $ } from '../../core/dom.js';
+import { animationMs } from '../../core/settings.js';
 import { wm, onWindowsChange } from '../wm.js';
 
-const pull = h('button', { type: 'button', id: 'tablet-pull', title: tm('顯示標題列'), 'aria-label': tm('顯示標題列'), 'data-i18n-title': tm('顯示標題列'), 'data-i18n-aria-label': tm('顯示標題列') }, h('span', { class: 'grip' }));
-$('#windows').append(pull);
-translateDom(pull);
-
-let barFor = null; // the window whose title bar is down
-const tuck = () => {
-  barFor?.el.classList.remove('bar-out');
-  barFor = null;
+let last = null; // the window that was in front
+const flash = (el, cls) => {
+  const ms = animationMs();
+  if (!ms) return;
+  el.classList.remove(cls);
+  void el.offsetWidth; // start again when it is still running
+  el.classList.add(cls);
+  clearTimeout(el[`_${cls}`]);
+  el[`_${cls}`] = setTimeout(() => el.classList.remove(cls), ms + 40);
 };
 
-pull.addEventListener('click', () => {
-  const win = wm.focused;
-  if (!win) return;
-  if (barFor === win) return tuck();
-  tuck();
-  barFor = win;
-  win.el.classList.add('bar-out');
-});
-// a tap in the app puts the bar away
-$('#windows').addEventListener('pointerdown', (ev) => {
-  if (barFor && !ev.target.closest('.titlebar, #tablet-pull')) tuck();
-}, true);
-
 onWindowsChange(() => {
-  if (barFor && (wm.focused !== barFor || !wm.wins.includes(barFor))) tuck();
-  pull.hidden = !wm.focused;
+  const prev = last;
+  last = wm.focused;
+  if (!wm.tablet || prev === wm.focused) return;
+  if (prev && wm.wins.includes(prev)) flash(prev.el, 'tb-leave');
+  if (!wm.focused) flash($('#tablet-home'), 'tb-back');
 });
-pull.hidden = true;

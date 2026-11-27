@@ -1,28 +1,17 @@
 /* ---------- tablet mode (shell/tablet): html.tablet ---------- */
-#tablet-dock, #tablet-home, #tablet-pull, .tablet-overlay { display: none; }
+#tablet-dock, #tablet-home, .tablet-overlay { display: none; }
 html.tablet :is(#dock, #start-menu, #desktop-icons) { display: none !important; }
 html.tablet #tablet-dock, html.tablet #tablet-home { display: flex; }
-html.tablet #tablet-pull:not([hidden]) { display: block; }
 html.tablet .tablet-overlay:not([hidden]) { display: flex; }
 
-/* Apps fill the screen, one at a time. A thin band stays free at the top: the
-   strip there brings the title bar down. */
+/* Apps fill the screen, one at a time; the title bar stays at the top. */
 html.tablet #windows > .win {
   left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
   border-radius: 0; border-width: 0; box-shadow: none; transition: none;
-  background: var(--surface-2);
 }
 html.tablet #windows > .win:not(.focused) { visibility: hidden; }
 html.tablet #windows > .win :is(.rs, .traffic .max) { display: none; }
-html.tablet #windows > .win > .win-body { margin-top: 14px; background: var(--surface); }
-html.tablet #windows > .win > .titlebar {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 3; opacity: 1;
-  transform: translateY(-100%); transition: transform var(--anim, .2s) ease;
-}
-html.tablet #windows > .win.bar-out > .titlebar { transform: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
-#tablet-pull { position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 100000; padding: 0; border: 0; background: transparent; cursor: pointer; }
-#tablet-pull .grip { display: block; width: 72px; height: 5px; margin: 4px auto 0; border-radius: 3px; background: var(--muted); opacity: .55; }
-#tablet-pull:hover .grip { opacity: .9; }
+html.tablet #windows > .win > .titlebar { cursor: default; }
 
 /* ---- home screen */
 #tablet-home {
@@ -111,4 +100,31 @@ html.tablet #windows > .win.bar-out > .titlebar { transform: none; box-shadow: 0
   .td-app, .td-btn { width: 46px; height: 46px; }
   .td-app .ico { width: 38px; height: 38px; }
   #tablet-home { padding: 18px 14px 12px; }
+}
+
+/* ---- animations. Their length is --anim (設定 › 動畫; 0ms when they are off). */
+/* an app coming to the front grows in; the one leaving shrinks away (shell/tablet/windows.js) */
+html.tablet #windows > .win.focused { animation: tb-open var(--anim, .2s) cubic-bezier(.2, .8, .3, 1); }
+html.tablet #windows > .win.tb-leave { visibility: visible; pointer-events: none; animation: tb-leave var(--anim, .2s) ease forwards; }
+html.tablet #windows > .win.tb-leave.minimized { display: flex; }
+@keyframes tb-open { from { opacity: 0; transform: scale(.9); } }
+@keyframes tb-leave { to { opacity: 0; transform: scale(.9); } }
+/* back home: the icons come up */
+#tablet-home.tb-back .th-grid { animation: tb-home var(--anim, .2s) cubic-bezier(.2, .8, .3, 1); }
+@keyframes tb-home { from { opacity: .3; transform: scale(1.06); } }
+/* 多工 and 應用程式庫 fade in, their content rises */
+html.tablet .tablet-overlay:not([hidden]) { animation: tb-fade var(--anim, .2s) ease; }
+html.tablet .tablet-overlay:not([hidden]) :is(.tl-box, .ts-row, .ts-empty) { animation: tb-rise var(--anim, .2s) cubic-bezier(.2, .8, .3, 1); }
+@keyframes tb-fade { from { opacity: 0; } }
+@keyframes tb-rise { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+/* the dock slides up when tablet mode comes on; the trash bar drops down in edit mode */
+html.tablet #tablet-dock { animation: tb-dock var(--anim, .2s) cubic-bezier(.2, .8, .3, 1); }
+@keyframes tb-dock { from { transform: translateY(100%); } }
+#tablet-home.editing .th-edit-bar { animation: tb-drop var(--anim, .2s) ease; }
+@keyframes tb-drop { from { opacity: 0; transform: translateY(-100%); } }
+/* switching mode: the screen fades into the other one (shell/tablet/mode.js) */
+html.mode-anim :is(#windows, #dock) { animation: tb-mode calc(var(--anim, .2s) * 1.5) ease; }
+@keyframes tb-mode { from { opacity: .25; transform: scale(.985); } }
+@media (prefers-reduced-motion: reduce) {
+  html.tablet #windows > .win, #tablet-home .th-grid, html.tablet .tablet-overlay, html.tablet .tablet-overlay *, html.tablet #tablet-dock, .th-edit-bar, html.mode-anim :is(#windows, #dock) { animation: none !important; }
 }

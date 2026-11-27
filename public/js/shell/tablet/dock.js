@@ -17,7 +17,7 @@ import { listApps, getApp, launchApp, missingFor } from '../apps.js';
 import { cloneWindow, copyScroll } from '../preview.js';
 import { hostLabel } from '../sessions.js';
 import { logout } from '../desktop.js';
-import { isTablet, setTablet } from './mode.js';
+import { isTablet, askTablet } from './mode.js';
 
 const EVERYDAY = ['files', 'editor', 'terminal', 'settings'];
 const RECENT = 3;
@@ -61,7 +61,7 @@ const pins = h('div', { class: 'td-part td-pins' });
 const recent = h('div', { class: 'td-part td-recent' });
 const tool = (cls, label, icon, run) => h('button', { type: 'button', class: 'td-btn ' + cls, title: label, 'aria-label': label, 'data-i18n-title': label, 'data-i18n-aria-label': label, html: icon, onclick: run });
 const tools = h('div', { class: 'td-part td-tools' },
-  tool('td-desktop', tm('桌面模式'), ICON.desktop, () => setTablet(false)),
+  tool('td-desktop', tm('桌面模式'), ICON.desktop, () => askTablet(false)),
   tool('td-switcher', tm('多工'), ICON.switcher, () => (switcher.hidden ? showSwitcher() : hideOverlays())),
   tool('td-library', tm('應用程式庫'), ICON.library, () => (library.hidden ? showLibrary() : hideOverlays())));
 const dock = h('nav', { id: 'tablet-dock', 'aria-label': tm('Dock'), 'data-i18n-aria-label': tm('Dock') }, pins, h('span', { class: 'td-sep' }), recent, h('span', { class: 'td-sep' }), tools);

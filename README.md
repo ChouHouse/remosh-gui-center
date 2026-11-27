@@ -211,9 +211,11 @@ On a narrow screen only the form is shown.
   left of the login screen, and one click switches back without a password.
   Each extra user is the same page in a full-size frame (`shell/sessions.js`).
 - **平板模式** (tablet mode): 開始 › the user card › 平板模式; the dock's 桌面模式
-  button goes back. This browser remembers which mode it is in. Apps fill the
-  screen one at a time; the thin strip at the top pulls their title bar down
-  (close, back home, the app's own tools). The home screen shows the desktop's
+  button goes back; both ask first. This browser remembers which mode it is in.
+  Apps fill the screen one at a time, their title bar at the top as usual
+  (close, back home, the app's own tools; no moving or resizing). Apps grow in
+  and shrink away, overlays fade in, the dock slides up (as long as 設定 › 動畫
+  has animations on). The home screen shows the desktop's
   icons in a grid (設定 › 平板 › 桌面: icon size, order, names); a tap opens
   one. Hold the screen or an icon for edit mode, then drag an icon onto the
   trash at the top to delete it. The dock: pinned apps (the taskbar's, or a few

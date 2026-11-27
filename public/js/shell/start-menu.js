@@ -11,7 +11,7 @@ import { showContextMenu } from './context-menu.js';
 import { makeDraggable } from './drag.js';
 import { host, otherSessions, onSessionsChange, hostLabel } from './sessions.js';
 import { logout } from './desktop.js';
-import { setTablet } from './tablet/mode.js';
+import { askTablet } from './tablet/mode.js';
 import { tt } from '../core/i18n.js';
 
 const startBtn = $('#start-btn');
@@ -184,7 +184,7 @@ onSessionsChange(renderSessions);
 renderSessions();
 $('#sm-tablet').addEventListener('click', () => {
   closeStart();
-  setTablet(true);
+  askTablet(true);
 });
 $('#sm-switch').addEventListener('click', () => {
   closeStart();
