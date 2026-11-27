@@ -20,7 +20,7 @@ module.exports = {
       await page.click('#start-btn');
       await page.click('#sm-user');
       const cardButtons = await page.locator('#sm-logout-row > button:not([hidden])').evaluateAll((els) => els.map((e) => e.textContent.trim() + (e.querySelector('svg') ? '*' : '')));
-      check(cardButtons.join('|') === '切換使用者*|離開全螢幕*|登出*', 'the user card: switch user, full screen, log out, each with an icon', cardButtons.join('|'));
+      check(cardButtons.join('|') === '切換使用者*|離開全螢幕*|平板模式*|登出*', 'the user card: switch user, full screen, tablet mode, log out, each with an icon', cardButtons.join('|'));
       await page.click('#sm-switch');
       let f2 = await sessionFrame();
       await f2.waitForSelector('#login:not([hidden])');

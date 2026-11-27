@@ -182,6 +182,7 @@ export default {
   '已登入的使用者': 'Logged-in users',
   '已釘選': 'Pinned',
   '所有應用程式': 'All apps',
+  '平板模式': 'Tablet mode',
   '次世代 SSH GUI': 'Next-generation SSH GUI',
   '主機位置': 'Host',
   '連接埠': 'Port',
