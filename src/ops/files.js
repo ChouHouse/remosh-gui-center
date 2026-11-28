@@ -89,7 +89,7 @@ export async function write({ sftp }, msg) {
   return { path, size: st.size, mtime: st.mtime };
 }
 
-// ---- large files, a piece at a time (the page loops; see public/js/core/file-io.js)
+// ---- large files, a piece at a time (the page loops; see public/js/kernel/file-io.js)
 
 // { path, offset, length } -> { data, size, mtime, eof }
 export async function readChunk({ sftp }, msg) {

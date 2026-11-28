@@ -1,5 +1,5 @@
 // 設定: categories on the left, their options on the right. 儲存 writes
-// ~/.remosh-gui/setting.inv-remosh_gui-config on the SSH host (see core/settings.js).
+// ~/.remosh-gui/setting.inv-remosh_gui-config on the SSH host (see kernel/settings.js).
 //
 // To add a category, push another entry to CATEGORIES: { id, label, render },
 // with `group` when it belongs under a heading (桌面 or 平板; the others apply to both).
@@ -8,17 +8,17 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../core/ui.js';
-import { rpc } from '../../core/rpc.js';
+import { toast, dialog } from '../../shell/ui.js';
+import { rpc } from '../../kernel/rpc.js';
 import { settingsSvg } from './icon.js';
 import { on, EVENTS } from '../../core/events.js';
-import { getSettings, saveSettings, updateSettings } from '../../core/settings.js';
+import { getSettings, saveSettings, updateSettings } from '../../kernel/settings.js';
 import { productLine } from '../../core/version.js';
 import { localSystem } from './local-system.js';
-import { createWindow } from '../../shell/wm.js';
-import { registerApp, listApps, useAppStyle } from '../../shell/apps.js';
+import { createWindow } from '../../kernel/wm.js';
+import { registerApp, listApps, useAppStyle } from '../../kernel/apps.js';
 import { fmtSize } from '../../core/format.js';
-import { setTaskbar } from '../../shell/taskbar.js';
+import { setTaskbar } from '../../shell/desktop/taskbar.js';
 import { setTabletLayout } from '../../shell/tablet/layout.js';
 import { COLORS, systemColor, MODES, setColor, setMode, setControls, uploadWallpaper, useWallpaper, clearWallpaper, wallpaperUrl } from '../../shell/style.js';
 import { tt, tm, LANGS } from '../../core/i18n.js';

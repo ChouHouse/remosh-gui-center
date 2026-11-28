@@ -1,16 +1,15 @@
 // Opening files and folders with an app.
 //
-// An app says what it opens when it registers (shell/apps.js): `extensions`
+// An app says what it opens when it registers (kernel/apps.js): `extensions`
 // for files, `folders: true` for folders. The right-click menus then offer
 // 「用 XXX 開啟」 for each app that fits (openWithItems). A double-click opens
 // the only app that fits; with several it asks once, then keeps using the app
 // that last opened that kind of file (system.openWith, kept without a page).
-import { h } from '../core/dom.js';
 import { P } from '../core/path.js';
 import { errText } from '../core/errors.js';
-import { toast } from '../core/ui.js';
-import { rpc } from '../core/rpc.js';
-import { getSettings, updateSettings } from '../core/settings.js';
+import { toast, chooseApp } from './notify.js';
+import { rpc } from './rpc.js';
+import { getSettings, updateSettings } from './settings.js';
 import { getApp, appsForExt, appsForFolders, launchApp } from './apps.js';
 import { shortcutKind, displayName, readShortcut } from './shortcuts.js';
 import { tt } from '../core/i18n.js';
@@ -36,36 +35,6 @@ function remember(name, app) {
   const ext = extKey(name);
   if (!ext || appsForExt(P.ext(name)).length < 2 || getSettings().system.openWith[ext] === app.id) return;
   updateSettings((st) => { st.system.openWith = { ...st.system.openWith, [ext]: app.id }; }, { optimistic: true }).catch(() => {});
-}
-
-// Asks which app to use. Resolves to the app, or null when cancelled.
-export function chooseApp(name) {
-  const ext = P.ext(name);
-  return new Promise((resolve) => {
-    const done = (value) => {
-      modal.remove();
-      document.removeEventListener('keydown', onKey, true);
-      resolve(value);
-    };
-    const onKey = (ev) => {
-      if (ev.key !== 'Escape') return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      done(null);
-    };
-    const choices = appsForExt(ext).map((app) =>
-      h('button', { type: 'button', class: 'app-choice', 'data-app': app.id, onclick: () => done(app) },
-        h('span', { class: 'ico', html: app.icon() }), tt(app.name)));
-    const modal = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
-      h('div', { class: 'box' },
-        h('h2', null, tt('要用什麼開啟「{0}」？', name)),
-        h('p', null, tt('之後這類檔案會直接用它開啟；想換的話，在檔案上按右鍵選「用 … 開啟」。')),
-        h('div', { class: 'app-choices' }, choices),
-        h('div', { class: 'btns' }, h('button', { type: 'button', onclick: () => done(null) }, tt('取消')))));
-    document.body.append(modal);
-    document.addEventListener('keydown', onKey, true);
-    choices[0]?.focus();
-  });
 }
 
 // A .remosh_gui-app starts its app; a .remosh_gui-lnk opens what it points at.
@@ -98,7 +67,7 @@ export async function openFile(path, size) {
   const apps = appsForExt(P.ext(name));
   let app = apps.length === 1 ? apps[0] : apps.find((a) => a.id === getSettings().system.openWith[extKey(name)]);
   if (!app) {
-    app = await chooseApp(name);
+    app = await chooseApp(name, apps); // the shell shows the choice (shell/ui.js)
     if (app) remember(name, app);
   }
   return app?.launch({ path, size });

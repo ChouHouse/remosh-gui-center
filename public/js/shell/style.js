@@ -1,11 +1,11 @@
 // 樣式: the colour scheme (tint) of the windows and the desktop wallpaper.
 // Both come from the user's settings and are applied here.
-import { $ } from '../core/dom.js';
+import { screenEl } from './screen.js';
 import { P } from '../core/path.js';
-import { rpc } from '../core/rpc.js';
+import { rpc } from '../kernel/rpc.js';
 import { on, EVENTS } from '../core/events.js';
 import { toBase64, fromBase64 } from '../core/text-codec.js';
-import { getSettings, updateSettings, settingsDir, wallpaperDir, animationMs, MAX_WALLPAPERS } from '../core/settings.js';
+import { getSettings, updateSettings, settingsDir, wallpaperDir, animationMs, MAX_WALLPAPERS } from '../kernel/settings.js';
 import { tt, tm } from '../core/i18n.js';
 
 // ---- system colour and light/dark mode
@@ -113,7 +113,7 @@ async function applyWallpaper() {
   const name = getSettings().style.wallpaper;
   if (name === shown) return;
   shown = name;
-  const desktop = $('#desktop');
+  const desktop = screenEl;
   if (!name) return desktop.style.removeProperty('background-image');
   try {
     const url = await wallpaperUrl(name);

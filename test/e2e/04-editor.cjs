@@ -374,7 +374,7 @@ module.exports = {
 
     // another Procoder window; a file from outside opens in the one used last
     {
-      const launch = (rel) => page.evaluate((path) => import('/js/shell/apps.js').then((m) => { m.launchApp('editor', { path, size: 10 }); }), home + '/project/' + rel);
+      const launch = (rel) => page.evaluate((path) => import('/js/kernel/apps.js').then((m) => { m.launchApp('editor', { path, size: 10 }); }), home + '/project/' + rel);
       const wins = page.locator('.win[data-app="Procoder"]');
       const tabsOf = (i) => wins.nth(i).locator('.pc-tab .pc-tab-name').allTextContents().then((a) => a.join());
       await edWin.locator('.menu-btn', { hasText: '檔案' }).click();

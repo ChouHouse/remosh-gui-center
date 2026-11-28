@@ -2,7 +2,7 @@
 // message; larger ones travel in pieces, so there is no fixed upper limit and
 // the caller can show progress.
 import { rpc } from './rpc.js';
-import { toBase64, fromBase64 } from './text-codec.js';
+import { toBase64, fromBase64 } from '../core/text-codec.js';
 
 const PIECE = 4 * 1024 * 1024;
 

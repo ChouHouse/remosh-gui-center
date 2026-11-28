@@ -27,7 +27,7 @@ module.exports = {
       for (const f of ['', '/a.png', '/b10.png', '/b9.png', '/note.txt']) give(pics + f);
       const gp = page.locator('.win[data-app="Graphoto"]');
       const natural = () => gp.locator('.gp-img').evaluate((el) => (el.hidden ? 0 : el.naturalWidth));
-      const launchGp = (path) => page.evaluate((p) => import('/js/shell/apps.js').then((m) => m.launchApp('graphoto', { path: p })), path);
+      const launchGp = (path) => page.evaluate((p) => import('/js/kernel/apps.js').then((m) => m.launchApp('graphoto', { path: p })), path);
       await launchGp(pics + '/a.png');
       await page.waitForFunction(() => document.querySelector('.win[data-app="Graphoto"] .gp-img')?.naturalWidth === 40);
       check((await gp.locator('.statusbar').innerText()).includes('1 / 3') && (await gp.locator('.statusbar').innerText()).includes('40 × 30'), 'Graphoto shows the picture, its place among the folder\'s pictures and its size', await gp.locator('.statusbar').innerText());
@@ -58,7 +58,7 @@ module.exports = {
       await launchGp(pics + '/a.png');
       check((await gp.count()) === 1, 'opening a picture that is already open brings its window forward');
       await gp.locator('.traffic .close').click();
-      await page.evaluate(() => import('/js/shell/apps.js').then((m) => m.launchApp('graphoto')));
+      await page.evaluate(() => import('/js/kernel/apps.js').then((m) => m.launchApp('graphoto')));
       await gp.waitFor();
       check((await gp.locator('.gp-empty').textContent()).includes('拖到這裡') && (await natural()) === 0, 'opened from the start menu it waits for a picture');
       await gp.locator('.traffic .close').click();

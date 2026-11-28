@@ -1,17 +1,17 @@
 // The taskbar's own behaviour: right-click menus, launchers pinned to it,
 // focus mode, and dragging the entries into another order.
-import { $, h } from '../core/dom.js';
-import { on, EVENTS } from '../core/events.js';
-import { errText } from '../core/errors.js';
-import { toast } from '../core/ui.js';
-import { getSettings } from '../core/settings.js';
-import { wm, dockItems, onWindowsChange, moveToWorkspace } from './wm.js';
-import { getApp, launchApp } from './apps.js';
-import { showContextMenu } from './context-menu.js';
-import { setTaskbar } from './taskbar.js';
-import { tt } from '../core/i18n.js';
+import { h } from '../../core/dom.js';
+import { on, EVENTS } from '../../core/events.js';
+import { errText } from '../../core/errors.js';
+import { toast } from '../ui.js';
+import { getSettings } from '../../kernel/settings.js';
+import { wm, onWindowsChange, moveToWorkspace } from '../../kernel/wm.js';
+import { getApp, launchApp } from '../../kernel/apps.js';
+import { showContextMenu } from '../context-menu.js';
+import { setTaskbar, taskbarEl, taskbarItems as dockItems } from './taskbar.js';
+import { tt } from '../../core/i18n.js';
 
-const dock = $('#dock');
+const dock = taskbarEl;
 const pins = h('div', { id: 'dock-pins' });
 dockItems.before(pins);
 
@@ -94,10 +94,12 @@ function focusMode(win) {
 }
 
 // ---- right-click menus
+// The start button, the workspaces button and the clock show their own menus
+// (start-menu.js, workspaces.js, clock.js) and keep the event to themselves.
 dock.addEventListener('contextmenu', (ev) => {
-  if (ev.target.closest('#start-btn, #ws-btn')) return; // they have their own (start-menu.js, workspaces.js)
   const pinEl = ev.target.closest('.dock-pin');
-  const win = winOf(ev.target.closest('#dock-items .dock-item'));
+  const entry = ev.target.closest('.dock-item');
+  const win = entry && dockItems.contains(entry) ? winOf(entry) : null;
   if (pinEl) {
     const app = getApp(pinEl.dataset.pin);
     return showContextMenu(ev, [
@@ -121,9 +123,6 @@ dock.addEventListener('contextmenu', (ev) => {
         for (const w of grouping() ? groupOf(win) : [win]) if ((await w.close()) === false) break;
       } },
     ].filter((item) => item !== false && item !== undefined));
-  }
-  if (ev.target.closest('#clock')) {
-    return showContextMenu(ev, [{ label: tt('移除這個時鐘'), run: () => save({ clock: false }) }]);
   }
   showContextMenu(ev, [{ label: tt('工作列設定'), run: () => launchApp('settings', { category: 'taskbar' }) }]);
 });

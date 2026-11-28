@@ -1,16 +1,19 @@
-// Desktop lifecycle: show it after login, tear everything down on logout.
-import { $ } from '../core/dom.js';
-import { dialog } from '../core/ui.js';
-import { conn } from '../core/rpc.js';
-import { on, emit, EVENTS } from '../core/events.js';
+// The signed-in session's lifecycle: the apps that start by themselves after
+// login, logging out (closing every window), and the browser's warning before
+// leaving the page with unsaved work. Showing and hiding the screen is the
+// shell's part (shell/screen.js).
+import { dialog } from './notify.js';
+import { conn } from './rpc.js';
+import { emit, EVENTS } from '../core/events.js';
 import { wm } from './wm.js';
 import { listApps, launchApp, unsavedCount } from './apps.js';
 import { tt } from '../core/i18n.js';
 
-on(EVENTS.sessionStart, () => {
-  $('#desktop').hidden = false; // must be visible before any window measures itself
+// Opens every app registered with `autostart`. The shell calls it once the
+// screen is visible, since a window measures the screen when it opens.
+export function autostartApps() {
   for (const app of listApps()) if (app.autostart) launchApp(app.id);
-});
+}
 
 export async function logout() {
   const dirty = unsavedCount();
@@ -26,9 +29,7 @@ export async function logout() {
   conn.info = null;
   conn.ws?.close();
   for (const win of [...wm.wins]) await win.close(true);
-  $('#dock-items').replaceChildren();
   wm.cascade = 0;
-  $('#desktop').hidden = true;
   emit(EVENTS.sessionEnd);
 }
 

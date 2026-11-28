@@ -5,7 +5,7 @@
 // settings, and all of them stay connected while only one is shown. The page
 // at the top keeps the list; iframes reach it through window.parent.
 import { on, EVENTS } from '../core/events.js';
-import { conn } from '../core/rpc.js';
+import { conn } from './rpc.js';
 import { tt } from '../core/i18n.js';
 
 const PARAM = 'session';

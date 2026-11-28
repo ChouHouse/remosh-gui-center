@@ -7,7 +7,7 @@ module.exports = {
     {
       const crypto = require('crypto');
       for (const f of ['fx-a.txt', 'fx-a 複本.txt', 'fx-big.bin']) fs.rmSync(home + '/' + f, { force: true });
-      await page.evaluate(() => import('/js/shell/apps.js').then((m) => { m.launchApp('filex'); }));
+      await page.evaluate(() => import('/js/kernel/apps.js').then((m) => { m.launchApp('filex'); }));
       const fx = page.locator('.win[data-app="Filex"]');
       await fx.locator('.fx-drop').waitFor();
       check((await fx.locator('.titlebar .ttext').textContent()) === 'Filex' && (await fx.locator('.fx-dest-path').textContent()) === home && await fx.locator('input[type="file"]').evaluate((el) => el.multiple),

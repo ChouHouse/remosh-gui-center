@@ -6,11 +6,11 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../core/ui.js';
-import { conn, rpc } from '../../core/rpc.js';
+import { toast, dialog } from '../../shell/ui.js';
+import { conn, rpc } from '../../kernel/rpc.js';
 import { stroke, ICON } from '../../core/icons.js';
-import { createWindow } from '../../shell/wm.js';
-import { registerApp, useAppStyle } from '../../shell/apps.js';
+import { createWindow } from '../../kernel/wm.js';
+import { registerApp, useAppStyle } from '../../kernel/apps.js';
 import { showContextMenu } from '../../shell/context-menu.js';
 import { createTerminalView, shellQuote } from '../../shell/terminal-view.js';
 import { tt, tm } from '../../core/i18n.js';

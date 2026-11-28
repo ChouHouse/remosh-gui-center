@@ -1,15 +1,17 @@
-// Workspaces: up to five desktops, each with its own windows. The button left
+// Workspaces: up to five desktops, each with its own windows (kept by
+// kernel/wm.js; this is how they are shown). The button left
 // of the clock (or Tab pressed twice) shows them side by side with a preview;
 // right-click the button to jump straight to one.
-import { $, h } from '../core/dom.js';
-import { on, EVENTS } from '../core/events.js';
-import { errText } from '../core/errors.js';
-import { toast } from '../core/ui.js';
-import { wm, winLayer, onWindowsChange, switchWorkspace, addWorkspace, removeWorkspace, resetWorkspaces, MAX_WORKSPACES } from './wm.js';
-import { cloneWindow, copyScroll, windowRect } from './preview.js';
-import { showContextMenu } from './context-menu.js';
-import { setTaskbar } from './taskbar.js';
-import { tt } from '../core/i18n.js';
+import { $, h } from '../../core/dom.js';
+import { on, EVENTS } from '../../core/events.js';
+import { errText } from '../../core/errors.js';
+import { toast } from '../ui.js';
+import { wm, winLayer, onWindowsChange, switchWorkspace, addWorkspace, removeWorkspace, resetWorkspaces, MAX_WORKSPACES } from '../../kernel/wm.js';
+import { cloneWindow, copyScroll, windowRect } from '../window-copy.js';
+import { screenEl } from '../screen.js';
+import { showContextMenu } from '../context-menu.js';
+import { setTaskbar, taskbarEl } from './taskbar.js';
+import { tt } from '../../core/i18n.js';
 
 const btn = $('#ws-btn');
 const num = btn.querySelector('.ws-num');
@@ -39,7 +41,7 @@ function stage(id) {
   const area = winLayer.getBoundingClientRect();
   const scale = CARD_W / area.width;
   const box = h('div', { class: 'ws-stage' });
-  const desk = getComputedStyle($('#desktop'));
+  const desk = getComputedStyle(screenEl);
   Object.assign(box.style, { width: CARD_W + 'px', height: Math.round(area.height * scale) + 'px' });
   if (desk.backgroundImage !== 'none') box.style.backgroundImage = desk.backgroundImage;
   const inner = h('div', { class: 'ws-stage-inner' });
@@ -116,7 +118,7 @@ function select(i) {
 }
 
 function place() {
-  const dock = $('#dock').getBoundingClientRect();
+  const dock = taskbarEl.getBoundingClientRect();
   const pw = panel.offsetWidth;
   Object.assign(panel.style, {
     left: Math.max(8, (window.innerWidth - pw) / 2) + 'px',
@@ -145,7 +147,7 @@ function onKey(ev) {
 export function openWorkspaces(ev = null) {
   if (panel) return close();
   opener = ev;
-  if ($('#desktop').hidden) return;
+  if (screenEl.hidden) return;
   panel = h('div', { id: 'ws-panel', role: 'dialog', 'aria-label': tt('工作區') });
   document.body.append(panel);
   btn.setAttribute('aria-expanded', 'true');
@@ -158,6 +160,7 @@ export function openWorkspaces(ev = null) {
 
 btn.addEventListener('click', () => openWorkspaces());
 btn.addEventListener('contextmenu', (ev) => {
+  ev.stopPropagation(); // its own menu; the taskbar's (dock.js) does not open as well
   close();
   showContextMenu(ev, [
     ...wm.workspaces.map((id) => (id === wm.ws

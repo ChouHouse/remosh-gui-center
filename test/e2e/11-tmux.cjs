@@ -9,7 +9,7 @@ module.exports = {
       tmuxCmd('kill-server');
       // an app that needs something the host does not have
       await page.evaluate(async () => {
-        const m = await import('/js/shell/apps.js');
+        const m = await import('/js/kernel/apps.js');
         m.registerApp({ id: 'needsfoo', name: 'NeedsFoo', icon: () => '', startMenu: true, requires: [{ command: 'no-such-tool-xyz', install: 'sudo apt install no-such-tool-xyz' }], launch: () => { window.__needsLaunched = true; } });
         await m.checkRequirements();
       });
@@ -24,7 +24,7 @@ module.exports = {
       check(msg.includes('no-such-tool-xyz') && msg.includes('sudo apt install no-such-tool-xyz') && !(await page.evaluate(() => !!window.__needsLaunched)), 'opening it explains what is missing and how to get it, instead of opening', msg);
       await page.locator('.modal button', { hasText: '知道了' }).click();
       // the tmux manager
-      await page.evaluate(() => import('/js/shell/apps.js').then((m) => { m.launchApp('tmux'); }));
+      await page.evaluate(() => import('/js/kernel/apps.js').then((m) => { m.launchApp('tmux'); }));
       const tw = page.locator('.win', { has: page.locator('.tx-side') });
       await tw.locator('.tx-empty button').waitFor();
       check(true, 'tmux manager: with no sessions it says so and offers to create one');
@@ -49,7 +49,7 @@ module.exports = {
       await tw.locator('.traffic .close').click();
       await sleep(800);
       check(tmuxCmd('ls -F "#{session_name}:#{session_attached}"').trim() === 'work:0', 'closing the window detaches: the session keeps running on the host');
-      await page.evaluate(() => import('/js/shell/apps.js').then((m) => { m.launchApp('tmux'); }));
+      await page.evaluate(() => import('/js/kernel/apps.js').then((m) => { m.launchApp('tmux'); }));
       await tw.locator('.tx-ses-row[data-session="work"]').click();
       await page.waitForFunction(() => /TMUX-42/.test(document.querySelector('.tx-term .xterm-rows')?.textContent || ''), null, { timeout: 15000 });
       check(true, 'opening it again and choosing the session brings back what was there');

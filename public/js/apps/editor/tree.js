@@ -2,16 +2,16 @@
 // load when they are first expanded.
 import { h } from '../../core/dom.js';
 import { P, freeName, isInvisible } from '../../core/path.js';
-import { rpc } from '../../core/rpc.js';
+import { rpc } from '../../kernel/rpc.js';
 import { errText } from '../../core/errors.js';
 import { fileSvg, folderSvg, ICON, stroke } from '../../core/icons.js';
 import { copyText } from '../../core/clipboard.js';
 import { showContextMenu } from '../../shell/context-menu.js';
 import { makeDraggable, registerDropTarget } from '../../shell/drag.js';
-import { acceptsDrop, dropAction, dropInto } from '../../shell/file-drop.js';
-import { putFiles, takeFiles, clearFiles, cutPaths } from '../../shell/file-clipboard.js';
-import { toast, dialog } from '../../core/ui.js';
-import { writeFile } from '../../core/file-io.js';
+import { acceptsDrop, dropAction, dropInto } from '../../kernel/file-drop.js';
+import { putFiles, takeFiles, clearFiles, cutPaths } from '../../kernel/file-clipboard.js';
+import { toast, dialog } from '../../shell/ui.js';
+import { writeFile } from '../../kernel/file-io.js';
 import { emit, EVENTS } from '../../core/events.js';
 import { tt } from '../../core/i18n.js';
 

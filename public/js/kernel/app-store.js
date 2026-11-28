@@ -11,13 +11,13 @@
 //   data.onChange(fn)  (after loading at login, and after every change)
 //   data.folder()      the app's folder, for apps that keep more files there
 import { rpc } from './rpc.js';
-import { P } from './path.js';
-import { on, EVENTS } from './events.js';
-import { toast } from './ui.js';
-import { errText } from './errors.js';
-import { toBase64, fromBase64 } from './text-codec.js';
+import { P } from '../core/path.js';
+import { on, EVENTS } from '../core/events.js';
+import { toast } from './notify.js';
+import { errText } from '../core/errors.js';
+import { toBase64, fromBase64 } from '../core/text-codec.js';
 import { settingsDir, whenSettingsReady } from './settings.js';
-import { tt } from './i18n.js';
+import { tt } from '../core/i18n.js';
 
 export const APPS_DIR = 'app';
 const FILE = 'config.inv-remosh_gui-config';

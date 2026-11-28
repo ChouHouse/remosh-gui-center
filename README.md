@@ -81,11 +81,22 @@ public/
   css/                  base, login, shell (the system's own styles)
   js/
     main.js             loads every app folder the server lists, then boots
-    core/               dom, store, errors, ui, format, path, icons, events, rpc, text-codec, settings, i18n (+ i18n/en.js, ja.js)
-    shell/              wm (windows), menubar, context-menu, drag, file-drop, shortcuts, terminal-view (a shell in an element),
-                        desktop-icons, login, gate, start-menu, clock, style, fullscreen,
-                        desktop, apps (registry), file-open (「用 … 開啟」)
-      tablet/           平板模式: mode (on/off, per browser), home (icon grid, edit mode), dock (+ 多工, 應用程式庫), windows (one app full screen)
+                        (imports only go down: core < kernel < shell < apps; `npm run lint` checks it
+                        with scripts/check-layers.mjs, see docs/REFACTOR.md)
+    core/               no DOM state: dom, store, errors, format, path, icons, clipboard, events, text-codec, version,
+                        i18n (+ i18n/en.js, ja.js)
+    kernel/             the running system, nothing on screen: rpc (connection), settings, app-store, file-io,
+                        apps (registry), wm (windows and workspaces), file-open (「用 … 開啟」), shortcuts, file-drop,
+                        file-clipboard, desktop-items, start-pins, sessions (several users), lifecycle (autostart,
+                        logout), fullscreen, navigation (back / forward), tablet-mode (on/off, per browser),
+                        notify (how the kernel reaches the shell's toasts and dialogs)
+    shell/              what is on screen, shared by both layouts: screen (#desktop), ui (toasts, dialogs), context-menu,
+                        drag, marquee, picker, menubar, terminal-view (a shell in an element), window-copy (pictures
+                        of windows), style, language, login, gate
+      desktop/          the desktop layout: taskbar, dock (its menus and pinned launchers), preview, clock,
+                        workspaces, start-menu, desktop-icons
+      tablet/           平板模式: mode (what changes on screen), home (icon grid, edit mode), dock (+ 多工, 應用程式庫),
+                        windows (one app full screen)
     apps/               one folder per app: index.js, icon.js, style.css, i18n.js (its texts in English and Japanese)
       files/            檔案櫃
       editor/           Procoder: windows with tabs, a file tree and a terminal panel (index.js, window.js, tree.js, terminal-panel.js, welcome.js, prefs.js, monaco.js, modules.js)
@@ -115,7 +126,7 @@ its `i18n.js` (`addStrings({ en, ja })`). The language is the system setting
 ### Adding an app
 
 1. Create `public/js/apps/<name>/index.js`. Build the window with
-   `createWindow()` from `shell/wm.js` (and `attachMenuBar()` from
+   `createWindow()` from `kernel/wm.js` (and `attachMenuBar()` from
    `shell/menubar.js` if it needs menus), then register it:
 
    ```js
@@ -134,10 +145,10 @@ its `i18n.js` (`addStrings({ en, ja })`). The language is the system setting
 2. That is all: the folder is found by itself (the server lists `js/apps/*/index.js`
    and the page loads each one), nothing else has to be edited. Everything belongs in the app's folder:
    its icon (`icon.js`) and its styles (`style.css`, loaded by the app with
-   `useAppStyle(import.meta.url)` from `shell/apps.js`). `core/` and `shell/` hold
+   `useAppStyle(import.meta.url)` from `kernel/apps.js`). `core/`, `kernel/` and `shell/` hold
    only what the whole system shares (file and folder icons, toolbar icons,
    windows, the status bar ...).
-   What an app saves goes through `appStore('<app id>')` (`core/app-store.js`)
+   What an app saves goes through `appStore('<app id>')` (`kernel/app-store.js`)
    into `~/.remosh-gui/app/<app id>/` on the host; only the system's own
    settings sit directly in `~/.remosh-gui/`.
 3. If it needs new data from the host, add a handler in `src/ops/` and list it
@@ -151,7 +162,7 @@ makes things draggable; the payload is `{ type, name, icon, data }` and the
 card that follows the pointer always shows that icon and name.
 `registerDropTarget(element, { accepts, action, onDrop })` receives them.
 Built-in payload types are `file` (`data.path`) and `app` (`data.id`);
-`shell/file-drop.js` holds the move / copy / shortcut rules shared by the file
+`kernel/file-drop.js` holds the move / copy / shortcut rules shared by the file
 cabinet and the desktop.
 
 ### Selection
@@ -174,7 +185,7 @@ the code editor only switches between its own light and dark theme.
 Apps do not import each other. They talk through `core/events.js`
 (`session:start`, `session:resume`, `session:end`, `conn:lost`, `fs:changed`,
 `fs:moved`, `settings:changed`)
-`shell/apps.js` (`launchApp`) and `shell/file-open.js` (`openFile`, `openWith`).
+`kernel/apps.js` (`launchApp`) and `kernel/file-open.js` (`openFile`, `openWith`).
 
 Log in with a password or a private key file (OpenSSH / PEM / PPK; RSA, ECDSA
 or Ed25519, optionally passphrase-protected). Neither is stored; the key text is
@@ -209,7 +220,7 @@ On a narrow screen only the form is shown.
 - **Several users at once**: 切換使用者 signs another user in while the current one
   stays connected; signed-in users are listed on the user card and at the bottom
   left of the login screen, and one click switches back without a password.
-  Each extra user is the same page in a full-size frame (`shell/sessions.js`).
+  Each extra user is the same page in a full-size frame (`kernel/sessions.js`).
 - **平板模式** (tablet mode): 開始 › the user card › 平板模式; the dock's 桌面模式
   button goes back; both ask first. This browser remembers which mode it is in.
   Apps fill the screen one at a time, their title bar at the top without the
@@ -260,7 +271,7 @@ On a narrow screen only the form is shown.
   server and account, and pasting files with another id is refused.
 - **Open with**: an app declares what it opens when it registers: `extensions` for files and
   `folders: true` for folders. Right-clicking a file or folder then offers 「用 XXX 開啟」 for every
-  app that fits (`openWithItems` in `shell/file-open.js`), and 設定 › 系統 switches each one on or off.
+  app that fits (`openWithItems` in `kernel/file-open.js`), and 設定 › 系統 switches each one on or off.
   A double-click opens the only app that fits; with several it asks the first time, then uses the
   app that last opened that kind of file. That record is kept quietly (`system.openWith` in the
   settings file) and has no settings page; opening with another app from the right-click menu
@@ -294,7 +305,7 @@ On a narrow screen only the form is shown.
   kept in `~/.remosh-gui/wallpaper`). 儲存 writes `~/.remosh-gui/setting.inv-remosh_gui-config` (JSON; `setting.json` from
   earlier versions is moved over at login) on the SSH host, so settings
   follow the account, and they are read back at login. Add a setting in
-  `core/settings.js` and a category in `apps/settings/index.js`.
+  `kernel/settings.js` and a category in `apps/settings/index.js`.
 
 ## Editor shortcuts
 
@@ -326,7 +337,7 @@ or only the saved ones (unsaved changes are asked about).
 
 Files are read and written as UTF-8 (BOM kept) or Big5, with the original line
 endings; binary files are not opened. Large files travel in pieces
-(`core/file-io.js`, `readChunk` / `writeChunk`), so there is no fixed limit;
+(`kernel/file-io.js`, `readChunk` / `writeChunk`), so there is no fixed limit;
 above 200 MB the window asks before opening, unless 效能 › 允許 200M 檔案 is on.
 Full-width punctuation (，。：) is not boxed as a character that "looks like
 ASCII" (Monaco's `unicodeHighlight.ambiguousCharacters` is off); invisible

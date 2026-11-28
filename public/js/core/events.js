@@ -11,8 +11,8 @@ export const EVENTS = Object.freeze({
   fsMoved: 'fs:moved', //             (from, to) a file or folder was renamed or moved
   settingsChanged: 'settings:changed', // (settings) the system settings changed (loaded or saved)
   langChanged: 'lang:changed', //     (lang) the interface language changed
-  appsRequirements: 'apps:requirements', // the host was asked what the apps need (shell/apps.js)
-  desktopItems: 'desktop:items', //   the desktop's icons changed (shell/desktop-icons.js)
+  appsRequirements: 'apps:requirements', // the host was asked what the apps need (kernel/apps.js)
+  desktopItems: 'desktop:items', //   what is on the desktop changed (kernel/desktop-items.js)
   tabletChanged: 'tablet:changed', // (on) tablet mode switched
   termData: 'remote:term:data', //    ({ tid, data }) output of a terminal, pushed by the server
   termExit: 'remote:term:exit', //    ({ tid }) a terminal ended

@@ -1,4 +1,7 @@
-// Window manager: draggable/resizable windows with a taskbar entry each.
+// Window manager: draggable/resizable windows with a taskbar entry each, and
+// the workspaces they belong to. It owns the window layer (#windows, exported
+// as winLayer); where the taskbar entries go is up to the layout, which hears
+// of each new window through onWindowOpen.
 //
 // ---- The window object (what createWindow returns)
 //
@@ -40,7 +43,7 @@
 //   'minimize'     it went down to the taskbar
 //   'resize'       its size changed (maximised, snapped, resized by hand)
 //   'navigate'     back / forward (mouse side buttons, Alt+←/→), with -1 or 1;
-//                  see shell/navigation.js
+//                  see kernel/navigation.js
 //
 // An app may keep its own helpers on the window object (files keeps
 // navigate / getPath there), but the shell reads only what is listed above.
@@ -56,12 +59,11 @@
 //                  comes forward by itself
 // Every field left out takes the desktop's value (all true).
 import { $, h } from '../core/dom.js';
-import { animationMs } from '../core/settings.js';
+import { animationMs } from './settings.js';
 import { tt } from '../core/i18n.js';
 import { PRODUCT } from '../core/version.js';
 
 export const winLayer = $('#windows');
-export const dockItems = $('#dock-items');
 export const setActiveTitle = (t) => {
   document.title = t ? `${t} — ${PRODUCT.name}` : PRODUCT.name;
 };
@@ -77,6 +79,11 @@ export function setWindowPolicy(next = {}) {
 }
 export const windowPolicy = () => policy;
 
+// Called with each new window before it shows, so the layout can put its
+// taskbar entry (win.dockEl) where it keeps them (shell/desktop/taskbar.js).
+const openWatchers = new Set();
+export const onWindowOpen = (fn) => openWatchers.add(fn);
+
 // Called after a window opens, closes, is minimised or takes the focus.
 const watchers = new Set();
 export const onWindowsChange = (fn) => watchers.add(fn);
@@ -89,7 +96,7 @@ const listeners = new WeakMap();
 const WINDOW_EVENTS = new Set(['beforeclose', 'close', 'focus', 'minimize', 'resize', 'navigate']);
 
 // Runs a window's listeners for one event; resolves to their results. For the
-// shell (shell/navigation.js sends 'navigate'); apps only listen.
+// shell (kernel/navigation.js sends 'navigate'); apps only listen.
 export function fireWindowEvent(win, name, ...args) {
   return [...(listeners.get(win)?.get(name) || [])].map((fn) => {
     try {
@@ -158,7 +165,7 @@ export function createWindow({ app, title, appName, iconHtml, width, height }) {
     else if (wm.focused === win) win.minimize();
     else win.focus();
   });
-  dockItems.append(win.dockEl);
+  for (const fn of openWatchers) fn(win);
 
   win.setTitle = (t) => {
     win.title = t;
@@ -400,7 +407,6 @@ export function toggleShowDesktop() {
     tuckedAway = [];
   }
 }
-$('#show-desktop').addEventListener('click', toggleShowDesktop);
 
 // ---- workspaces
 function applyWorkspace() {

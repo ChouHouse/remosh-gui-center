@@ -3,12 +3,12 @@
 // file opens in.
 import './i18n.js'; // this app's texts in the other languages
 import { on, EVENTS } from '../../core/events.js';
-import { wm } from '../../shell/wm.js';
-import { registerApp, useAppStyle } from '../../shell/apps.js';
+import { wm } from '../../kernel/wm.js';
+import { registerApp, useAppStyle } from '../../kernel/apps.js';
 import { procoderSvg } from './icon.js';
 import { loadMonaco } from './monaco.js';
 import { APP_NAME, data, toggleSide, themePref, setTheme } from './prefs.js';
-import { dialog } from '../../core/ui.js';
+import { dialog } from '../../shell/ui.js';
 import { effectiveMode, onDeviceModeChange } from '../../shell/style.js';
 import { createProcoder } from './window.js';
 import { initModules } from './modules.js';

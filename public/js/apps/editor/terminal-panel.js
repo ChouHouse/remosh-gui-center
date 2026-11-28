@@ -3,7 +3,7 @@
 // its left switches between them. Each Procoder window has its own.
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast } from '../../core/ui.js';
+import { toast } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { stroke } from '../../core/icons.js';
 import { createTerminalView } from '../../shell/terminal-view.js';

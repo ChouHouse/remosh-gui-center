@@ -14,7 +14,7 @@
 // has a "back" button, and either one goes up one level.
 import { h } from '../core/dom.js';
 import { P, isInvisible } from '../core/path.js';
-import { conn, rpc } from '../core/rpc.js';
+import { conn, rpc } from '../kernel/rpc.js';
 import { errText } from '../core/errors.js';
 import { fmtSize } from '../core/format.js';
 import { fileSvg, folderSvg, ICON, stroke } from '../core/icons.js';

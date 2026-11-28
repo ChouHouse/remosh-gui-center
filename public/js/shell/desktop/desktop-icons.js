@@ -1,31 +1,32 @@
-// The desktop: icons for whatever is in ~/.remosh-gui/desktop. New icons fill
+// The desktop's icons for what is on the desktop (kernel/desktop-items.js
+// keeps the list; this is how the desktop layout shows it). New icons fill
 // columns from the top left; an icon dragged somewhere stays in that grid cell,
 // remembered in desktop/config.inv-remosh_gui-config as an array of
 // { name, col, row } (an invisible file: the GUI never lists it). Files and folders can be dropped here (move,
 // Ctrl = copy, Alt = shortcut) and apps become app shortcuts.
-import { $, h } from '../core/dom.js';
-import { P, isInvisible } from '../core/path.js';
-import { fromBase64 } from '../core/text-codec.js';
-import { errText } from '../core/errors.js';
-import { toast, dialog } from '../core/ui.js';
-import { folderSvg, fileSvg } from '../core/icons.js';
-import { conn, rpc } from '../core/rpc.js';
-import { on, emit, EVENTS } from '../core/events.js';
-import { settingsDir, whenSettingsReady } from '../core/settings.js';
-import { getApp, launchApp } from './apps.js';
-import { showContextMenu } from './context-menu.js';
-import { makeDraggable, registerDropTarget } from './drag.js';
-import { attachMarquee } from './marquee.js';
-import { acceptsDrop, dropAction, dropInto } from './file-drop.js';
-import { openFile, openWithItems } from './file-open.js';
-import { desktopDir, shortcutKind, displayName, readShortcut, writeText } from './shortcuts.js';
-import { isPinned, pinApp } from './start-menu.js';
-import { tt, tm } from '../core/i18n.js';
+import { h } from '../../core/dom.js';
+import { P } from '../../core/path.js';
+import { fromBase64 } from '../../core/text-codec.js';
+import { errText } from '../../core/errors.js';
+import { toast } from '../ui.js';
+import { rpc } from '../../kernel/rpc.js';
+import { on, EVENTS } from '../../core/events.js';
+import { getApp, launchApp } from '../../kernel/apps.js';
+import { winLayer } from '../../kernel/wm.js';
+import { desktopItems, desktopActive, reloadDesktopItems, onDesktopListing, openDesktopItem as open, openDesktopItems as openMany, removeDesktopItems as remove, isFolderItem } from '../../kernel/desktop-items.js';
+import { showContextMenu } from '../context-menu.js';
+import { makeDraggable, registerDropTarget } from '../drag.js';
+import { attachMarquee } from '../marquee.js';
+import { acceptsDrop, dropAction, dropInto } from '../../kernel/file-drop.js';
+import { openWithItems } from '../../kernel/file-open.js';
+import { desktopDir, shortcutKind, writeText } from '../../kernel/shortcuts.js';
+import { isPinned, pinApp } from '../../kernel/start-pins.js';
+import { tt, tm } from '../../core/i18n.js';
 
 const layer = h('div', { id: 'desktop-icons', tabindex: '0', 'aria-label': tm('桌面'), 'data-i18n-aria-label': tm('桌面') });
-$('#windows').prepend(layer);
+winLayer.prepend(layer);
 
-let items = []; // { entry, path, label, icon, kind, shortcut }
+let items = []; // desktopItems() as last drawn
 
 // ---- placement
 const CONFIG_NAME = 'config.inv-remosh_gui-config';
@@ -125,33 +126,7 @@ function placeAt(name, clientX, clientY) {
   render();
   saveConfig();
 }
-let listed = ''; // signature of the last listing, to skip redraws
 let sel = new Set(); // paths of the selected icons
-let timer = 0;
-let active = false;
-const resolved = new Map(); // `${name}|${mtime}|${size}` -> { shortcut, icon }
-
-const isDir = (e) => e.type === 'dir' || (e.type === 'link' && e.targetType === 'dir');
-const badge = '<svg class="lnk-badge" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3.5" fill="#ffffff" stroke="#8a93a0"/><path d="M5 11l6-6M6.5 5H11v4.5" fill="none" stroke="#1f2429" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-// Work out what a shortcut shows: the app's icon, or its target's.
-async function resolve(entry, path) {
-  const key = `${entry.name}|${entry.mtime}|${entry.size}`;
-  if (resolved.has(key)) return resolved.get(key);
-  let out = { shortcut: null, icon: fileSvg('') };
-  try {
-    const shortcut = await readShortcut(path);
-    if (shortcut?.kind === 'app') out = { shortcut, icon: getApp(shortcut.id)?.icon() || fileSvg('') };
-    else if (shortcut?.kind === 'lnk') {
-      const target = await rpc('stat', { path: shortcut.target }).catch(() => null);
-      out = { shortcut, icon: (target?.entry.type === 'dir' ? folderSvg() : fileSvg(P.base(shortcut.target))) + badge };
-    }
-  } catch {
-    /* unreadable: shown as a plain file */
-  }
-  resolved.set(key, out);
-  return out;
-}
 
 function render() {
   const cells = layout();
@@ -165,45 +140,14 @@ function render() {
       h('span', { class: 'ico', html: it.icon }), h('span', { class: 'name' }, it.label))));
 }
 
-async function load(force) {
-  if (!active || !conn.ws) return;
-  try {
-    const dir = desktopDir();
-    const { entries } = await rpc('list', { path: dir });
-    const config = entries.find((e) => e.name === CONFIG_NAME);
-    const stale = !savePending && (config ? `${config.mtime}|${config.size}` : '') !== configSeen;
-    await readConfig(config);
-    const shown = entries.filter((e) => !isInvisible(e.name) && !e.name.startsWith('.'));
-    const signature = shown.map((e) => `${e.name}|${e.type}|${e.size}|${e.mtime}`).sort().join('\n');
-    if (!force && !stale && signature === listed) return;
-    const next = await Promise.all(shown
-      .sort((a, b) => isDir(b) - isDir(a) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
-      .map(async (entry) => {
-        const path = P.join(dir, entry.name);
-        const kind = shortcutKind(entry.name);
-        const base = { entry, path, kind, label: displayName(entry.name), shortcut: null };
-        if (kind) return { ...base, ...(await resolve(entry, path)) };
-        return { ...base, icon: isDir(entry) ? folderSvg() : fileSvg(entry.name) };
-      }));
-    if (!active) return;
-    listed = signature;
-    items = next;
-    render();
-    emit(EVENTS.desktopItems);
-  } catch {
-    /* keep what is shown; the next round tries again */
-  }
-}
-
-function open(it) {
-  if (it.kind) return openFile(it.path, it.entry.size); // shortcuts resolve themselves
-  if (isDir(it.entry)) return launchApp('files', { path: it.path });
-  return openFile(it.path, it.entry.size);
-}
-
-async function openMany(list) {
-  for (const it of list) await open(it); // one at a time, in case one asks which app to use
-}
+// Every listing of the folder comes here first: the positions file may have changed.
+onDesktopListing(async (entries) => {
+  const config = entries.find((e) => e.name === CONFIG_NAME);
+  const stale = !savePending && (config ? `${config.mtime}|${config.size}` : '') !== configSeen;
+  await readConfig(config);
+  return stale;
+});
+const load = (force) => reloadDesktopItems(force);
 
 // Several newcomers: the first is already where it was dropped; the others
 // take the next free cells after it, going down and then across.
@@ -226,27 +170,6 @@ function placeAfter(first, rest) {
   }
   render();
   saveConfig();
-}
-
-// Delete one icon or a list of them (asks once).
-async function remove(what) {
-  const list = [what].flat();
-  if (!list.length) return;
-  const one = list.length === 1 ? list[0] : null;
-  const ok = await dialog({
-    title: one ? tt('確定要刪除「{0}」嗎？', one.label) : tt('確定要刪除這 {0} 個項目嗎？', list.length),
-    message: list.every((it) => it.kind) ? tt('只會刪除捷徑，不會影響它指向的東西。') : list.some((it) => isDir(it.entry)) ? tt('資料夾裡的所有內容都會一起刪除，而且無法復原。') : tt('刪除後無法復原。'),
-    buttons: [{ label: tt('取消'), value: false, cancel: true, default: true }, { label: tt('刪除'), value: true, danger: true }],
-  });
-  if (!ok) return;
-  for (const it of list) {
-    try {
-      await rpc('remove', { path: it.path });
-    } catch (err) {
-      toast(tt('無法刪除「{0}」：{1}', it.label, errText(err)), true);
-    }
-  }
-  emit(EVENTS.fsChanged, desktopDir());
 }
 
 const itemAt = (ev) => {
@@ -319,7 +242,7 @@ makeDraggable(layer, (ev) => {
     type: 'file',
     name: group.length > 1 ? tt('{0} 個項目', group.length) : it.label,
     icon: it.icon,
-    data: { path: it.path, paths: group.map((g) => g.path), isDir: isDir(it.entry), size: it.entry.size },
+    data: { path: it.path, paths: group.map((g) => g.path), isDir: isFolderItem(it), size: it.entry.size },
   };
 });
 attachMarquee(layer, {
@@ -376,49 +299,23 @@ registerDropTarget(layer, {
 
 // A renamed icon keeps its place.
 on(EVENTS.fsMoved, (from, to) => {
-  if (!active || P.parent(from) !== desktopDir() || P.parent(to) !== desktopDir()) return;
+  if (!desktopActive() || P.parent(from) !== desktopDir() || P.parent(to) !== desktopDir()) return;
   const p = placed.get(P.base(from));
   if (!p) return;
   placed.delete(P.base(from));
   placed.set(P.base(to), p);
   saveConfig();
 });
-new ResizeObserver(() => active && render()).observe(layer);
+new ResizeObserver(() => desktopActive() && render()).observe(layer);
 
-on(EVENTS.fsChanged, (dir) => {
-  if (active && dir === desktopDir()) load(true);
-});
-on(EVENTS.sessionStart, async () => {
-  active = true;
-  await whenSettingsReady();
-  try {
-    await rpc('mkdir', { path: settingsDir() });
-    await rpc('mkdir', { path: desktopDir(), mode: 0o755 });
-  } catch {
-    /* read-only home: the desktop just stays empty */
-  }
-  load(true);
-  clearInterval(timer);
-  timer = setInterval(() => !document.hidden && load(false), 4000);
+on(EVENTS.desktopItems, () => {
+  items = desktopItems();
+  render();
 });
 on(EVENTS.sessionEnd, () => {
-  active = false;
-  clearInterval(timer);
-  items = [];
-  listed = '';
   sel = new Set();
   placed = new Map();
   configSeen = '';
   clearTimeout(saveTimer);
-  resolved.clear();
   render();
-  emit(EVENTS.desktopItems);
 });
-
-// ---- for the tablet home screen (shell/tablet/home.js), which shows the same
-// icons in its own grid. Each item: { entry, path, label, icon, kind, shortcut };
-// 'desktop:items' is emitted whenever the list changes.
-export const desktopItems = () => items;
-export const openDesktopItem = (it) => open(it);
-export const removeDesktopItems = (list) => remove(list);
-export const isFolderItem = (it) => isDir(it.entry);

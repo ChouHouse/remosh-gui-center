@@ -4,25 +4,25 @@ import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { store } from '../../core/store.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../core/ui.js';
+import { toast, dialog } from '../../shell/ui.js';
 import { fmtSize, fmtTime } from '../../core/format.js';
 import { P, freeName, isInvisible } from '../../core/path.js';
 import { ICON, folderSvg, fileSvg } from '../../core/icons.js';
 import { fileCabinetSvg } from './icon.js';
-import { conn, rpc } from '../../core/rpc.js';
+import { conn, rpc } from '../../kernel/rpc.js';
 import { on, emit, EVENTS } from '../../core/events.js';
-import { rawSettings } from '../../core/settings.js';
-import { appStore } from '../../core/app-store.js';
-import { createWindow } from '../../shell/wm.js';
-import { registerApp, launchApp, getApp, useAppStyle } from '../../shell/apps.js';
+import { rawSettings } from '../../kernel/settings.js';
+import { appStore } from '../../kernel/app-store.js';
+import { createWindow } from '../../kernel/wm.js';
+import { registerApp, launchApp, getApp, useAppStyle } from '../../kernel/apps.js';
 import { makeDraggable, registerDropTarget } from '../../shell/drag.js';
 import { attachMarquee } from '../../shell/marquee.js';
-import { acceptsDrop, dropAction, dropInto } from '../../shell/file-drop.js';
-import { shortcutKind, readShortcut } from '../../shell/shortcuts.js';
-import { isPinned, pinApp } from '../../shell/start-menu.js';
-import { openFile, openWithItems } from '../../shell/file-open.js';
+import { acceptsDrop, dropAction, dropInto } from '../../kernel/file-drop.js';
+import { shortcutKind, readShortcut } from '../../kernel/shortcuts.js';
+import { isPinned, pinApp } from '../../kernel/start-pins.js';
+import { openFile, openWithItems } from '../../kernel/file-open.js';
 import { showContextMenu } from '../../shell/context-menu.js';
-import { putFiles, takeFiles, clearFiles, cutPaths } from '../../shell/file-clipboard.js';
+import { putFiles, takeFiles, clearFiles, cutPaths } from '../../kernel/file-clipboard.js';
 import { tt, tm } from '../../core/i18n.js';
 
 useAppStyle(import.meta.url);
@@ -710,7 +710,7 @@ function createFinder(home, startPath = home) {
     ev.preventDefault();
   });
 
-  win.on('navigate', go); // mouse side buttons, Alt+←/→ (shell/navigation.js)
+  win.on('navigate', go); // mouse side buttons, Alt+←/→ (kernel/navigation.js)
   win.on('focus', () => {
     if (!win.el.contains(document.activeElement)) files.focus({ preventScroll: true });
   });

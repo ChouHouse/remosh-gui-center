@@ -3,8 +3,8 @@
 //   <name>.remosh_gui-lnk   "lnk:<remote path>"  opens that file or folder
 // The desktop is the folder ~/.remosh-gui/desktop; whatever is in it is shown.
 import { P } from '../core/path.js';
-import { rpc } from '../core/rpc.js';
-import { settingsDir } from '../core/settings.js';
+import { rpc } from './rpc.js';
+import { settingsDir } from './settings.js';
 import { toBase64, fromBase64 } from '../core/text-codec.js';
 import { tt } from '../core/i18n.js';
 

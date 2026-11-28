@@ -4,12 +4,12 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast } from '../../core/ui.js';
+import { toast } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { terminalSvg } from './icon.js';
-import { rpc } from '../../core/rpc.js';
-import { createWindow } from '../../shell/wm.js';
-import { registerApp, useAppStyle } from '../../shell/apps.js';
+import { rpc } from '../../kernel/rpc.js';
+import { createWindow } from '../../kernel/wm.js';
+import { registerApp, useAppStyle } from '../../kernel/apps.js';
 import { createTerminalView, shellQuote } from '../../shell/terminal-view.js';
 import { tt, tm } from '../../core/i18n.js';
 

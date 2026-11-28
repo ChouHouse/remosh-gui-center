@@ -1,7 +1,7 @@
 // WebSocket connection to the server and the request/response helper.
-import { appError, ERROR_TEXT } from './errors.js';
-import { emit, EVENTS } from './events.js';
-import { tt } from './i18n.js';
+import { appError, ERROR_TEXT } from '../core/errors.js';
+import { emit, EVENTS } from '../core/events.js';
+import { tt } from '../core/i18n.js';
 
 export const conn = { ws: null, seq: 0, pending: new Map(), info: null, pingTimer: null, closing: false };
 

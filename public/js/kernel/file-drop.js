@@ -3,8 +3,8 @@
 // An app dropped into a folder always becomes an app shortcut.
 import { P, freeName } from '../core/path.js';
 import { errText } from '../core/errors.js';
-import { toast } from '../core/ui.js';
-import { rpc } from '../core/rpc.js';
+import { toast } from './notify.js';
+import { rpc } from './rpc.js';
 import { emit, EVENTS } from '../core/events.js';
 import { getApp } from './apps.js';
 import { appFile, linkFile, writeText } from './shortcuts.js';

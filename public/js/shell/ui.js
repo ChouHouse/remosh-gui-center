@@ -1,9 +1,15 @@
-// Toasts and modal dialogs.
-import { $, h } from './dom.js';
+// Toasts, modal dialogs and the "open with" chooser. The kernel reaches these
+// through kernel/notify.js (registered at the bottom); the shell and the apps
+// import them from here. Owns #toasts in index.html.
+import { $, h } from '../core/dom.js';
+import { setNotifier } from '../kernel/notify.js';
+import { tt } from '../core/i18n.js';
+
+const toasts = $('#toasts');
 
 export function toast(text, isError) {
   const el = h('div', { class: 'toast' + (isError ? ' err' : '') }, text);
-  $('#toasts').append(el);
+  toasts.append(el);
   setTimeout(() => el.remove(), isError ? 7000 : 4000);
 }
 
@@ -42,3 +48,35 @@ export function dialog({ title, message, buttons, input }) {
     } else (btns[buttons.findIndex((b) => b.default)] || btns[0]).focus();
   });
 }
+
+// Asks which of `apps` should open the file `name` (kernel/file-open.js asks
+// when several apps fit). Resolves to the app, or null when cancelled.
+export function chooseApp(name, apps) {
+  return new Promise((resolve) => {
+    const done = (value) => {
+      modal.remove();
+      document.removeEventListener('keydown', onKey, true);
+      resolve(value);
+    };
+    const onKey = (ev) => {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      done(null);
+    };
+    const choices = apps.map((app) =>
+      h('button', { type: 'button', class: 'app-choice', 'data-app': app.id, onclick: () => done(app) },
+        h('span', { class: 'ico', html: app.icon() }), tt(app.name)));
+    const modal = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+      h('div', { class: 'box' },
+        h('h2', null, tt('要用什麼開啟「{0}」？', name)),
+        h('p', null, tt('之後這類檔案會直接用它開啟；想換的話，在檔案上按右鍵選「用 … 開啟」。')),
+        h('div', { class: 'app-choices' }, choices),
+        h('div', { class: 'btns' }, h('button', { type: 'button', onclick: () => done(null) }, tt('取消')))));
+    document.body.append(modal);
+    document.addEventListener('keydown', onKey, true);
+    choices[0]?.focus();
+  });
+}
+
+setNotifier({ toast, dialog, chooseApp });

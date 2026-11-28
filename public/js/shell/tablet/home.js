@@ -1,5 +1,5 @@
 // The tablet home screen: the desktop's icons (~/.remosh-gui/desktop, read by
-// shell/desktop-icons.js) in a grid that fills from the top left, ordered and
+// kernel/desktop-items.js) in a grid that fills from the top left, ordered and
 // sized as 設定 › 平板 › 桌面 says. A tap opens an icon.
 //
 // Edit mode: hold a finger (or the mouse button) on the screen or on an icon.
@@ -8,15 +8,16 @@
 // over it to remove (an icon is deleted after asking, an app leaves the dock,
 // an app from the library is just not added). An app let go on the home screen
 // becomes an app shortcut there. See drag.js.
-import { $, h } from '../../core/dom.js';
+import { h } from '../../core/dom.js';
 import { on, EVENTS } from '../../core/events.js';
-import { getSettings } from '../../core/settings.js';
+import { getSettings } from '../../kernel/settings.js';
 import { tm, translateDom } from '../../core/i18n.js';
-import { getApp } from '../apps.js';
-import { dropInto } from '../file-drop.js';
-import { desktopDir } from '../shortcuts.js';
-import { desktopItems, openDesktopItem, removeDesktopItems, isFolderItem } from '../desktop-icons.js';
-import { isTablet } from './mode.js';
+import { getApp } from '../../kernel/apps.js';
+import { dropInto } from '../../kernel/file-drop.js';
+import { desktopDir } from '../../kernel/shortcuts.js';
+import { desktopItems, openDesktopItem, removeDesktopItems, isFolderItem } from '../../kernel/desktop-items.js';
+import { winLayer } from '../../kernel/wm.js';
+import { isTablet } from '../../kernel/tablet-mode.js';
 import { HOLD_MS, SLOP, addDropZone, onDragChange, startDrag } from './drag.js';
 
 const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>';
@@ -26,8 +27,9 @@ const note = h('span', { class: 'th-note', 'data-i18n': tm('目前正在編輯�
 const trash = h('span', { class: 'th-trash' }, h('span', { class: 'ico', html: TRASH }), h('span', { 'data-i18n': tm('移除') }, tm('移除')));
 const done = h('button', { type: 'button', class: 'th-done', 'data-i18n': tm('完成') }, tm('完成'));
 const bar = h('div', { class: 'th-edit-bar' }, note, trash, done);
-const home = h('div', { id: 'tablet-home', 'aria-label': tm('主畫面'), 'data-i18n-aria-label': tm('主畫面') }, bar, grid);
-$('#windows').prepend(home);
+// The home screen element; windows.js animates it.
+export const home = h('div', { id: 'tablet-home', 'aria-label': tm('主畫面'), 'data-i18n-aria-label': tm('主畫面') }, bar, grid);
+winLayer.prepend(home);
 translateDom(home);
 
 let shown = []; // the items in the order on screen

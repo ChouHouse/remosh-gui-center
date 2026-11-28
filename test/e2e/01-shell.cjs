@@ -65,7 +65,7 @@ module.exports = {
     await page.locator('.ctx-menu button', { hasText: '釘選到工作列' }).click();
     await page.waitForSelector('#dock-pins .dock-pin[data-pin="files"]', { state: 'attached' });
     check(await page.isHidden('#dock-pins .dock-pin[data-pin="files"]'), 'a pinned app that is open shows only its own entry');
-    const setTb = (change) => page.evaluate((c) => import('/js/shell/taskbar.js').then((m) => m.setTaskbar(c)), change);
+    const setTb = (change) => page.evaluate((c) => import('/js/shell/desktop/taskbar.js').then((m) => m.setTaskbar(c)), change);
     await setTb({ pinned: ['files', 'settings'] });
     await page.click('#dock-pins .dock-pin[data-pin="settings"]');
     await page.waitForSelector('.win[data-app="設定"]');
@@ -74,14 +74,14 @@ module.exports = {
     await page.waitForSelector('#dock-pins .dock-pin[data-pin="settings"]:not([hidden])');
     check(true, 'and comes back when the app is closed');
     await setTb({ pinned: ['files'] });
-    await page.evaluate(() => import('/js/shell/apps.js').then((m) => m.launchApp('files')));
+    await page.evaluate(() => import('/js/kernel/apps.js').then((m) => m.launchApp('files')));
     await page.waitForFunction(() => document.querySelectorAll('#dock-items .dock-item').length === 2);
     // merged entries
     await setTb({ group: true });
     await page.waitForFunction(() => document.querySelectorAll('#dock-items .dock-item:not(.grouped)').length === 1);
     check((await page.textContent('#dock-items .dock-item:not(.grouped) .grp')) === '檔案櫃' && (await page.textContent('#dock-items .dock-item:not(.grouped) .cnt')) === '2', 'merged: one entry for the app, with the number of windows on its icon');
     // the × on a picture closes that one window only
-    await page.evaluate(() => import('/js/shell/apps.js').then((m) => { m.launchApp('files'); }));
+    await page.evaluate(() => import('/js/kernel/apps.js').then((m) => { m.launchApp('files'); }));
     await page.waitForFunction(() => document.querySelector('#dock-items .dock-item:not(.grouped) .cnt')?.textContent === '3');
     await page.mouse.move(600, 300);
     await page.click('#dock-items .dock-item:not(.grouped)');
@@ -135,7 +135,7 @@ module.exports = {
     await page.waitForSelector('#start-menu', { state: 'hidden' });
 
     // ---- workspaces
-    const wsState = () => page.evaluate(() => import('/js/shell/wm.js').then((m) => ({ list: m.wm.workspaces.length, cur: m.wm.workspaces.indexOf(m.wm.ws) + 1 })));
+    const wsState = () => page.evaluate(() => import('/js/kernel/wm.js').then((m) => ({ list: m.wm.workspaces.length, cur: m.wm.workspaces.indexOf(m.wm.ws) + 1 })));
     const shownWins = () => page.locator('#windows > .win:not(.ws-hidden):not(.minimized)').count();
     const wsBtnBox = await page.locator('#ws-btn').boundingBox();
     const wsClockBox = await page.locator('#clock').boundingBox();
@@ -151,7 +151,7 @@ module.exports = {
     check((await wsState()).cur === 2 && (await shownWins()) === 0 && (await page.locator('#dock-items .dock-item:not(.ws-other)').count()) === 0, 'workspace 2 starts empty: the other windows and their taskbar entries are hidden');
     check((await page.textContent('#ws-btn .ws-num')) === '2', 'the button shows which workspace this is');
     check(await page.locator('#dock-items').evaluate((el) => el.classList.contains('none-shown')), 'with nothing open here the window strip counts as empty (no stray separators)');
-    await page.evaluate(() => import('/js/shell/apps.js').then((m) => m.launchApp('settings')));
+    await page.evaluate(() => import('/js/kernel/apps.js').then((m) => m.launchApp('settings')));
     await page.waitForSelector('.win[data-app="設定"]:not(.ws-hidden)');
     await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press('Tab');
@@ -171,8 +171,8 @@ module.exports = {
     check((await ctxLabels()).includes('移到工作區 1'), 'a window can be moved to another workspace');
     await page.locator('.ctx-menu button', { hasText: '移到工作區 1' }).click();
     check((await shownWins()) === 0, 'after moving it is gone from here');
-    await page.evaluate(() => import('/js/shell/apps.js').then((m) => m.launchApp('settings')));
-    await page.waitForFunction(() => import('/js/shell/wm.js').then((m) => m.wm.ws === m.wm.workspaces[0]));
+    await page.evaluate(() => import('/js/kernel/apps.js').then((m) => m.launchApp('settings')));
+    await page.waitForFunction(() => import('/js/kernel/wm.js').then((m) => m.wm.ws === m.wm.workspaces[0]));
     check(true, 'opening an app that is open on another workspace goes there');
     await page.click('#ws-btn');
     await page.waitForSelector('#ws-panel');
@@ -181,9 +181,9 @@ module.exports = {
     await page.waitForFunction(() => document.querySelectorAll('#ws-panel .ws-card[data-ws]:not(.new)').length === 1);
     await page.keyboard.press('Escape');
     check((await wsState()).list === 1 && (await page.locator('#ws-btn .ws-num').isHidden()), 'a workspace can be closed');
-    for (let i = 0; i < 6; i++) await page.evaluate(() => import('/js/shell/wm.js').then((m) => m.addWorkspace()));
+    for (let i = 0; i < 6; i++) await page.evaluate(() => import('/js/kernel/wm.js').then((m) => m.addWorkspace()));
     check((await wsState()).list === 5, 'at most five workspaces');
-    await page.evaluate(() => import('/js/shell/wm.js').then((m) => { for (const id of m.wm.workspaces.slice(1)) m.removeWorkspace(id); }));
+    await page.evaluate(() => import('/js/kernel/wm.js').then((m) => { for (const id of m.wm.workspaces.slice(1)) m.removeWorkspace(id); }));
     await page.locator('.win[data-app="設定"] .traffic .close').click();
     await page.click('#ws-btn', { button: 'right' });
     await page.locator('.ctx-menu button', { hasText: '隱藏這個小工具' }).click();

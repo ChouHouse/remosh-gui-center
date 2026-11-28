@@ -45,8 +45,8 @@ module.exports = {
         await p2.click('#login-btn');
         await p2.waitForSelector('#desktop:not([hidden])', { timeout: 30000 });
         check(true, 'the right token opens the desktop');
-        check(await p2.evaluate(() => import('/js/core/rpc.js').then((m) => m.conn.info.mode === 'mcp')), 'the session runs over MCP');
-        await p2.evaluate((d) => import('/js/shell/apps.js').then((m) => m.launchApp('files', { path: d })), agentHome + '/docs');
+        check(await p2.evaluate(() => import('/js/kernel/rpc.js').then((m) => m.conn.info.mode === 'mcp')), 'the session runs over MCP');
+        await p2.evaluate((d) => import('/js/kernel/apps.js').then((m) => m.launchApp('files', { path: d })), agentHome + '/docs');
         await p2.locator('.win[data-app="檔案櫃"] .files .item .name', { hasText: 'hello-mcp.txt' }).waitFor({ timeout: 15000 });
         check(true, 'the file cabinet lists the machine\'s files through the agent');
         const stored = await p2.evaluate(() => JSON.stringify(Object.entries(localStorage)));

@@ -7,7 +7,7 @@
 // hands it out at login). Pasting lines with a different id is refused: a path
 // from one machine means nothing on another.
 // Whether it was a cut is remembered here, in this page only.
-import { conn } from '../core/rpc.js';
+import { conn } from './rpc.js';
 
 const LINE = /^remosh\/file:(.+)<<([0-9a-f]{6,64})>>$/;
 const format = (path) => `remosh/file:${path}<<${conn.info.domain}>>`;

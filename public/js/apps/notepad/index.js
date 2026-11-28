@@ -2,19 +2,19 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { store } from '../../core/store.js';
-import { appStore } from '../../core/app-store.js';
+import { appStore } from '../../kernel/app-store.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../core/ui.js';
+import { toast, dialog } from '../../shell/ui.js';
 import { fmtSize } from '../../core/format.js';
 import { P } from '../../core/path.js';
 import { notepadSvg } from './icon.js';
-import { conn, rpc } from '../../core/rpc.js';
+import { conn, rpc } from '../../kernel/rpc.js';
 import { on, emit, EVENTS } from '../../core/events.js';
 import { decodeText, encodeText, toBase64, fromBase64 } from '../../core/text-codec.js';
-import { createWindow } from '../../shell/wm.js';
+import { createWindow } from '../../kernel/wm.js';
 import { attachMenuBar } from '../../shell/menubar.js';
 import { pickPath } from '../../shell/picker.js';
-import { registerApp, useAppStyle } from '../../shell/apps.js';
+import { registerApp, useAppStyle } from '../../kernel/apps.js';
 import { showContextMenu } from '../../shell/context-menu.js';
 import { tt, tm } from '../../core/i18n.js';
 

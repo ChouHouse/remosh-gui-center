@@ -14,7 +14,7 @@
 // still gets Node's own modules (os, fs, path ...) and globals (process,
 // Buffer): Remogui carries a copy, /types/node.json, built from @types/node at
 // build time and fetched only when a file uses Node.
-import { rpc } from '../../../../core/rpc.js';
+import { rpc } from '../../../../kernel/rpc.js';
 import { errText } from '../../../../core/errors.js';
 import { tt, tm } from '../../../../core/i18n.js';
 

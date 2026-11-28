@@ -23,9 +23,9 @@
 // After login the host is asked once for every required command
 // (hasCommands). An app missing one stays in the start menu, dimmed, and says
 // what is missing instead of opening.
-import { rpc } from '../core/rpc.js';
+import { rpc } from './rpc.js';
 import { on, emit, EVENTS } from '../core/events.js';
-import { dialog } from '../core/ui.js';
+import { dialog } from './notify.js';
 import { tt } from '../core/i18n.js';
 
 const apps = new Map();

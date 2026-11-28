@@ -116,11 +116,17 @@ style.css, i18n.json, other assets   optional
       (`npm run i18n`) and ESLint (`npm run lint`) are in the repo; this plan.
 - [x] **1. Envelope and events.** `{ id, op, args }` on both sides; event names
       in `core/events.js` (`EVENTS`), every `emit` / `on` uses them.
-- [x] **2. Window core.** Windows carry their app id (`data-app-id`); a
-      documented window object with events instead of hooks; `kernel/wm.js`
-      without layout knowledge; `shell/desktop/` and `shell/tablet/` as layouts.
-- [ ] **3. Kernel and shell split.** Move modules into `kernel/` and
-      `shell/desktop/`; the shell builds its DOM; no cross-module element ids.
+- [x] **2. Window core.** Windows carry their app id (`win.app`,
+      `data-app-id`) and the taskbar, the tablet dock and the previews match
+      apps by it; a documented window object with `win.on('beforeclose' |
+      'close' | 'focus' | 'minimize' | 'resize' | 'navigate')` instead of
+      hooks; the window manager has a layout policy (`setWindowPolicy({ move,
+      resize, maximize, autoFocusNext })`) instead of a tablet flag. No files
+      moved.
+- [x] **3. Kernel and shell split.** Modules moved into `kernel/` and
+      `shell/desktop/` (map below); imports only go down, checked by
+      `scripts/check-layers.mjs` in `npm run lint`; every element id is used
+      by one module only. The static markup stays in `index.html`.
 - [ ] **4. SDK.** `sdk/index.js`; then each built-in app moves to it (one app
       per subagent: files, editor, notepad, graphoto, mounds, filex, terminal,
       tmux, taskman, sqlite, settings). 設定 gets its options through kernel
@@ -131,6 +137,46 @@ style.css, i18n.json, other assets   optional
       sandboxed iframe + postMessage SDK with permission checks, 設定 ›
       應用程式 to list and uninstall, `/pkg/` serving. A sample package and its
       e2e area.
+
+## Phase 3: the module map
+
+```
+core/     dom, path, format, text-codec, i18n (+ i18n/), events, store, errors, icons, clipboard, version
+kernel/   rpc            the connection (was core/)
+          settings       the system settings (was core/)
+          app-store      an app's own saved data (was core/)
+          file-io        big files in pieces (was core/)
+          apps           the app registry (was shell/)
+          wm             windows and workspaces; owns #windows (winLayer); the layout puts the
+                         taskbar entries where it wants through onWindowOpen (was shell/)
+          file-open      「用 … 開啟」, double-click; asks through notify.chooseApp (was shell/)
+          shortcuts      .remosh_gui-app / -lnk files, the desktop folder (was shell/)
+          file-drop      move / copy / shortcut when something is dropped (was shell/)
+          file-clipboard copy / cut / paste of files (was shell/; no DOM)
+          sessions       several signed-in users, hostLabel (was shell/)
+          navigation     back / forward to the window in front (was shell/)
+          fullscreen     enter / leave, onFullscreenChange; the start menu has the button (was shell/)
+          lifecycle      autostart, logout, the leave-page warning (was shell/desktop.js)
+          desktop-items  what is in ~/.remosh-gui/desktop, for both layouts (new, from desktop-icons)
+          start-pins     the start menu's pinned apps (new, from start-menu)
+          tablet-mode    tablet mode on/off and askTablet (new, from tablet/mode)
+          notify         toast / dialog / chooseApp for the kernel; shell/ui.js plugs in the real ones (new)
+shell/    screen         owns #desktop (screenEl); shows it after login, autostarts, hides it on logout (new)
+          ui             toasts (#toasts), dialogs, the app chooser (was core/ui.js)
+          window-copy    still pictures of windows (cloneWindow, copyScroll, windowRect), for both layouts (new, from preview)
+          context-menu, drag, marquee, picker, menubar, terminal-view, style, language, login, gate (stayed)
+  desktop/ index (loads the layout), taskbar (owns #dock, #dock-items, #show-desktop), dock (menus, pins,
+           reordering), preview, clock (owns #clock and its own menu), workspaces (owns #ws-btn), start-menu
+           (owns #start-btn, #start-menu and the #sm-* inside, the full-screen button), desktop-icons (moved from shell/)
+  tablet/  index, mode (what changes on screen when tablet mode switches), windows, home, dock, drag, layout
+```
+
+Element ids: each one is looked up by the module that owns it, and the others
+use what it exports (`winLayer`, `screenEl`, `taskbarEl`, `taskbarItems`,
+`home`). The start button, the workspaces button and the clock handle their own
+right-click menus (and stop the event) instead of the taskbar testing for
+their ids. `kernel/settings.js` still sets the animation class and `--anim` on
+`<html>`.
 
 ## Working rules
 

@@ -2,16 +2,16 @@
 // down the left side. index.js keeps track of the windows.
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../core/ui.js';
+import { toast, dialog } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { fileSvg, stroke } from '../../core/icons.js';
 import { copyText } from '../../core/clipboard.js';
 import { procoderSvg } from './icon.js';
-import { conn, rpc } from '../../core/rpc.js';
-import { readFile, writeFile } from '../../core/file-io.js';
+import { conn, rpc } from '../../kernel/rpc.js';
+import { readFile, writeFile } from '../../kernel/file-io.js';
 import { emit, EVENTS } from '../../core/events.js';
 import { decodeText, encodeText } from '../../core/text-codec.js';
-import { createWindow, wm } from '../../shell/wm.js';
+import { createWindow, wm } from '../../kernel/wm.js';
 import { attachMenuBar } from '../../shell/menubar.js';
 import { showContextMenu } from '../../shell/context-menu.js';
 import { registerDropTarget } from '../../shell/drag.js';

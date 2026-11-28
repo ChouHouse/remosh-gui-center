@@ -1,7 +1,7 @@
 // Procoder's preferences and its recent list, shared by every Procoder window
 // and saved in ~/.remosh-gui/app/editor/.
 import { store } from '../../core/store.js';
-import { appStore } from '../../core/app-store.js';
+import { appStore } from '../../kernel/app-store.js';
 import { tm } from '../../core/i18n.js';
 
 export const APP_NAME = 'Procoder';

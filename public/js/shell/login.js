@@ -5,10 +5,10 @@
 import { $, h } from '../core/dom.js';
 import { store } from '../core/store.js';
 import { errText } from '../core/errors.js';
-import { conn, rpc, openSocket } from '../core/rpc.js';
+import { conn, rpc, openSocket } from '../kernel/rpc.js';
 import { on, emit, EVENTS } from '../core/events.js';
 import { ensureGate } from './gate.js';
-import { host, otherSessions, onSessionsChange } from './sessions.js';
+import { host, otherSessions, onSessionsChange } from '../kernel/sessions.js';
 import { tt, tm } from '../core/i18n.js';
 
 const loginEl = $('#login');

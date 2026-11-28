@@ -9,8 +9,8 @@
 //     keys   (keydown event) -> true when the caller handled the key; the shell does not get it
 //   view.focus(), view.fit(), view.dispose(), view.term (the xterm Terminal)
 // Throws when the terminal cannot be opened.
-import { toast } from '../core/ui.js';
-import { rpc } from '../core/rpc.js';
+import { toast } from './ui.js';
+import { rpc } from '../kernel/rpc.js';
 import { on, EVENTS } from '../core/events.js';
 import { fromBase64 } from '../core/text-codec.js';
 import { showContextMenu } from './context-menu.js';

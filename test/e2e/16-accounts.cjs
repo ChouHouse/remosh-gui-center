@@ -166,7 +166,7 @@ module.exports = {
       for (let i = 0; i < 50 && (fs.existsSync(legacySettings) || !fs.existsSync(settingsFile)); i++) await sleep(100);
       return !fs.existsSync(legacySettings) && JSON.parse(fs.readFileSync(settingsFile, 'utf8')).future?.keep === 1;
     })(), 'a setting.json from an earlier version is moved to setting.inv-remosh_gui-config, unknown keys kept');
-    await page.evaluate((d) => import('/js/shell/apps.js').then((m) => m.launchApp('files', { path: d })), home + '/.remosh-gui');
+    await page.evaluate((d) => import('/js/kernel/apps.js').then((m) => m.launchApp('files', { path: d })), home + '/.remosh-gui');
     const cab = page.locator('.win[data-app="檔案櫃"]').last();
     await cab.locator('.files .item .name', { hasText: /^desktop$/ }).waitFor();
     check(!(await cab.locator('.files .item .name').allTextContents()).some((n) => n.startsWith('setting')), 'the settings file is not listed in the file cabinet');

@@ -4,16 +4,16 @@
 // setting.json; it is moved over at the first login.
 //
 // Only system settings belong here; an app keeps its own data with
-// core/app-store.js, in ~/.remosh-gui/app/<app id>/.
+// kernel/app-store.js, in ~/.remosh-gui/app/<app id>/.
 //
 // To add a setting: give it a default in DEFAULTS, validate it in normalise(),
 // and react to it in apply() or by listening for the `settings:changed` event.
 import { conn, rpc } from './rpc.js';
-import { P } from './path.js';
-import { on, emit, EVENTS } from './events.js';
-import { toast } from './ui.js';
-import { toBase64, fromBase64 } from './text-codec.js';
-import { tt } from './i18n.js';
+import { P } from '../core/path.js';
+import { on, emit, EVENTS } from '../core/events.js';
+import { toast } from './notify.js';
+import { toBase64, fromBase64 } from '../core/text-codec.js';
+import { tt } from '../core/i18n.js';
 
 export const SETTINGS_DIR = '.remosh-gui';
 export const SETTINGS_FILE = 'setting.inv-remosh_gui-config';

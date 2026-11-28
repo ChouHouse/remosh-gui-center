@@ -30,8 +30,8 @@ db.commit()
       const before = fs.readFileSync(dbPath).toString('base64');
       const temps = () => fs.readdirSync(require('os').tmpdir()).filter((n) => n.startsWith('remogui-sqlite-')).length;
       const temps0 = temps();
-      check(await page.evaluate(() => import('/js/shell/apps.js').then((m) => m.appsForExt('db').some((a) => a.id === 'sqlite'))), 'SQLite 檢視器 opens .db files');
-      await page.evaluate((p) => import('/js/shell/apps.js').then((m) => { m.launchApp('sqlite', { path: p }); }), dbPath);
+      check(await page.evaluate(() => import('/js/kernel/apps.js').then((m) => m.appsForExt('db').some((a) => a.id === 'sqlite'))), 'SQLite 檢視器 opens .db files');
+      await page.evaluate((p) => import('/js/kernel/apps.js').then((m) => { m.launchApp('sqlite', { path: p }); }), dbPath);
       const sw = page.locator('.win[data-app="SQLite 檢視器"]');
       await sw.locator('.sq-item').first().waitFor({ timeout: 15000 });
       await sw.locator('.sq-pane .sq-note', { hasText: '沒有資料' }).waitFor();
@@ -96,7 +96,7 @@ db.commit()
       check(true, '重新讀取 shows what changed on the host since it was opened');
       check(temps() === temps0 + 1, 'one copy on the server while it is open (the old one was dropped on reload)');
       // not a database
-      await page.evaluate((p) => import('/js/shell/apps.js').then((m) => { m.launchApp('sqlite', { path: p }); }), home + '/docs/not-really.db');
+      await page.evaluate((p) => import('/js/kernel/apps.js').then((m) => { m.launchApp('sqlite', { path: p }); }), home + '/docs/not-really.db');
       const bad = page.locator('.win[data-app="SQLite 檢視器"]').nth(1);
       await bad.locator('.sq-blank .sq-err').waitFor();
       check((await bad.locator('.sq-blank .sq-err').textContent()) === '這不是 SQLite 資料庫', 'a file that is not SQLite says so');

@@ -6,10 +6,10 @@
 // on .focused), the one leaving shrinks away (.tb-leave, added here for as
 // long as the animation runs), and going home brings the icons in (.tb-back).
 // Their length follows 設定 › 動畫; with animations off nothing moves.
-import { $ } from '../../core/dom.js';
-import { animationMs } from '../../core/settings.js';
-import { wm, onWindowsChange } from '../wm.js';
-import { isTablet } from './mode.js';
+import { animationMs } from '../../kernel/settings.js';
+import { wm, onWindowsChange } from '../../kernel/wm.js';
+import { isTablet } from '../../kernel/tablet-mode.js';
+import { home } from './home.js';
 
 let last = null; // the window that was in front
 const flash = (el, cls) => {
@@ -27,5 +27,5 @@ onWindowsChange(() => {
   last = wm.focused;
   if (!isTablet() || prev === wm.focused) return;
   if (prev && wm.wins.includes(prev)) flash(prev.el, 'tb-leave');
-  if (!wm.focused) flash($('#tablet-home'), 'tb-back');
+  if (!wm.focused) flash(home, 'tb-back');
 });

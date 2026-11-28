@@ -3,19 +3,19 @@
 // video gets a screen above the controls; music leaves the player small.
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
-import { appStore } from '../../core/app-store.js';
+import { appStore } from '../../kernel/app-store.js';
 import { errText } from '../../core/errors.js';
-import { toast } from '../../core/ui.js';
+import { toast } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { stroke } from '../../core/icons.js';
-import { rpc } from '../../core/rpc.js';
+import { rpc } from '../../kernel/rpc.js';
 import { fromBase64 } from '../../core/text-codec.js';
 import { tt, tm } from '../../core/i18n.js';
-import { createWindow } from '../../shell/wm.js';
+import { createWindow } from '../../kernel/wm.js';
 import { showContextMenu } from '../../shell/context-menu.js';
 import { registerDropTarget } from '../../shell/drag.js';
 import { pickPath } from '../../shell/picker.js';
-import { registerApp, useAppStyle } from '../../shell/apps.js';
+import { registerApp, useAppStyle } from '../../kernel/apps.js';
 import { moundsSvg } from './icon.js';
 import { readTags } from './tags.js';
 

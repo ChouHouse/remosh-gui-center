@@ -10,17 +10,18 @@
 //   多工: every open app as a card; tap one to go to it, × to close it, an
 //         empty spot for the home screen.
 //   應用程式庫: every app, with a search box, the account and 登出.
-import { $, h } from '../../core/dom.js';
+import { h } from '../../core/dom.js';
 import { on, EVENTS } from '../../core/events.js';
-import { conn } from '../../core/rpc.js';
-import { getSettings } from '../../core/settings.js';
+import { conn } from '../../kernel/rpc.js';
+import { getSettings } from '../../kernel/settings.js';
 import { tt, tm, translateDom } from '../../core/i18n.js';
-import { wm, winLayer, onWindowsChange } from '../wm.js';
-import { listApps, getApp, launchApp, missingFor } from '../apps.js';
-import { cloneWindow, copyScroll } from '../preview.js';
-import { hostLabel } from '../sessions.js';
-import { logout } from '../desktop.js';
-import { isTablet, askTablet } from './mode.js';
+import { wm, winLayer, onWindowsChange } from '../../kernel/wm.js';
+import { listApps, getApp, launchApp, missingFor } from '../../kernel/apps.js';
+import { cloneWindow, copyScroll } from '../window-copy.js';
+import { screenEl } from '../screen.js';
+import { hostLabel } from '../../kernel/sessions.js';
+import { logout } from '../../kernel/lifecycle.js';
+import { isTablet, askTablet } from '../../kernel/tablet-mode.js';
 import { setTabletLayout } from './layout.js';
 import { setEditing, setUnpin } from './home.js';
 import { addDropZone, holdToDrag } from './drag.js';
@@ -76,7 +77,7 @@ const homeBtn = tool('td-home', tm('回到主畫面'), ICON.home, () => {
   goHome();
 });
 const dock = h('nav', { id: 'tablet-dock', 'aria-label': tm('Dock'), 'data-i18n-aria-label': tm('Dock') }, pins, h('span', { class: 'td-sep' }), recent, h('span', { class: 'td-sep' }), tools, homeBtn);
-$('#dock').after(dock);
+screenEl.append(dock);
 
 // ---- dragging apps out of the dock and the library, and onto the dock
 const appPayload = (el, from) => {
@@ -127,7 +128,7 @@ function render() {
 // ---- overlays (多工 and 應用程式庫)
 const switcher = h('div', { id: 'tablet-switcher', class: 'tablet-overlay', hidden: true });
 const library = h('div', { id: 'tablet-library', class: 'tablet-overlay', hidden: true });
-$('#windows').append(switcher, library);
+winLayer.append(switcher, library);
 
 function hideOverlays() {
   switcher.hidden = true;

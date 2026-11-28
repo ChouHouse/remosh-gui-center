@@ -72,7 +72,7 @@ module.exports = {
       await page.waitForFunction(() => document.querySelectorAll('.win[data-app="Procoder"]').length === 2);
       const w2 = page.locator('.win[data-app="Procoder"]').nth(1);
       for (const f of ['package.json', 'docs/notes.txt']) {
-        await page.evaluate((p) => import('/js/shell/apps.js').then((m) => m.launchApp('editor', { path: p })), home + (f.startsWith('docs/') ? '/' : '/project/') + f);
+        await page.evaluate((p) => import('/js/kernel/apps.js').then((m) => m.launchApp('editor', { path: p })), home + (f.startsWith('docs/') ? '/' : '/project/') + f);
         await w2.locator(`.pc-tab[data-name="${f.split('/').pop()}"]`).waitFor();
       }
       await w2.locator('.monaco-editor .view-lines').click();
@@ -109,7 +109,7 @@ module.exports = {
       const big = home + '/docs/big-fake.txt';
       fs.writeFileSync(big, '中文，標點。測試：好！\nlet a = 1，b;\n'); // the second line is where Monaco would box ，
       require('child_process').execSync(`chown ${owner.uid}:${owner.gid} ${JSON.stringify(big)}`);
-      const openBig = () => page.evaluate((p) => import('/js/shell/apps.js').then((m) => { m.launchApp('editor', { path: p, size: 300 * 1024 * 1024 }); }), big);
+      const openBig = () => page.evaluate((p) => import('/js/kernel/apps.js').then((m) => { m.launchApp('editor', { path: p, size: 300 * 1024 * 1024 }); }), big);
       await openBig();
       await edWin.locator('.ed-large .ed-large-open').waitFor();
       check((await edWin.locator('.ed-large p').textContent()).includes('300 MB'), 'a file over 200 MB asks first');
@@ -156,7 +156,7 @@ module.exports = {
       const pyEd = (file) => `window.monaco.editor.getEditors().find((x) => x.getModel()?.uri.path.endsWith(${JSON.stringify(file)}))`;
       const caret = (file, line, col) => page.evaluate(`(() => { const e = ${pyEd(file)}; const m = e.getModel(); const l = ${line} || m.getLineCount(); e.setPosition({ lineNumber: l, column: ${col} || m.getLineMaxColumn(l) }); e.focus(); })()`);
       const suggestions = () => edWin.locator('.suggest-widget.visible .monaco-list-row .label-name').allTextContents();
-      await page.evaluate((p) => import('/js/shell/apps.js').then((m) => m.launchApp('editor', { path: p })), pj + '/main.py');
+      await page.evaluate((p) => import('/js/kernel/apps.js').then((m) => m.launchApp('editor', { path: p })), pj + '/main.py');
       await pcTab('main.py').waitFor();
       await page.waitForFunction(() => /可提示/.test(document.querySelector('.win[data-app="Procoder"] .pc-mod')?.textContent || ''), null, { timeout: 60000 });
       check(true, 'a Python file starts the checker; the status bar says suggestions are on');
@@ -247,7 +247,7 @@ module.exports = {
         }
         return got;
       };
-      await page.evaluate((p) => import('/js/shell/apps.js').then((m) => m.launchApp('editor', { path: p })), np + '/main.ts');
+      await page.evaluate((p) => import('/js/kernel/apps.js').then((m) => m.launchApp('editor', { path: p })), np + '/main.ts');
       await pcTab('main.ts').waitFor();
       await page.waitForFunction(() => /Node\.js：可提示/.test(document.querySelector('.win[data-app="Procoder"] .pc-mod')?.textContent || ''), null, { timeout: 60000 });
       const given = await page.evaluate(async () => [...(await import('/js/apps/editor/modules/node/index.js')).nodeDebug().sessions.values()].find((x) => x.root.endsWith('/nodeproj'))?.libs.size || 0);
@@ -291,7 +291,7 @@ module.exports = {
       fs.mkdirSync(mp);
       fs.writeFileSync(mp + '/index.js', 'import os from "os";\n\n');
       require('child_process').execSync(`chown -R ${owner.uid}:${owner.gid} ${JSON.stringify(mp)}`);
-      await page.evaluate((p) => import('/js/shell/apps.js').then((m) => m.launchApp('editor', { path: p })), mp + '/index.js');
+      await page.evaluate((p) => import('/js/kernel/apps.js').then((m) => m.launchApp('editor', { path: p })), mp + '/index.js');
       await pcTab('index.js').waitFor();
       await page.waitForFunction(() => /@types\/node/.test(document.querySelector('.win[data-app="Procoder"] .pc-mod')?.title || ''), null, { timeout: 30000 });
       check(true, 'no @types/node in the project: the status says Remogui\'s own copy is used');

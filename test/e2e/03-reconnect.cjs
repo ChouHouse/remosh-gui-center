@@ -5,7 +5,7 @@ module.exports = {
     const { check, fileDock, page } = shared;
     // ---- a dropped connection comes back by itself, without asking for the password
     const back = await page.evaluate(async () => {
-      const m = await import('/js/core/rpc.js');
+      const m = await import('/js/kernel/rpc.js');
       const old = m.conn.ws;
       old.close();
       const t0 = performance.now();

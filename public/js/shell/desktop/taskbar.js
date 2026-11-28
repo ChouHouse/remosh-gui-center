@@ -1,8 +1,22 @@
-// Taskbar behaviour chosen in 設定 → 工作列 (size, labels, alignment, auto-hide),
-// and sideways scrolling with the wheel when the entries do not fit.
-import { $ } from '../core/dom.js';
-import { on, EVENTS } from '../core/events.js';
-import { getSettings, updateSettings } from '../core/settings.js';
+// The taskbar (#dock in index.html): its element and the strip of window
+// entries (#dock-items) belong to this module; the rest of the desktop layout
+// uses taskbarEl and taskbarItems. Here: the behaviour chosen in 設定 → 工作列
+// (size, labels, alignment, auto-hide), sideways scrolling with the wheel when
+// the entries do not fit, and the show-desktop corner.
+import { $ } from '../../core/dom.js';
+import { on, EVENTS } from '../../core/events.js';
+import { getSettings, updateSettings } from '../../kernel/settings.js';
+import { onWindowOpen, toggleShowDesktop } from '../../kernel/wm.js';
+
+export const taskbarEl = $('#dock');
+export const taskbarItems = $('#dock-items');
+
+// Every new window's entry goes into the strip.
+onWindowOpen((win) => taskbarItems.append(win.dockEl));
+on(EVENTS.sessionEnd, () => taskbarItems.replaceChildren());
+
+// The far right end: minimise everything, or bring it back.
+$('#show-desktop').addEventListener('click', toggleShowDesktop);
 
 function apply() {
   const t = getSettings().taskbar;
@@ -26,9 +40,9 @@ export const setTaskbar = (change) =>
 // The listener is passive on purpose. Nothing here scrolls vertically, so
 // there is no default to cancel, and in full screen Chromium did not deliver
 // wheel events to a cancelling (non-passive) listener at all.
-const items = $('#dock-items');
+const items = taskbarItems;
 window.addEventListener('wheel', (ev) => {
-  if (!ev.target.closest?.('#dock-items') || items.scrollWidth <= items.clientWidth) return;
+  if (!items.contains(ev.target) || items.scrollWidth <= items.clientWidth) return;
   // Either direction moves the strip (its own scrolling is off in the CSS, so nothing moves twice).
   items.scrollLeft += Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
 }, { capture: true, passive: true });
@@ -36,7 +50,7 @@ window.addEventListener('wheel', (ev) => {
 // Auto-hide: the bar comes up when the pointer reaches it (a sliver stays at
 // the bottom edge) and goes away again 3 seconds after the pointer has left.
 const HIDE_AFTER_MS = 3000;
-const dock = $('#dock');
+const dock = taskbarEl;
 let hideTimer = 0;
 const showDock = () => {
   clearTimeout(hideTimer);

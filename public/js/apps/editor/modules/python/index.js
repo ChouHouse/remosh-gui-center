@@ -12,7 +12,7 @@
 // pyright takes its files once, when it starts. When an edit brings in an
 // import that needs files it does not have, they are fetched and pyright is
 // started again with the larger set.
-import { rpc } from '../../../../core/rpc.js';
+import { rpc } from '../../../../kernel/rpc.js';
 import { P } from '../../../../core/path.js';
 import { errText } from '../../../../core/errors.js';
 import { tt, tm } from '../../../../core/i18n.js';

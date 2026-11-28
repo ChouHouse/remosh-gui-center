@@ -3,18 +3,18 @@
 // folder chosen at the top.
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
-import { appStore } from '../../core/app-store.js';
+import { appStore } from '../../kernel/app-store.js';
 import { errText } from '../../core/errors.js';
-import { dialog } from '../../core/ui.js';
+import { dialog } from '../../shell/ui.js';
 import { fmtSize } from '../../core/format.js';
 import { P, freeName } from '../../core/path.js';
 import { fileSvg, ICON } from '../../core/icons.js';
-import { conn, rpc } from '../../core/rpc.js';
+import { conn, rpc } from '../../kernel/rpc.js';
 import { emit, on, EVENTS } from '../../core/events.js';
 import { toBase64 } from '../../core/text-codec.js';
-import { createWindow } from '../../shell/wm.js';
+import { createWindow } from '../../kernel/wm.js';
 import { pickPath } from '../../shell/picker.js';
-import { registerApp, launchApp, useAppStyle } from '../../shell/apps.js';
+import { registerApp, launchApp, useAppStyle } from '../../kernel/apps.js';
 import { filexSvg } from './icon.js';
 import { tt } from '../../core/i18n.js';
 

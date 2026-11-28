@@ -1,9 +1,7 @@
 // Full screen: entered right after a successful login, left on logout, and
-// switchable from the start menu.
-import { $ } from '../core/dom.js';
+// switchable from the start menu (its button is shell/desktop/start-menu.js's).
 import { on, EVENTS } from '../core/events.js';
 import { host } from './sessions.js';
-import { tt } from '../core/i18n.js';
 
 // Full screen is a property of the tab: act on the top document, also when this
 // page is one of several sessions in a frame.
@@ -40,18 +38,9 @@ export async function leaveFullscreen() {
   }
 }
 
-const button = $('#sm-fullscreen');
-const sync = () => {
-  $('#sm-fullscreen-label').textContent = isFullscreen() ? tt('離開全螢幕') : tt('全螢幕');
-};
-on(EVENTS.langChanged, sync);
-sync();
-if (canFullscreen) {
-  button.hidden = false;
-  $('#sm-fullscreen-ico').innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>';
-  button.addEventListener('click', () => (isFullscreen() ? leaveFullscreen() : enterFullscreen()));
-  for (const name of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(name, sync);
-  sync();
+// Calls fn whenever the tab goes into or out of full screen.
+export function onFullscreenChange(fn) {
+  for (const name of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(name, fn);
 }
 
 on(EVENTS.sessionStart, enterFullscreen);

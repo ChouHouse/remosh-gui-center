@@ -19,7 +19,7 @@ module.exports = {
       fs.writeFileSync(home + '/music/second.wav', wav(2, 660));
       fs.writeFileSync(home + '/music/notes.txt', 'x');
       for (const f of ['', '/first song.wav', '/second.wav', '/notes.txt']) give(home + '/music' + f);
-      const launch = (path) => page.evaluate((p) => import('/js/shell/apps.js').then((m) => { m.launchApp('mounds', p ? { path: p } : undefined); }), path);
+      const launch = (path) => page.evaluate((p) => import('/js/kernel/apps.js').then((m) => { m.launchApp('mounds', p ? { path: p } : undefined); }), path);
       await launch();
       const md = page.locator('.win[data-app="Mounds"]', { has: page.locator('.md-player') });
       await md.locator('.md-player').waitFor();
@@ -37,7 +37,7 @@ module.exports = {
       check((await md.locator('.md-title').textContent()) === 'first song' && (await md.locator('.titlebar .ttext').textContent()) === 'first song — Mounds', 'a song shows its name (without the extension) and its length');
       check(await md.locator('.md-list').isVisible() && (await md.boundingBox()).height > before + 150 && (await md.locator('.md-song').count()) === 1 && await md.locator('.md-song.on').count() === 1,
         'adding a song opens the playlist underneath the player');
-      await page.evaluate((paths) => import('/js/shell/apps.js').then((m) => { for (const p of paths) m.launchApp('mounds', { path: p }); }), [home + '/music/second.wav']);
+      await page.evaluate((paths) => import('/js/kernel/apps.js').then((m) => { for (const p of paths) m.launchApp('mounds', { path: p }); }), [home + '/music/second.wav']);
       await page.waitForFunction(() => document.querySelector('.md-title').textContent === 'second' && document.querySelector('.md-time:last-child')?.textContent === '0:02');
       check((await md.locator('.md-song .md-song-name').allTextContents()).join() === 'first song,second' && (await md.locator('.md-song.on .md-song-name').textContent()) === 'second', 'more songs join the playlist; the one just opened plays');
       await md.locator('.md-prev').click();

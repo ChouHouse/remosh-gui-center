@@ -1,18 +1,19 @@
-// Start menu: pinned apps, a view of all apps, and the signed-in user with
-// full screen and logout.
-import { $, h } from '../core/dom.js';
-import { conn } from '../core/rpc.js';
-import { on, EVENTS } from '../core/events.js';
-import { errText } from '../core/errors.js';
-import { toast } from '../core/ui.js';
-import { getSettings, updateSettings, animationMs } from '../core/settings.js';
-import { listApps, launchApp, getApp, missingFor } from './apps.js';
-import { showContextMenu } from './context-menu.js';
-import { makeDraggable } from './drag.js';
-import { host, otherSessions, onSessionsChange, hostLabel } from './sessions.js';
-import { logout } from './desktop.js';
-import { askTablet } from './tablet/mode.js';
-import { tt } from '../core/i18n.js';
+// Start menu (#start-btn, #start-menu and everything in it, in index.html):
+// pinned apps, a view of all apps, and the signed-in user with full screen,
+// tablet mode and logout. Which apps are pinned is kept by kernel/start-pins.js.
+import { $, h } from '../../core/dom.js';
+import { conn } from '../../kernel/rpc.js';
+import { on, EVENTS } from '../../core/events.js';
+import { animationMs } from '../../kernel/settings.js';
+import { listApps, launchApp, getApp, missingFor } from '../../kernel/apps.js';
+import { showContextMenu } from '../context-menu.js';
+import { makeDraggable } from '../drag.js';
+import { host, otherSessions, onSessionsChange, hostLabel } from '../../kernel/sessions.js';
+import { logout } from '../../kernel/lifecycle.js';
+import { askTablet } from '../../kernel/tablet-mode.js';
+import { canFullscreen, isFullscreen, enterFullscreen, leaveFullscreen, onFullscreenChange } from '../../kernel/fullscreen.js';
+import { startPinnedIds as pinnedIds, isPinned, pinApp, unpinApp } from '../../kernel/start-pins.js';
+import { tt } from '../../core/i18n.js';
 
 const startBtn = $('#start-btn');
 const startMenu = $('#start-menu');
@@ -75,14 +76,6 @@ function showUser() {
 }
 
 // ---- pinned apps and "all apps"
-const pinnedIds = () => getSettings().start.pinned ?? listApps().map((app) => app.id);
-const setPinned = (ids) =>
-  updateSettings((s) => {
-    s.start.pinned = ids;
-  }, { optimistic: true }).catch((err) => toast(tt('無法儲存釘選：{0}', errText(err)), true));
-export const isPinned = (id) => pinnedIds().includes(id);
-export const pinApp = (id) => (isPinned(id) ? null : setPinned([...pinnedIds(), id]));
-export const unpinApp = (id) => setPinned(pinnedIds().filter((x) => x !== id));
 
 // An app whose requirements the host does not meet is dimmed; clicking it says why.
 const appButton = (app, prefix) =>
@@ -157,6 +150,7 @@ startMenu.addEventListener('pointerdown', (ev) => {
 }, true);
 // Right-click the start button: the usual tools and the account actions.
 startBtn.addEventListener('contextmenu', (ev) => {
+  ev.stopPropagation(); // its own menu; the taskbar's (dock.js) does not open as well
   closeStart();
   showContextMenu(ev, [
     ...['tasks', 'terminal', 'settings'].map(getApp).filter(Boolean).map((app) => ({ label: tt(app.name), run: () => launchApp(app.id) })),
@@ -197,3 +191,18 @@ $('#disconnect').addEventListener('click', () => {
 on(EVENTS.sessionStart, showUser);
 on(EVENTS.sessionResume, showUser);
 on(EVENTS.sessionEnd, closeStart);
+
+// ---- full screen (kernel/fullscreen.js), where the browser allows it
+const fsButton = $('#sm-fullscreen');
+const syncFullscreen = () => {
+  $('#sm-fullscreen-label').textContent = isFullscreen() ? tt('離開全螢幕') : tt('全螢幕');
+};
+on(EVENTS.langChanged, syncFullscreen);
+syncFullscreen();
+if (canFullscreen) {
+  fsButton.hidden = false;
+  $('#sm-fullscreen-ico').innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>';
+  fsButton.addEventListener('click', () => (isFullscreen() ? leaveFullscreen() : enterFullscreen()));
+  onFullscreenChange(syncFullscreen);
+  syncFullscreen();
+}

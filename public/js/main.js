@@ -1,21 +1,18 @@
 // Entry point. The apps are not listed here: the server says which folders
 // are in js/apps (see /api/apps) and each one is loaded and registers itself.
-// An app's `order` (shell/apps.js) decides its place in the start menu.
+// An app's `order` (kernel/apps.js) decides its place in the start menu.
+// The layers (core, kernel, shell, apps) are described in docs/REFACTOR.md.
 import './shell/language.js'; // first: everything after it is shown in the chosen language
-import './shell/sessions.js';
-import './shell/desktop.js';
+import './shell/ui.js'; // the toasts and dialogs the kernel uses (kernel/notify.js)
+import './kernel/sessions.js';
+import './shell/screen.js';
 import './shell/context-menu.js';
 import './shell/style.js';
-import './shell/clock.js';
-import './shell/taskbar.js';
-import './shell/dock.js';
-import './shell/workspaces.js';
-import './shell/preview.js';
-import './shell/navigation.js';
-import './shell/desktop-icons.js';
-import './shell/fullscreen.js';
+import './shell/desktop/index.js';
+import './kernel/navigation.js';
+import './kernel/fullscreen.js';
 import './shell/tablet/index.js';
-import { initStartMenu } from './shell/start-menu.js';
+import { initStartMenu } from './shell/desktop/start-menu.js';
 import { initLogin } from './shell/login.js';
 import { ensureGate } from './shell/gate.js';
 

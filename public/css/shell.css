@@ -254,7 +254,7 @@ body.dragging-item, body.dragging-item * { cursor: grabbing !important; user-sel
 .desk-item.selected { background: color-mix(in srgb, var(--accent) 38%, transparent); border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
 #desktop-icons.drop-over { outline-offset: -6px; }
 
-/* ---------- other signed-in users: one full-size frame each (shell/sessions.js) ---------- */
+/* ---------- other signed-in users: one full-size frame each (kernel/sessions.js) ---------- */
 .session-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 300000; background: var(--bg); }
 #sm-sessions { display: flex; flex-direction: column; gap: 2px; }
 #sm-sessions:not(:empty) { padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
@@ -349,7 +349,7 @@ html[data-taskbar-float="on"][data-taskbar-align="left"] #clock[aria-expanded="t
 html[data-taskbar-float="on"][data-taskbar-align="left"] #start-menu { left: 12px; }
 html[data-taskbar-float="on"][data-taskbar-align="left"] #calendar { right: 12px; }
 html[data-taskbar-clock="off"] #clock { display: none; }
-/* More entries than fit: no scroll bar; the wheel scrolls it from script (shell/taskbar.js). */
+/* More entries than fit: no scroll bar; the wheel scrolls it from script (shell/desktop/taskbar.js). */
 #dock-items { scrollbar-width: none; overflow-x: hidden; }
 #dock-items::-webkit-scrollbar { display: none; }
 /* Auto-hide: only a sliver stays at the bottom edge until the pointer gets there. */
@@ -357,7 +357,7 @@ html[data-taskbar-autohide="on"] #dock {
   position: absolute; left: 0; right: 0; bottom: 0;
   transform: translateY(calc(100% - 4px)); transition: transform var(--anim, .2s) ease;
 }
-/* Shown while the pointer is on it and for 3 s after it leaves (shell/taskbar.js),
+/* Shown while the pointer is on it and for 3 s after it leaves (shell/desktop/taskbar.js),
    and while the start menu or the calendar is open. */
 html[data-taskbar-autohide="on"][data-taskbar-float="on"] #dock { bottom: 8px; transform: translateY(calc(100% + 4px)); }
 html[data-taskbar-autohide="on"][data-taskbar-float="on"][data-taskbar-align="center"] #dock { left: 0; right: 0; }
@@ -384,7 +384,7 @@ html[data-taskbar-autohide="on"].start-open #dock, html[data-taskbar-autohide="o
 #cal-today { width: 100%; margin-top: 8px; padding: 5px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; }
 #cal-today:hover { background: var(--surface-3); color: var(--text); }
 
-/* ---------- taskbar previews (shell/preview.js) ---------- */
+/* ---------- taskbar previews (shell/desktop/preview.js) ---------- */
 .win-preview {
   position: fixed; z-index: 90000; padding: 4px; cursor: pointer;
   background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
@@ -414,7 +414,7 @@ html.peeking #windows > .win.peek-target.minimized { display: flex; }
   background: var(--surface); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); font-size: 13px;
 }
 
-/* ---------- pinned launchers and reordering (shell/dock.js) ---------- */
+/* ---------- pinned launchers and reordering (shell/desktop/dock.js) ---------- */
 #dock-pins { flex: none; display: flex; align-items: center; gap: 6px; }
 #dock-pins:empty, #dock-pins[hidden], .dock-item[hidden], .dock-item.grouped { display: none; }
 /* A merged entry names the app and how many windows it stands for. */
@@ -430,7 +430,7 @@ html[data-taskbar-labels="off"] .dock-item .grp { display: none; }
 .dock-pin { padding: 0 6px; }
 .dock-item.reordering { opacity: .6; cursor: grabbing; }
 
-/* ---------- workspaces (shell/workspaces.js) ---------- */
+/* ---------- workspaces (shell/desktop/workspaces.js) ---------- */
 html[data-taskbar-ws="off"] #ws-btn { display: none; }
 #ws-btn {
   position: relative; flex: none; align-self: center; display: grid; place-items: center;

@@ -2,11 +2,11 @@
 // Shows who runs it, what it uses, and offers 強制關閉 (SIGKILL).
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../core/ui.js';
+import { toast, dialog } from '../../shell/ui.js';
 import { fmtSize } from '../../core/format.js';
 import { gaugeSvg } from './icon.js';
-import { conn, rpc } from '../../core/rpc.js';
-import { createWindow } from '../../shell/wm.js';
+import { conn, rpc } from '../../kernel/rpc.js';
+import { createWindow } from '../../kernel/wm.js';
 import { tt, tm } from '../../core/i18n.js';
 
 const STATES = { R: tm('執行中'), S: tm('休眠'), D: tm('等待 I/O'), Z: tm('殭屍（已結束，尚未回收）'), T: tm('已停止'), t: tm('追蹤中'), I: tm('閒置'), X: tm('已結束') };

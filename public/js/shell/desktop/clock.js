@@ -1,7 +1,13 @@
-// Taskbar clock; clicking it opens a month calendar.
-import { $, h } from '../core/dom.js';
-import { on, EVENTS } from '../core/events.js';
-import { tt, tm } from '../core/i18n.js';
+// Taskbar clock (#clock and its parts in index.html); clicking it opens a
+// month calendar, right-clicking offers to take it off the taskbar.
+import { $, h } from '../../core/dom.js';
+import { on, EVENTS } from '../../core/events.js';
+import { errText } from '../../core/errors.js';
+import { toast } from '../ui.js';
+import { screenEl } from '../screen.js';
+import { showContextMenu } from '../context-menu.js';
+import { setTaskbar } from './taskbar.js';
+import { tt, tm } from '../../core/i18n.js';
 
 const clock = $('#clock');
 const p = (x) => String(x).padStart(2, '0');
@@ -20,7 +26,7 @@ setInterval(tickClock, 1000);
 
 // ---- calendar
 const panel = h('div', { id: 'calendar', role: 'dialog', 'aria-label': tm('日曆'), 'data-i18n-aria-label': tm('日曆'), hidden: true });
-$('#desktop').append(panel);
+screenEl.append(panel);
 let shown = null; // first day of the month on display
 
 function render() {
@@ -90,5 +96,10 @@ clock.addEventListener('keydown', (ev) => {
     ev.preventDefault();
     clock.click();
   }
+});
+// Its own menu; the taskbar's (dock.js) does not open as well.
+clock.addEventListener('contextmenu', (ev) => {
+  ev.stopPropagation();
+  showContextMenu(ev, [{ label: tt('移除這個時鐘'), run: () => setTaskbar({ clock: false }).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true)) }]);
 });
 on(EVENTS.sessionEnd, close);

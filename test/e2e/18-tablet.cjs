@@ -44,7 +44,7 @@ module.exports = {
     check(await shown('#tablet-dock') && !(await shown('#dock')) && !(await shown('#start-menu')), '平板模式 on the user card: the tablet dock replaces the taskbar');
     check((await page.evaluate(() => localStorage.getItem('sshdesk.tablet'))) === 'true', 'the mode is remembered in this browser');
     // every window goes out of sight: the home screen shows
-    await page.evaluate(() => import('/js/shell/wm.js').then((m) => m.wm.wins.forEach((w) => w.minimize())));
+    await page.evaluate(() => import('/js/kernel/wm.js').then((m) => m.wm.wins.forEach((w) => w.minimize())));
     await reload();
     await page.waitForFunction(() => [...document.querySelectorAll('#tablet-home .th-item .name')].some((e) => e.textContent === 'tb-c.txt'));
     check((await homeNames()) === 'tb-a.txt,tb-app,tb-b,tb-c.txt', 'the home screen shows the desktop icons, by name', await homeNames());
@@ -53,7 +53,7 @@ module.exports = {
     check(hb.x < area.x + 60 && hb.y < area.y + 60, 'the grid fills from the top left');
 
     // the dock: pinned | recent | tools
-    const dockPins = () => page.evaluate(() => import('/js/core/settings.js').then((m) => m.getSettings().tablet.dock));
+    const dockPins = () => page.evaluate(() => import('/js/kernel/settings.js').then((m) => m.getSettings().tablet.dock));
     const pinned = (await dockPins()) ?? ['files', 'editor', 'terminal', 'settings'];
     check((await page.locator('#tablet-dock .td-pins .td-app').evaluateAll((els) => els.map((e) => e.dataset.app))).join() === pinned.join(),
       'the dock starts with its pinned apps (a few everyday ones until it is changed)');
@@ -62,7 +62,7 @@ module.exports = {
 
     // an app fills the screen, with its title bar at the top; it grows in
     // (animations follow 設定 › 動畫: when they are off, nothing moves)
-    const animOn = (await page.evaluate(() => import('/js/core/settings.js').then((m) => m.animationMs()))) > 0;
+    const animOn = (await page.evaluate(() => import('/js/kernel/settings.js').then((m) => m.animationMs()))) > 0;
     await page.click('#tablet-dock .td-pins .td-app[data-app="files"]');
     const fwin = page.locator('#windows > .win.focused[data-app="檔案櫃"]');
     await fwin.waitFor();
@@ -240,7 +240,7 @@ module.exports = {
     await page.waitForFunction(() => !document.documentElement.classList.contains('tablet'));
     check(await shown('#dock') && !(await shown('#tablet-dock')) && (await page.evaluate(() => localStorage.getItem('sshdesk.tablet'))) === 'false', '桌面模式 in the dock goes back to the desktop, and that is remembered');
     // what was sent home is minimised on the taskbar; brought back, it is an ordinary window
-    await page.evaluate(() => import('/js/shell/wm.js').then((m) => m.wm.wins.find((w) => w.el.dataset.app === '檔案櫃')?.focus()));
+    await page.evaluate(() => import('/js/kernel/wm.js').then((m) => m.wm.wins.find((w) => w.el.dataset.app === '檔案櫃')?.focus()));
     const fb2 = await page.locator('#windows > .win.focused').boundingBox();
     check(fb2 && fb2.width < (await winArea()).width - 10 && await page.locator('#windows > .win.focused .titlebar').isVisible(), 'windows are ordinary windows again, title bar and all');
     // put the layout back, remove what was made here
