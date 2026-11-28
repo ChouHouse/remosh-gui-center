@@ -14,7 +14,7 @@
 // still gets Node's own modules (os, fs, path ...) and globals (process,
 // Buffer): Remogui carries a copy, /types/node.json, built from @types/node at
 // build time and fetched only when a file uses Node.
-import { rpc } from '../../../../kernel/rpc.js';
+import { server } from '../../../../sdk/index.js';
 import { errText } from '../../../../core/errors.js';
 import { tt, tm } from '../../../../core/i18n.js';
 
@@ -87,7 +87,7 @@ async function collect(s) {
   const models = [...s.models];
   for (const m of models) s.imports.set(m, importLines(m.getValue()));
   try {
-    const res = await rpc('jsCollect', { root: s.root, files: models.map((m) => m.uri.path), code: models.map((m) => m.getValue()), skip: [...s.libs.keys()], ts: monaco.languages.typescript.typescriptVersion });
+    const res = await server.call('jsCollect', { root: s.root, files: models.map((m) => m.uri.path), code: models.map((m) => m.getValue()), skip: [...s.libs.keys()], ts: monaco.languages.typescript.typescriptVersion });
     if (!sessions.has(s.root)) return; // closed meanwhile
     const ts = monaco.languages.typescript;
     for (const [path, text] of Object.entries(res.files || {})) {

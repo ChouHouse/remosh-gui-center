@@ -2,17 +2,10 @@
 // load when they are first expanded.
 import { h } from '../../core/dom.js';
 import { P, freeName, isInvisible } from '../../core/path.js';
-import { rpc } from '../../kernel/rpc.js';
 import { errText } from '../../core/errors.js';
 import { fileSvg, folderSvg, ICON, stroke } from '../../core/icons.js';
 import { copyText } from '../../core/clipboard.js';
-import { showContextMenu } from '../../shell/context-menu.js';
-import { makeDraggable, registerDropTarget } from '../../shell/drag.js';
-import { acceptsDrop, dropAction, dropInto } from '../../kernel/file-drop.js';
-import { putFiles, takeFiles, clearFiles, cutPaths } from '../../kernel/file-clipboard.js';
-import { toast, dialog } from '../../shell/ui.js';
-import { writeFile } from '../../kernel/file-io.js';
-import { emit, EVENTS } from '../../core/events.js';
+import { fs, ui, files } from '../../sdk/index.js';
 import { tt } from '../../core/i18n.js';
 
 const CHEVRON = stroke('<path d="m6 3.5 4.5 4.5L6 12.5"/>');
@@ -58,7 +51,7 @@ export function createTree(actions) {
     const mine = root;
     if (!quiet || !dirs.has(path)) dirs.set(path, { loading: true, entries: dirs.get(path)?.entries });
     try {
-      const res = await rpc('list', { path });
+      const res = await fs.list(path);
       if (root !== mine) return;
       dirs.set(path, { entries: res.entries.filter((e) => !isInvisible(e.name)).sort(byName) });
     } catch (err) {
@@ -83,7 +76,7 @@ export function createTree(actions) {
     if (!dir || (dir.loading && !dir.entries)) return out.push(h('div', { class: 'pc-row-note', style: pad }, tt('載入中…')));
     if (dir.error) return out.push(h('div', { class: 'pc-row-note err', style: pad, title: dir.error }, dir.error));
     if (!dir.entries.length) return out.push(h('div', { class: 'pc-row-note', style: pad }, tt('（空的）')));
-    const cut = cutPaths();
+    const cut = files.clipboard.cutPaths();
     for (const entry of dir.entries) {
       const full = P.join(path, entry.name);
       const isDir = isFolder(entry);
@@ -96,7 +89,7 @@ export function createTree(actions) {
         oncontextmenu: (ev) => {
           ev.stopPropagation();
           const into = isDir ? full : path; // where "new" puts things
-          showContextMenu(ev, [
+          ui.contextMenu(ev, [
             isDir ? { label: open ? tt('收合') : tt('展開'), run: () => toggle(full) } : { label: tt('開啟'), run: () => actions.openFile(full, entry.size) },
             null,
             { label: tt('新增檔案'), run: () => create(into, false) },
@@ -130,7 +123,7 @@ export function createTree(actions) {
 
   async function create(dir, isDir) {
     if (!root) return;
-    const answer = await dialog({
+    const answer = await ui.dialog({
       title: isDir ? tt('新增資料夾') : tt('新增檔案'),
       message: isDir ? tt('在「{0}」裡新增資料夾，名稱：', label(dir)) : tt('在「{0}」裡新增檔案，名稱：', label(dir)),
       input: isDir ? tt('新資料夾') : tt('未命名.txt'),
@@ -138,27 +131,27 @@ export function createTree(actions) {
     });
     if (!answer.value) return;
     const name = answer.text.trim();
-    if (badName(name)) return toast(tt('名稱不能是空的，也不能包含 /'), true);
+    if (badName(name)) return ui.toast(tt('名稱不能是空的，也不能包含 /'), true);
     const full = P.join(dir, name);
     try {
-      const exists = await rpc('stat', { path: full }).then(() => true, (err) => {
+      const exists = await fs.stat(full).then(() => true, (err) => {
         if (err.code === 'not-found') return false;
         throw err;
       });
-      if (exists) return toast(tt('已經有「{0}」了', name), true);
-      if (isDir) await rpc('mkdir', { path: full, mode: 0o755 });
-      else await writeFile(full, new Uint8Array(0));
+      if (exists) return ui.toast(tt('已經有「{0}」了', name), true);
+      if (isDir) await fs.mkdir(full, 0o755);
+      else await fs.writeFile(full, new Uint8Array(0));
     } catch (err) {
-      return toast(tt('無法建立「{0}」：{1}', name, errText(err)), true);
+      return ui.toast(tt('無法建立「{0}」：{1}', name, errText(err)), true);
     }
     selected = full; // what was just made is the selected row
     await expand(dir);
-    emit(EVENTS.fsChanged, dir);
+    fs.changed(dir);
     if (!isDir) actions.openFile(full, 0);
   }
 
   async function rename(full, oldName) {
-    const answer = await dialog({
+    const answer = await ui.dialog({
       title: tt('重新命名'),
       message: tt('「{0}」的新名稱：', oldName),
       input: oldName,
@@ -166,18 +159,18 @@ export function createTree(actions) {
     });
     const name = answer.value ? answer.text.trim() : '';
     if (!answer.value || name === oldName) return;
-    if (badName(name)) return toast(tt('名稱不能是空的，也不能包含 /'), true);
+    if (badName(name)) return ui.toast(tt('名稱不能是空的，也不能包含 /'), true);
     const dir = P.parent(full);
     const to = P.join(dir, name);
     try {
-      const exists = await rpc('stat', { path: to }).then(() => true, (err) => {
+      const exists = await fs.stat(to).then(() => true, (err) => {
         if (err.code === 'not-found') return false;
         throw err;
       });
-      if (exists) return toast(tt('已經有「{0}」了', name), true);
-      await rpc('move', { from: full, to });
+      if (exists) return ui.toast(tt('已經有「{0}」了', name), true);
+      await fs.move(full, to);
     } catch (err) {
-      return toast(tt('無法重新命名「{0}」：{1}', oldName, errText(err)), true);
+      return ui.toast(tt('無法重新命名「{0}」：{1}', oldName, errText(err)), true);
     }
     // What was open below the old name stays open below the new one.
     for (const p of [...expanded]) {
@@ -190,73 +183,73 @@ export function createTree(actions) {
     for (const p of expanded) if (!dirs.has(p)) load(p, true);
     focusNext = to;
     if (selected === full) selected = to;
-    emit(EVENTS.fsMoved, full, to); // open tabs follow the file
-    emit(EVENTS.fsChanged, dir);
+    fs.moved(full, to); // open tabs follow the file
+    fs.changed(dir);
   }
 
   async function remove(full, name, isDir) {
-    const sure = await dialog({
+    const sure = await ui.dialog({
       title: tt('刪除「{0}」？', name),
       message: isDir ? tt('資料夾和裡面所有的東西都會從主機上刪除，無法復原。') : tt('這個檔案會從主機上刪除，無法復原。'),
       buttons: [{ label: tt('取消'), value: false, cancel: true, default: true }, { label: tt('刪除'), value: true, danger: true }],
     });
     if (!sure) return;
     try {
-      await rpc('remove', { path: full });
+      await fs.remove(full);
     } catch (err) {
-      return toast(tt('無法刪除「{0}」：{1}', name, errText(err)), true);
+      return ui.toast(tt('無法刪除「{0}」：{1}', name, errText(err)), true);
     }
     for (const p of [...expanded]) if (p === full || p.startsWith(full + '/')) expanded.delete(p);
     actions.removed(full);
-    emit(EVENTS.fsChanged, P.parent(full));
+    fs.changed(P.parent(full));
   }
 
   // ---- copy / cut / paste, on the same clipboard as the file cabinet
   async function copyOrCut(mode, full) {
-    await putFiles(mode, [full]);
+    await files.clipboard.put(mode, [full]);
     render(); // a cut row is dimmed
-    toast(mode === 'cut' ? tt('已剪下{0}，到目的資料夾按貼上', `「${P.base(full)}」`) : tt('已複製{0}', `「${P.base(full)}」`));
+    ui.toast(mode === 'cut' ? tt('已剪下{0}，到目的資料夾按貼上', `「${P.base(full)}」`) : tt('已複製{0}', `「${P.base(full)}」`));
   }
 
   async function paste(dir) {
     if (!root) return;
-    const clip = await takeFiles();
-    if (!clip) return toast(tt('剪貼簿裡沒有檔案'), true);
-    if (clip.foreign) return toast(tt('不可跨域貼上：這些檔案是從另一台主機或另一個帳號複製的'), true);
+    const clip = await files.clipboard.take();
+    if (!clip) return ui.toast(tt('剪貼簿裡沒有檔案'), true);
+    if (clip.foreign) return ui.toast(tt('不可跨域貼上：這些檔案是從另一台主機或另一個帳號複製的'), true);
     let taken;
     try {
-      taken = new Set((await rpc('list', { path: dir })).entries.map((e) => e.name));
+      taken = new Set((await fs.list(dir)).entries.map((e) => e.name));
     } catch (err) {
-      return toast(tt('無法貼上到「{0}」：{1}', label(dir), errText(err)), true);
+      return ui.toast(tt('無法貼上到「{0}」：{1}', label(dir), errText(err)), true);
     }
     const cutting = clip.mode === 'cut';
     let last = null;
     for (const from of clip.paths) {
       if (cutting && P.parent(from) === dir) continue; // already here
       if (dir === from || dir.startsWith(from + '/')) {
-        toast(tt('不能把「{0}」貼到它自己裡面', P.base(from)), true);
+        ui.toast(tt('不能把「{0}」貼到它自己裡面', P.base(from)), true);
         continue;
       }
       const to = P.join(dir, freeName(P.base(from), taken));
       try {
-        await rpc(cutting ? 'move' : 'copy', { from, to });
+        await (cutting ? fs.move(from, to) : fs.copy(from, to));
       } catch (err) {
-        toast(tt('無法貼上「{0}」：{1}', P.base(from), errText(err)), true);
+        ui.toast(tt('無法貼上「{0}」：{1}', P.base(from), errText(err)), true);
         continue;
       }
       taken.add(P.base(to));
       last = to;
       if (cutting) {
         for (const p of [...expanded]) if (p === from || p.startsWith(from + '/')) expanded.delete(p);
-        emit(EVENTS.fsMoved, from, to); // open tabs follow the file
-        emit(EVENTS.fsChanged, P.parent(from));
+        fs.moved(from, to); // open tabs follow the file
+        fs.changed(P.parent(from));
       }
     }
-    if (cutting) await clearFiles();
+    if (cutting) await files.clipboard.clear();
     if (!last) return render();
     focusNext = last;
     await expand(dir);
-    emit(EVENTS.fsChanged, dir);
+    fs.changed(dir);
   }
 
   // Keyboard, on the row that has the focus (the one clicked last): F2 renames,
@@ -299,7 +292,7 @@ export function createTree(actions) {
   // ---- drag rows to move them (Ctrl = copy, Alt = shortcut, like the file
   // cabinet); files dragged in from elsewhere land the same way. Dropping on a
   // folder goes into it, on a file next to it, on the empty part into the top.
-  makeDraggable(body, (ev) => {
+  ui.drag.makeDraggable(body, (ev) => {
     const row = ev.target.closest('.pc-row');
     if (!row) return null;
     const path = row.dataset.path;
@@ -315,17 +308,17 @@ export function createTree(actions) {
     for (const r of body.querySelectorAll('.pc-row.drop-into')) r.classList.remove('drop-into');
     if (dir && dir !== root) [...body.querySelectorAll('.pc-row')].find((r) => r.dataset.path === dir)?.classList.add('drop-into');
   };
-  const offDrop = registerDropTarget(body, {
-    accepts: (payload) => !!root && acceptsDrop(payload),
-    action: dropAction,
+  const offDrop = ui.drag.registerDropTarget(body, {
+    accepts: (payload) => !!root && files.drop.accepts(payload),
+    action: files.drop.action,
     onOver: (_payload, at) => markDrop(dirAt(document.elementFromPoint(at.clientX, at.clientY))),
     onLeave: () => markDrop(null),
     async onDrop(payload, drop) {
       const dir = dirAt(drop.target);
       const paths = payload.type === 'file' ? payload.data.paths || [payload.data.path] : [];
       const inside = paths.find((from) => dir === from || dir.startsWith(from + '/'));
-      if (inside) return toast(tt('不能把「{0}」放到它自己裡面', P.base(inside)), true);
-      const made = await dropInto(dir, payload, drop);
+      if (inside) return ui.toast(tt('不能把「{0}」放到它自己裡面', P.base(inside)), true);
+      const made = await files.drop.into(dir, payload, drop);
       if (!made.length) return;
       if (!drop.ctrlKey && !drop.altKey) {
         // moved folders are no longer where they were open
@@ -338,7 +331,7 @@ export function createTree(actions) {
 
   body.addEventListener('contextmenu', (ev) => {
     if (!root) return;
-    showContextMenu(ev, [
+    ui.contextMenu(ev, [
       { label: tt('新增檔案'), run: () => create(root, false) },
       { label: tt('新增資料夾'), run: () => create(root, true) },
       null,
