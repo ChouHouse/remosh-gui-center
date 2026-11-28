@@ -19,6 +19,7 @@ import { errText } from '../core/errors.js';
 import { fmtSize } from '../core/format.js';
 import { fileSvg, folderSvg, ICON, stroke } from '../core/icons.js';
 import { tt, tm } from '../core/i18n.js';
+import { setNotifier } from '../kernel/notify.js';
 
 const CHEVRON = stroke('<path d="m6 3.5 4.5 4.5L6 12.5"/>');
 const isFolder = (e) => e.type === 'dir' || e.targetType === 'dir';
@@ -199,3 +200,6 @@ export function pickPath({ mode = 'file', title = tt(TITLES[mode]), start, name 
     } else ok.focus();
   });
 }
+
+// The kernel asks for paths through kernel/notify.js (e.g. for app packages).
+setNotifier({ pickPath });

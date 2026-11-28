@@ -2934,5 +2934,189 @@
  "回到主畫面": [
   "Home screen",
   "ホーム画面に戻る"
+ ],
+ "應用程式安裝": [
+  "App Installer",
+  "アプリのインストール"
+ ],
+ "讀寫主機上的檔案": [
+  "Read and write files on the server",
+  "サーバー上のファイルの読み書き"
+ ],
+ "可以讀取、修改和刪除你的帳號能存取的檔案": [
+  "Can read, change and delete any file your account can reach",
+  "あなたのアカウントがアクセスできるファイルを読み取り、変更、削除できます"
+ ],
+ "在主機上執行指令": [
+  "Run commands on the server",
+  "サーバー上でのコマンド実行"
+ ],
+ "可以用你的帳號在主機上執行任何指令": [
+  "Can run any command on the server as your account",
+  "あなたのアカウントでサーバー上の任意のコマンドを実行できます"
+ ],
+ "開啟終端機": [
+  "Open a terminal",
+  "ターミナルを開く"
+ ],
+ "可以開啟一個以你的帳號登入的終端機": [
+  "Can open a terminal signed in as your account",
+  "あなたのアカウントでログインしたターミナルを開けます"
+ ],
+ "這不是有效的應用程式套件。": [
+  "This is not a valid app package.",
+  "有効なアプリパッケージではありません。"
+ ],
+ "這個套件的壓縮格式不受支援。": [
+  "This package's compression format is not supported.",
+  "このパッケージの圧縮形式はサポートされていません。"
+ ],
+ "套件檔案已損毀。": [
+  "The package file is damaged.",
+  "パッケージファイルが壊れています。"
+ ],
+ "套件太大（上限 20 MB）。": [
+  "The package is too large (20 MB at most).",
+  "パッケージが大きすぎます（上限 20 MB）。"
+ ],
+ "套件裡的檔案太多（上限 500 個）。": [
+  "The package has too many files (500 at most).",
+  "パッケージ内のファイルが多すぎます（上限 500 個）。"
+ ],
+ "套件裡有不安全的檔案路徑：{0}": [
+  "The package contains an unsafe file path: {0}",
+  "パッケージに安全でないファイルパスがあります：{0}"
+ ],
+ "套件裡有不允許的檔案名稱：{0}": [
+  "The package contains a file name that is not allowed: {0}",
+  "パッケージに使用できないファイル名があります：{0}"
+ ],
+ "套件裡缺少 manifest.json。": [
+  "The package has no manifest.json.",
+  "パッケージに manifest.json がありません。"
+ ],
+ "manifest.json 的內容有誤：{0}": [
+  "manifest.json is not valid: {0}",
+  "manifest.json の内容に誤りがあります：{0}"
+ ],
+ "應用程式代號「{0}」不符合規則：須以小寫英文字母開頭，由 3 到 32 個小寫英文字母、數字或連字號組成。": [
+  "The app id “{0}” is not valid: it must start with a lower-case letter and have 3 to 32 lower-case letters, digits or hyphens.",
+  "アプリ ID「{0}」は規則に合いません：小文字の英字で始まり、3〜32 文字の小文字英字・数字・ハイフンで構成する必要があります。"
+ ],
+ "代號「{0}」已被內建的應用程式使用。": [
+  "The id “{0}” is used by a built-in app.",
+  "ID「{0}」は組み込みアプリで使われています。"
+ ],
+ "套件裡找不到程式檔 {0}。": [
+  "The package has no program file {0}.",
+  "パッケージにプログラムファイル {0} がありません。"
+ ],
+ "套件裡缺少圖示 {0}。": [
+  "The package has no icon {0}.",
+  "パッケージにアイコン {0} がありません。"
+ ],
+ "套件的圖示不是有效的 SVG。": [
+  "The package's icon is not a valid SVG.",
+  "パッケージのアイコンが有効な SVG ではありません。"
+ ],
+ "套件要求了不支援的權限「{0}」。": [
+  "The package asks for an unsupported permission “{0}”.",
+  "パッケージがサポートされていない権限「{0}」を要求しています。"
+ ],
+ "這個應用程式需要 Remogui {0} 以上的版本。": [
+  "This app needs Remogui {0} or later.",
+  "このアプリには Remogui {0} 以降が必要です。"
+ ],
+ "這個應用程式不需要特別的權限。": [
+  "This app needs no special permissions.",
+  "このアプリに特別な権限は必要ありません。"
+ ],
+ "正在讀取套件…": [
+  "Reading the package…",
+  "パッケージを読み込んでいます…"
+ ],
+ "無法安裝這個套件": [
+  "This package cannot be installed",
+  "このパッケージはインストールできません"
+ ],
+ "安裝": [
+  "Install",
+  "インストール"
+ ],
+ "正在安裝…": [
+  "Installing…",
+  "インストールしています…"
+ ],
+ "已安裝「{0}」": [
+  "Installed “{0}”",
+  "「{0}」をインストールしました"
+ ],
+ "版本 {0}": [
+  "Version {0}",
+  "バージョン {0}"
+ ],
+ "安裝完成，可以從開始選單開啟。": [
+  "Installed. You can open it from the start menu.",
+  "インストールしました。スタートメニューから開けます。"
+ ],
+ "已經安裝了版本 {0}，安裝後會取代它。": [
+  "Version {0} is installed; installing replaces it.",
+  "バージョン {0} がインストール済みです。インストールすると置き換えられます。"
+ ],
+ "這個應用程式可以：": [
+  "This app will be able to:",
+  "このアプリにできること："
+ ],
+ "只安裝你信任的來源提供的應用程式。": [
+  "Only install apps from sources you trust.",
+  "信頼できる提供元のアプリだけをインストールしてください。"
+ ],
+ "選擇應用程式套件（.rgapp）": [
+  "Choose an app package (.rgapp)",
+  "アプリパッケージ（.rgapp）を選択"
+ ],
+ "已安裝的應用程式": [
+  "Installed apps",
+  "インストール済みのアプリ"
+ ],
+ "從檔案安裝…": [
+  "Install from file…",
+  "ファイルからインストール…"
+ ],
+ "不需要特別的權限": [
+  "No special permissions",
+  "特別な権限なし"
+ ],
+ "解除安裝": [
+  "Uninstall",
+  "アンインストール"
+ ],
+ "還沒有安裝任何應用程式。在檔案櫃裡打開 .rgapp 檔就能安裝。": [
+  "No apps installed yet. Open a .rgapp file in the file cabinet to install one.",
+  "まだアプリはインストールされていません。ファイルキャビネットで .rgapp ファイルを開くとインストールできます。"
+ ],
+ "這個應用程式已損毀，無法開啟。": [
+  "This app is damaged and cannot be opened.",
+  "このアプリは壊れているため開けません。"
+ ],
+ "解除安裝「{0}」？": [
+  "Uninstall “{0}”?",
+  "「{0}」をアンインストールしますか？"
+ ],
+ "這個應用程式和它的檔案會從主機上移除，開著的視窗也會關閉。": [
+  "The app and its files are removed from the server, and its open windows close.",
+  "アプリとそのファイルがサーバーから削除され、開いているウィンドウも閉じます。"
+ ],
+ "已解除安裝「{0}」": [
+  "Uninstalled “{0}”",
+  "「{0}」をアンインストールしました"
+ ],
+ "無法解除安裝：{0}": [
+  "Cannot uninstall: {0}",
+  "アンインストールできません：{0}"
+ ],
+ "這個應用程式離開了自己的頁面，已停止執行。": [
+  "This app left its own page and was stopped.",
+  "このアプリは自分のページを離れたため停止しました。"
  ]
 }

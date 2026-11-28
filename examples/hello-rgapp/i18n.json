@@ -1,0 +1,4 @@
+{
+  "en": { "name": "Hello Package", "哈囉，{0}！": "Hello, {0}!", "家目錄": "Home folder", "試著執行指令": "Try running a command", "沒有權限執行指令：這個套件只拿到讀寫檔案的權限。": "No permission to run commands: this package may only read and write files.", "無法列出家目錄：{0}": "Cannot list the home folder: {0}" },
+  "ja": { "name": "ハローパッケージ", "哈囉，{0}！": "こんにちは、{0}！", "家目錄": "ホームフォルダー", "試著執行指令": "コマンドを実行してみる", "沒有權限執行指令：這個套件只拿到讀寫檔案的權限。": "コマンドを実行する権限がありません：このパッケージにはファイルの読み書きの権限しかありません。", "無法列出家目錄：{0}": "ホームフォルダーを一覧できません：{0}" }
+}

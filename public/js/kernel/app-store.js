@@ -10,7 +10,8 @@
 //   data.get('view');  data.set('view', 'list');  data.remove('view');
 //   data.onChange(fn)  (after loading at login, and after every change)
 //   data.folder()      the app's folder, for apps that keep more files there
-import { rpc } from './rpc.js';
+//   data.all()         every value (the defaults filled in)
+import { rpc, conn } from './rpc.js';
 import { P } from '../core/path.js';
 import { on, EVENTS } from '../core/events.js';
 import { toast } from './notify.js';
@@ -92,6 +93,7 @@ export function appStore(appId, { defaults = {}, migrate = null } = {}) {
       save();
     },
     has: (key) => Object.hasOwn(data, key),
+    all: () => structuredClone({ ...defaults, ...data }),
     ready: () => ready,
     onChange(fn) {
       listeners.add(fn);
@@ -107,6 +109,8 @@ export function appStore(appId, { defaults = {}, migrate = null } = {}) {
     data = {};
     changed();
   });
+  // A store made after login (an installed package's) loads at once.
+  if (conn.info) ready = load();
   stores.set(appId, store);
   return store;
 }

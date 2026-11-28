@@ -110,6 +110,7 @@ function renderApps() {
 export function initStartMenu() {
   renderApps();
   on(EVENTS.appsRequirements, renderApps);
+  on(EVENTS.appsChanged, renderApps);
   for (const list of [$('#sm-apps'), $('#sm-all-list')]) {
     // Right-click: open, pin or unpin.
     list.addEventListener('contextmenu', (ev) => {

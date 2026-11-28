@@ -159,6 +159,30 @@ its `i18n.js` (`addStrings({ en, ja })`). The language is the system setting
    from the server. The folder is found by itself; the page calls them with
    `server.call('<app id>.<name>', args)` from the SDK.
 
+### Packages (.rgapp)
+
+Apps can also be installed without touching the server: a `.rgapp` is a zip
+with `manifest.json` (`id`, `name`, `version`, `entry`, `icon`,
+`opens: { extensions, folders }`, `permissions`, `requires`, optional `i18n`,
+`minRemogui`), `icon.svg`, the entry script and optional `style.css`,
+`i18n.json` and assets. Open one in the file cabinet: **應用程式安裝** shows its
+name, version, id and what it may do (`fs` 讀寫主機上的檔案, `exec` 在主機上執行指令,
+`terminal` 開啟終端機) and installs it into `~/.remosh-gui/apps/<id>/` on the
+host, so it follows the account; it is in the start menu at once. 應用程式安裝
+from the start menu lists the installed packages and uninstalls them.
+
+A package runs in an `<iframe sandbox="allow-scripts">` (opaque origin: no
+access to the page, the connection, cookies or other apps), loaded from
+`/pkg/<ticket>/` for that session only, under a Content-Security-Policy that
+allows only its own files and `/js/sdk/client.js`. It uses the global `sdk`
+(`public/js/sdk/client.js`: `sdk.fs`, `sdk.exec.run`, `sdk.terminal.open`,
+`sdk.window`, `sdk.ui`, `sdk.storage`, `sdk.i18n`, `sdk.events`), and the page
+checks every call against the permissions it was installed with. Nothing of a
+package runs on the Remogui server. Limits: 20 MB, 500 files, plain file names.
+
+Sample: `examples/hello-rgapp/`; pack a folder with
+`node scripts/pack-rgapp.mjs examples/hello-rgapp hello.rgapp`.
+
 ### Drag and drop
 
 `shell/drag.js` is the one drag API. `makeDraggable(element, (ev) => payload)`

@@ -478,3 +478,9 @@ html[data-taskbar-ws="off"] #ws-btn { display: none; }
 #sm-apps button.needs, #sm-all-list button.needs { opacity: .5; }
 /* Dialog messages may hold line breaks. */
 .modal .box > p { white-space: pre-line; }
+
+/* installed app packages (kernel/packages.js): the window holds the package's sandboxed frame */
+.win-body.pkg-body { padding: 0; }
+.pkg-frame { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: var(--surface, #fff); }
+body.dragging .pkg-frame { pointer-events: none; }
+.pkg-failed { margin: auto; padding: 24px; color: var(--muted); text-align: center; }

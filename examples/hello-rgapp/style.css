@@ -1,0 +1,9 @@
+/* 哈囉套件 */
+main { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+h1 { margin: 0; font-size: 20px; }
+.home { color: var(--muted); font-size: 12.5px; }
+ul.files { list-style: none; margin: 0; padding: 0; columns: 3 160px; }
+ul.files li { padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ul.files li.dir::before { content: "📁 "; }
+button { align-self: flex-start; padding: 6px 14px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.result { margin: 0; color: #c0392b; }

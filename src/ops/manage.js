@@ -81,6 +81,9 @@ function pair(msg) {
   return { from, to };
 }
 
+// Deletes a file or a whole folder (for server/apps through src/app-api.js).
+export const removeAll = (sftp, path) => removeTree(sftp, normal(path), budget());
+
 export async function remove({ sftp }, msg) {
   const path = normal(msg.path);
   if (path === '/') throw codeError('bad-request', 'Refusing to delete /');

@@ -133,10 +133,73 @@ style.css, i18n.json, other assets   optional
       APIs, not shell internals.
 - [x] **5. Server per app.** `server/apps/<id>/ops.js` (tmux, sqlite, procoder,
       account, stats …), found by folder; op names `<app>.<op>`.
-- [ ] **6. Packages.** `.rgapp`: install (ask, unpack), load after login,
+- [x] **6. Packages.** `.rgapp`: install (ask, unpack), load after login,
       sandboxed iframe + postMessage SDK with permission checks, 設定 ›
       應用程式 to list and uninstall, `/pkg/` serving. A sample package and its
-      e2e area.
+      e2e area. (Built: see "Phase 6: packages as built" below; listing and
+      uninstalling live in the 應用程式安裝 app rather than 設定.)
+
+## Phase 6: packages as built
+
+- **Format.** Package id `/^[a-z][a-z0-9-]{2,31}$/`, not a built-in app id
+  (the folders in `public/js/apps` and the ids their `index.js` register, plus
+  `packages`). Manifest fields as above (`entry` defaults to `index.js`, `icon`
+  to `icon.svg`, which is required); `opens.extensions` may not claim `rgapp`;
+  `permissions` ⊆ `fs`, `exec`, `terminal`; `minRemogui` is compared with
+  `PRODUCT.version`. Limits: 20 MB (archive and unpacked), 500 files, 256 KB
+  icon; every name a plain relative path (no `..`, no absolute path, no
+  backslash, no hidden segment, no doubles). `src/zip.js` reads stored and
+  deflate entries (CRC checked) and refuses encrypted, zip64 and multi-disk
+  archives; it also writes zips (`scripts/pack-rgapp.mjs`, the tests).
+- **Server** (`server/apps/packages/`, only `src/app-api.js`, which gained
+  `execRun`, `removeAll`, `readZip`/`writeZip`, `openPackageFiles`/
+  `closePackageFiles`, `safeRelPath`, `builtInApps`, `remoguiVersion`):
+  `packages.inspect` / `install` / `list` / `uninstall` / `open` / `close` /
+  `exec`. Install unpacks beside the old version and swaps by renaming, and
+  writes the checked manifest (defaults filled in). Refusals are code
+  `bad-package`, message `"<reason>: <detail>"`; the installer turns the
+  reason into Chinese. `packages.exec` checks again that the package is
+  installed and lists `exec`. `Session.info` keeps the login info.
+- **Serving** (`src/pkg-serve.js`, route in `server/main.js`):
+  `/pkg/<48 hex>/` is a generated runner (the init data as a JSON
+  `<script type="application/json">`, `/js/sdk/client.js`, `style.css` if
+  present, the entry as a module); other paths are read from the host over
+  SFTP per request. Tickets are per session (32 at most), dropped on
+  `packages.close` and when the session ends. No gate-cookie check: the frame
+  has an opaque origin and sends no cookies; the ticket is the key. Every
+  `/pkg/` response has `Access-Control-Allow-Origin: *` (so is
+  `/js/sdk/client.js`) and `Content-Security-Policy: default-src 'none';
+  script-src <origin>/pkg/<t>/ <origin>/js/sdk/client.js; style-src <own>
+  'unsafe-inline'; img-src <own> data: blob:; font-src <own> data:; media-src
+  <own> data: blob:; connect-src <own>; base-uri 'none'; form-action 'none';
+  frame-ancestors <origin>; sandbox allow-scripts`.
+- **Page.** `kernel/packages.js` lists packages after login (and after a
+  reconnect), registers each (`registerApp`, icon drawn as an SVG `<image>`
+  from a data: URL, never inline markup; name from `i18n.json` `name`), and
+  re-registers after install / uninstall (`unregisterApp`,
+  `EVENTS.appsChanged`, which the start menu and the tablet dock follow).
+  Launching opens a window with `<iframe sandbox="allow-scripts">`; what it was
+  opened with (`{ path, folder }`) and the theme go in the `#` part.
+  `kernel/package-bridge.js` hears only that iframe's messages
+  (`{ rg: 1, id, call, args }` → `{ rg: 1, id, ok, result | error }`; pushes
+  `terminal.data` / `terminal.exit` / `event`), checks the permission of each
+  call (`permission-denied` otherwise), and stops answering if the frame
+  loads a second page. `kernel/notify.js` gained `pickPath`; `appStore`
+  gained `all()` and loads at once when made after login.
+- **SDK client** (`sdk/client.js`, no imports): `sdk.app` (`id, name,
+  version, permissions, args`), `sdk.session`, `sdk.fs` (stat, list, read,
+  write, readText, writeText, mkdir, remove, copy, move, readFile, writeFile,
+  changed, onChanged), `sdk.exec.run`, `sdk.terminal.open`, `sdk.window`,
+  `sdk.ui` (toast, dialog, pickPath), `sdk.storage` (in
+  `~/.remosh-gui/app/<id>/` like built-in apps), `sdk.i18n` (`lang`, `t` from
+  the package's `i18n.json`), `sdk.events.on` (lang, tablet, resume; fs events
+  need `fs`). The built-in SDK gained `packages` (for 應用程式安裝).
+- **Limits / open questions.** A frame can still navigate itself to another
+  site (CSP cannot forbid that); the bridge then stops, but whatever was in
+  the address has left. `fs` means every path the account can reach (no
+  per-folder grants yet). Packages are not signed. Opening a `.rgapp` asks
+  which app the first time, because the text editors take every extension.
+  `sdk.terminal` gives raw output, no terminal view inside the frame.
 
 ## Phase 3: the module map
 

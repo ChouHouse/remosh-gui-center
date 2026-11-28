@@ -1,5 +1,6 @@
 // ssh-desk: Node entry, used by the Docker image (`node server/main.js`).
-// Serves public/, /ws, /api/gate, /api/apps, /api/apps/<app>/modules, /api/stream/<ticket>
+// Serves public/, /ws, /api/gate, /api/apps, /api/apps/<app>/modules, /api/stream/<ticket>,
+// /pkg/<ticket>/<path> (an installed app package's files, see src/pkg-serve.js)
 // and /download/mcp.py, /download/mcp.mjs (the MCP agents in agent/).
 //
 // Environment:
@@ -14,6 +15,7 @@ import { WebSocketServer } from 'ws';
 import { Session } from '../src/session.js';
 import { createGate, handleGateApi } from '../src/gate.js';
 import { serveStream } from '../src/streams.js';
+import { servePackage } from '../src/pkg-serve.js';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 // The MCP agents, offered on the login screen. Not behind the access password,
@@ -62,6 +64,8 @@ function serveStatic(req, res, pathname) {
     'Cache-Control': /^(vs|xterm|pyright|types)[/\\]/.test(rel) ? 'public, max-age=86400' : 'no-cache',
     'X-Content-Type-Options': 'nosniff',
   };
+  // The SDK client is loaded by app packages, whose frames have no origin of their own.
+  if (rel === 'js/sdk/client.js') headers['Access-Control-Allow-Origin'] = '*';
   // A gzipped copy next to the file (made at build time for the big ones) goes
   // to browsers that accept it.
   const gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '') && statSync(file + '.gz', { throwIfNoEntry: false });
@@ -134,6 +138,14 @@ const server = http.createServer(async (req, res) => {
       });
       if (req.method === 'HEAD') return res.end();
       return createReadStream(path).pipe(res);
+    }
+    // An installed app package's files, for the session holding the ticket
+    // (no cookie check: the package's frame has no origin and sends none; the
+    // ticket belongs to a session that passed the gate, see src/pkg-serve.js).
+    const pkg = /^\/pkg\/([0-9a-f]{48})\/(.*)$/.exec(url.pathname);
+    if (pkg) {
+      const hostName = /^[\w.:[\]-]+$/.test(req.headers.host || '') ? req.headers.host : 'localhost';
+      return await servePackage(req, res, pkg[1], pkg[2], `${isHttps(req) ? 'https' : 'http'}://${hostName}`);
     }
     // A file on the host, streamed for a player (see src/streams.js).
     const stream = /^\/api\/stream\/([0-9a-f]{48})$/.exec(url.pathname);
