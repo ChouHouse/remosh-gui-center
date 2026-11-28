@@ -49,8 +49,8 @@ module.exports = {
     await page.waitForFunction(() => [...document.querySelectorAll('#tablet-home .th-item .name')].some((e) => e.textContent === 'tb-c.txt'));
     check((await homeNames()) === 'tb-a.txt,tb-app,tb-b,tb-c.txt', 'the home screen shows the desktop icons, by name', await homeNames());
     const hb = await page.locator('#tablet-home .th-item').first().boundingBox();
-    const area = await winArea();
-    check(hb.x < area.x + 60 && hb.y < area.y + 60, 'the grid fills from the top left');
+    const pg0 = await page.locator('#tablet-home .th-page').first().boundingBox();
+    check(hb.x < pg0.x + pg0.width / 6 && hb.y < pg0.y + pg0.height / 4, 'the icons fill the cells from the top left');
 
     // the dock: pinned | recent | tools
     const dockPins = () => page.evaluate(() => import('/js/kernel/settings.js').then((m) => m.getSettings().tablet.dock));
@@ -215,6 +215,86 @@ module.exports = {
     await page.mouse.click(hb2.x + hb2.width - 40, hb2.y + hb2.height - 40);
     check(!(await page.locator('#tablet-home').evaluate((el) => el.classList.contains('editing'))), 'and a tap on an empty spot ends it');
 
+    // ---- fixed cells and pages, as on an iPad
+    {
+      const shapeNow = () => page.locator('#tablet-home').evaluate((el) => [el.style.getPropertyValue('--cols'), el.style.getPropertyValue('--rows')].join('x'));
+      check((await shapeNow()) === '6x4', 'landscape: 6 columns × 4 rows, as on an iPad');
+      const vp = page.viewportSize();
+      const wasFull = await page.evaluate(() => !!document.fullscreenElement);
+      if (wasFull) await page.evaluate(() => document.exitFullscreen());
+      await page.waitForFunction(() => !document.fullscreenElement);
+      await page.setViewportSize({ width: 800, height: 1180 });
+      await page.waitForFunction(() => document.querySelector('#tablet-home').style.getPropertyValue('--cols') === '4');
+      check((await shapeNow()) === '4x6', 'portrait: 4 columns × 6 rows');
+      await page.setViewportSize(vp);
+      await page.waitForFunction(() => document.querySelector('#tablet-home').style.getPropertyValue('--cols') === '6');
+      if (wasFull) await page.evaluate(() => document.documentElement.requestFullscreen().catch(() => {}));
+      const slotsOnHost = () => JSON.parse(fs.readFileSync(`${desk}/tablet.inv-remosh_gui-config`, 'utf8'));
+      const cell = async (col, row) => {
+        const pg = await page.locator('#tablet-home .th-pages').boundingBox(); // the page on screen
+        return { x: pg.x + (col + 0.5) * pg.width / 6, y: pg.y + (row + 0.5) * pg.height / 4, w: pg.width / 6, h: pg.height / 4 };
+      };
+      const inCell = (b, c) => Math.abs(b.x + b.width / 2 - c.x) < c.w / 2 && Math.abs(b.y + b.height / 2 - c.y) < c.h / 2;
+      // edit mode, then an icon to the last cell of the page: the cell it would land in shows
+      const ia = await item('tb-a.txt').boundingBox();
+      await page.mouse.move(ia.x + ia.width / 2, ia.y + 20);
+      await page.mouse.down();
+      await sleep(800);
+      await page.mouse.up();
+      const last = await cell(5, 3);
+      await dragTo(center(await item('tb-a.txt').boundingBox()), last);
+      const hintBox = await page.locator('#tablet-home .th-hint').boundingBox();
+      check(hintBox && inCell(hintBox, last), 'dragging an icon shows the cell it would land in');
+      await page.mouse.up();
+      await sleep(300);
+      check(inCell(await item('tb-a.txt').boundingBox(), last), 'let go: it stays in that cell, any cell will do');
+      for (let i = 0; i < 20 && !fs.existsSync(`${desk}/tablet.inv-remosh_gui-config`); i++) await sleep(100);
+      await sleep(400);
+      check(slotsOnHost()['tb-a.txt'] === 23, 'the cell is remembered on the host (slot 23: the last of the first page)');
+      // onto an icon: the two swap
+      const bBefore = await item('tb-b').boundingBox();
+      await dragTo(center(bBefore), last);
+      await page.mouse.up();
+      await sleep(300);
+      check(inCell(await item('tb-b').boundingBox(), last) && Math.abs((await item('tb-a.txt').boundingBox()).x - bBefore.x) < 2, 'let go on another icon: the two swap places');
+      // more icons than a page holds: pages, dots, swiping
+      const many = Array.from({ length: 26 }, (_, i) => `tb-p${String(i).padStart(2, '0')}.txt`);
+      for (const n of many) fs.writeFileSync(`${desk}/${n}`, 'p\n');
+      for (const n of many) give(`${desk}/${n}`);
+      await reload();
+      await page.waitForFunction(() => document.querySelectorAll('#tablet-home .th-dot').length >= 2);
+      const pageNow = () => page.locator('#tablet-home .th-dot').evaluateAll((els) => els.findIndex((e) => e.classList.contains('on')));
+      check((await page.locator('#tablet-home .th-page').count()) >= 2 && (await pageNow()) === 0, 'more than 24 icons: a second page, with dots');
+      await page.locator('#tablet-home .th-dot').nth(1).click();
+      check((await pageNow()) === 1, 'a dot turns to its page');
+      await page.click('#tablet-home .th-done');
+      const hb3 = await page.locator('#tablet-home').boundingBox();
+      await page.mouse.move(hb3.x + hb3.width * 0.3, hb3.y + hb3.height * 0.5);
+      await page.mouse.down();
+      await page.mouse.move(hb3.x + hb3.width * 0.7, hb3.y + hb3.height * 0.5, { steps: 6 });
+      await page.mouse.up();
+      check((await pageNow()) === 0, 'a sideways swipe turns the page');
+      // dragged to the right edge, an icon turns the page and lands there
+      await sleep(500); // the page turn above has finished
+      const ic = await item('tb-a.txt').boundingBox();
+      await page.mouse.move(ic.x + ic.width / 2, ic.y + 20);
+      await page.mouse.down();
+      await sleep(800);
+      await page.mouse.up();
+      await dragTo(center(await item('tb-a.txt').boundingBox()), { x: hb3.x + hb3.width - 10, y: hb3.y + hb3.height * 0.5 });
+      await sleep(900);
+      check((await pageNow()) === 1, 'held at the right edge, a dragged icon turns the page');
+      const c2 = await cell(2, 1);
+      for (let i = 1; i <= 6; i++) await page.mouse.move(hb3.x + hb3.width - 10 + (c2.x - hb3.x - hb3.width + 10) * i / 6, hb3.y + hb3.height * 0.5 + (c2.y - hb3.y - hb3.height * 0.5) * i / 6);
+      await page.mouse.up();
+      for (let i = 0; i < 20 && slotsOnHost()['tb-a.txt'] !== 24 + 6 + 2; i++) await sleep(100);
+      check(slotsOnHost()['tb-a.txt'] === 32, 'and lands on that page (slot 32: page 2, row 2, column 3)', String(slotsOnHost()['tb-a.txt']));
+      await page.click('#tablet-home .th-done');
+      for (const n of many) fs.rmSync(`${desk}/${n}`, { force: true });
+      await reload();
+      await page.locator('#tablet-home .th-dot').first().click().catch(() => {});
+    }
+
     // 設定 › 平板 › 桌面
     await page.click('#tablet-dock .td-library');
     await page.click('#tablet-library .tl-app[data-app="settings"]');
@@ -230,8 +310,12 @@ module.exports = {
     await sw.locator('.traffic .close').evaluate((el) => el.click());
     await page.waitForFunction(() => !document.querySelector('#windows > .win.focused'));
     check((await page.locator('#tablet-home').getAttribute('data-size')) === 'large' && !(await page.locator('#tablet-home .th-item .name').first().isVisible()), 'the home screen follows: large icons, no names');
+    // the order is for icons without a cell of their own: forget the cells the drags above gave them
+    fs.rmSync(`${desk}/tablet.inv-remosh_gui-config`, { force: true });
+    await page.evaluate(() => import('/js/core/events.js').then((m) => m.emit(m.EVENTS.tabletChanged, true)));
+    await sleep(500);
     check((await page.locator('#tablet-home .th-item').evaluateAll((els) => els.map((e) => e.title).filter((n) => n.startsWith('tb-')))).join() === 'tb-b,tb-app,tb-a.txt',
-      'ordered by kind: folders, apps, then files');
+      'icons without a cell of their own are ordered by kind: folders, apps, then files');
     // back to the desktop
     await page.click('#tablet-dock .td-desktop');
     await page.locator('.modal h2', { hasText: '切換到桌面模式？' }).waitFor();
@@ -246,6 +330,6 @@ module.exports = {
     // put the layout back, remove what was made here
     await page.evaluate(() => import('/js/shell/tablet/layout.js').then((m) => m.setTabletLayout({ iconSize: 'medium', sort: 'name', labels: true })));
     await page.evaluate(() => import('/js/shell/tablet/layout.js').then((m) => m.setTabletLayout({ dock: null })));
-    for (const n of [...Object.values(mine), 'Mounds.remosh_gui-app']) fs.rmSync(`${desk}/${n}`, { recursive: true, force: true });
+    for (const n of [...Object.values(mine), 'Mounds.remosh_gui-app', 'tablet.inv-remosh_gui-config']) fs.rmSync(`${desk}/${n}`, { recursive: true, force: true });
   },
 };

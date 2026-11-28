@@ -16,13 +16,22 @@ html.tablet #windows > .win > .titlebar { cursor: default; }
 /* ---- home screen */
 #tablet-home {
   --th-cell: 104px; --th-ico: 64px;
-  position: absolute; inset: 0; z-index: 0; flex-direction: column; overflow-y: auto;
-  padding: 22px 28px 16px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y;
+  position: absolute; inset: 0; z-index: 0; flex-direction: column; overflow: hidden;
+  /* the top is kept free for the edit-mode bar, so the cells do not move when it shows */
+  padding: 80px 28px 6px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
 }
 #tablet-home[data-size="small"] { --th-cell: 84px; --th-ico: 48px; }
 #tablet-home[data-size="large"] { --th-cell: 128px; --th-ico: 80px; }
-.th-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--th-cell), 1fr)); gap: 20px 8px; align-content: start; }
-.th-item { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 6px 2px; border-radius: 14px; cursor: pointer; }
+ /* pages of fixed cells: 6 × 4 in landscape, 4 × 6 in portrait (--cols / --rows from home.js) */
+.th-pages { flex: 1; min-height: 0; overflow: hidden; }
+.th-track { display: flex; height: 100%; transition: transform var(--anim, .2s) ease; }
+.th-page { flex: 0 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr)); gap: 6px; }
+.th-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 0; padding: 6px 2px; border-radius: 14px; cursor: pointer; }
+/* where a dragged icon would land */
+.th-hint { border: 2px dashed rgba(255, 255, 255, .75); border-radius: 18px; background: rgba(255, 255, 255, .14); pointer-events: none; }
+.th-dots { flex: none; display: flex; justify-content: center; gap: 8px; height: 22px; align-items: center; }
+.th-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .45); cursor: pointer; }
+.th-dot.on { background: #fff; }
 .th-item .ico { width: var(--th-ico); height: var(--th-ico); position: relative; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .22)); }
 .th-item .ico svg { width: 100%; height: 100%; display: block; }
 .th-item .ico .lnk-badge { position: absolute; left: 0; bottom: 0; width: 34%; height: 34%; }
@@ -33,8 +42,8 @@ html.tablet #windows > .win > .titlebar { cursor: default; }
 /* edit mode: a dark bar at the top says so; while something is dragged it
    turns red and shows the remove icon (let go over it to remove) */
 .th-edit-bar {
-  display: none; position: sticky; top: -22px; z-index: 2; align-items: center; gap: 12px;
-  margin: -22px -28px 18px; padding: 12px 18px; min-height: 64px; box-sizing: border-box;
+  display: none; position: absolute; left: 0; right: 0; top: 0; z-index: 2; align-items: center; gap: 12px;
+  padding: 12px 18px; min-height: 64px; box-sizing: border-box;
   background: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, .38)); box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff;
   transition: background var(--anim, .2s) ease, box-shadow var(--anim, .2s) ease;
@@ -54,7 +63,6 @@ html.tablet #windows > .win > .titlebar { cursor: default; }
 #tablet-home.editing .th-item { animation: th-wiggle .32s ease-in-out infinite alternate; }
 #tablet-home.editing .th-item:nth-child(2n) { animation-delay: -.16s; }
 #tablet-home.editing .th-item.dragging { opacity: .25; animation: none; }
-#tablet-home.drop-ok .th-grid { outline: 2px dashed rgba(255, 255, 255, .6); outline-offset: 8px; border-radius: 14px; }
 @keyframes th-wiggle { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
 @media (prefers-reduced-motion: reduce) { #tablet-home.editing .th-item { animation: none; } }
 .th-ghost { position: fixed; left: -32px; top: -32px; width: 64px; height: 64px; z-index: 100003; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .35)); }
@@ -121,7 +129,7 @@ html.tablet #windows > .win > .titlebar { cursor: default; }
   .td-home { position: static; margin: 0; }
   .td-app, .td-btn { width: 46px; height: 46px; }
   .td-app .ico { width: 38px; height: 38px; }
-  #tablet-home { padding: 18px 14px 12px; }
+  #tablet-home { padding: 76px 10px 4px; }
 }
 
 /* ---- animations. Their length is --anim (設定 › 動畫; 0ms when they are off). */
@@ -132,7 +140,7 @@ html.tablet #windows > .win.tb-leave.minimized { display: flex; }
 @keyframes tb-open { from { opacity: 0; transform: scale(.9); } }
 @keyframes tb-leave { to { opacity: 0; transform: scale(.9); } }
 /* back home: the icons come up */
-#tablet-home.tb-back .th-grid { animation: tb-home var(--anim, .2s) cubic-bezier(.2, .8, .3, 1); }
+#tablet-home.tb-back .th-pages { animation: tb-home var(--anim, .2s) cubic-bezier(.2, .8, .3, 1); }
 @keyframes tb-home { from { opacity: .3; transform: scale(1.06); } }
 /* 多工 and 應用程式庫 fade in, their content rises */
 html.tablet .tablet-overlay:not([hidden]) { animation: tb-fade var(--anim, .2s) ease; }
@@ -148,5 +156,5 @@ html.tablet #tablet-dock { animation: tb-dock var(--anim, .2s) cubic-bezier(.2, 
 html.mode-anim :is(#windows, #dock) { animation: tb-mode calc(var(--anim, .2s) * 1.5) ease; }
 @keyframes tb-mode { from { opacity: .25; transform: scale(.985); } }
 @media (prefers-reduced-motion: reduce) {
-  html.tablet #windows > .win, #tablet-home .th-grid, html.tablet .tablet-overlay, html.tablet .tablet-overlay *, html.tablet #tablet-dock, .th-edit-bar, html.mode-anim :is(#windows, #dock) { animation: none !important; }
+  html.tablet #windows > .win, #tablet-home .th-pages, html.tablet .tablet-overlay, html.tablet .tablet-overlay *, html.tablet #tablet-dock, .th-edit-bar, html.mode-anim :is(#windows, #dock) { animation: none !important; }
 }

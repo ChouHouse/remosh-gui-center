@@ -11,7 +11,9 @@ import { h } from '../../core/dom.js';
 export const HOLD_MS = 450; // a press this long picks an icon up
 export const SLOP = 8; // px a finger may wander before a press counts as a move
 
-const zones = []; // { el: () => Element, accepts(payload), drop(payload), over?(on) }
+// a zone: { el: () => Element, accepts(payload), drop(payload, { x, y }), over?(on), hover?(payload, x, y) }
+// (hover runs on every move while the pointer is over the zone, e.g. to show where it would land)
+const zones = [];
 const watchers = new Set();
 let drag = null; // { payload, ghost, zone, id }
 
@@ -45,6 +47,7 @@ function move(ev) {
   ev.preventDefault();
   drag.ghost.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px)`;
   setZone(zoneAt(ev.clientX, ev.clientY));
+  drag.zone?.hover?.(drag.payload, ev.clientX, ev.clientY);
 }
 
 function end(ev, drop) {
@@ -59,7 +62,7 @@ function end(ev, drop) {
   window.removeEventListener('pointerup', up, true);
   window.removeEventListener('pointercancel', cancel, true);
   tell();
-  target?.drop(payload);
+  target?.drop(payload, { x: ev.clientX, y: ev.clientY });
 }
 const up = (ev) => end(ev, true);
 const cancel = (ev) => end(ev, false);
@@ -81,6 +84,7 @@ export function startDrag({ payload, icon, x, y, pointerId }) {
   window.addEventListener('pointercancel', cancel, true);
   tell();
   setZone(zoneAt(x, y));
+  drag.zone?.hover?.(payload, x, y);
 }
 
 // Hold an icon in `container` (matching `selector`) to pick it up: pick(el)

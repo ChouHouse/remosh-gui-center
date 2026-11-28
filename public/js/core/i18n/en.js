@@ -180,6 +180,7 @@ export default {
   '移除': 'Remove',
   '完成': 'Done',
   '主畫面': 'Home screen',
+  '第 {0} 頁': 'Page {0}',
   '\r\n\u001b[90m[工作階段已結束]\u001b[0m\r\n': '\r\n\u001b[90m[Session ended]\u001b[0m\r\n',
   '\r\n\u001b[90m[連線已中斷]\u001b[0m\r\n': '\r\n\u001b[90m[Connection lost]\u001b[0m\r\n',
   '瀏覽器不允許寫入剪貼簿': 'The browser does not allow writing to the clipboard',

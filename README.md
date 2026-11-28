@@ -254,8 +254,13 @@ On a narrow screen only the form is shown.
   Apps fill the screen one at a time, their title bar at the top without the
   window buttons (no moving or resizing; close them in 多工). Apps grow in and
   shrink away, overlays fade in, the dock slides up (as long as 設定 › 動畫 has
-  animations on). The home screen shows the desktop's icons in a grid
-  (設定 › 平板 › 桌面: icon size, order, names); a tap opens one. Hold the
+  animations on). The home screen shows the desktop's icons on pages of fixed cells, as on an
+  iPad: 6 × 4 in landscape, 4 × 6 in portrait (swipe or tap the dots for more
+  pages). An icon stays in the cell it was put in (remembered in
+  desktop/tablet.inv-remosh_gui-config); new ones take the first free cell in
+  the order 設定 › 平板 › 桌面 sets (also icon size and names). A tap opens one;
+  in edit mode a dragged icon shows the cell it would land in, swaps with an
+  icon already there, and turns the page when held at the left or right edge. Hold the
   screen or an icon for edit mode: a dark bar at the top says so. Dragging
   turns it red with a remove icon: an icon let go there is deleted (after
   asking), an app from the dock leaves the dock. Hold an app in the dock or in
