@@ -12,6 +12,7 @@ export const EVENTS = Object.freeze({
   settingsChanged: 'settings:changed', // (settings) the system settings changed (loaded or saved)
   langChanged: 'lang:changed', //     (lang) the interface language changed
   appsRequirements: 'apps:requirements', // the host was asked what the apps need (kernel/apps.js)
+  appsChanged: 'apps:changed', //     apps were added or removed after start-up (installed packages, kernel/packages.js)
   desktopItems: 'desktop:items', //   what is on the desktop changed (kernel/desktop-items.js)
   tabletChanged: 'tablet:changed', // (on) tablet mode switched
   termData: 'remote:term:data', //    ({ tid, data }) output of a terminal, pushed by the server

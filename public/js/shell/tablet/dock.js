@@ -216,6 +216,7 @@ translateDom(dock);
 translateDom(library);
 on(EVENTS.settingsChanged, render);
 on(EVENTS.appsRequirements, render);
+on(EVENTS.appsChanged, render);
 on(EVENTS.langChanged, render);
 on(EVENTS.tabletChanged, hideOverlays);
 on(EVENTS.sessionEnd, () => {

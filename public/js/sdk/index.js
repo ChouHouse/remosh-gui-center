@@ -148,3 +148,9 @@ export const system = {
 };
 
 export const sdk = { apps, session, fs, server, windows, ui, files, storage, events, i18n, system };
+
+// packages: the installed app packages (.rgapp, kernel/packages.js), for 應用程式安裝.
+//   inspect(path), install(path), uninstall(id), list(), broken(), refresh(), iconHtml(svg), onChange(fn)
+import { packages as installedPackages } from '../kernel/packages.js';
+export const packages = installedPackages;
+sdk.packages = packages;

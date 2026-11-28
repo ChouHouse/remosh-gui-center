@@ -4,6 +4,7 @@
 // The layers (core, kernel, shell, apps) are described in docs/REFACTOR.md.
 import './shell/language.js'; // first: everything after it is shown in the chosen language
 import './shell/ui.js'; // the toasts and dialogs the kernel uses (kernel/notify.js)
+import './shell/picker.js'; // and the file chooser
 import './kernel/sessions.js';
 import './shell/screen.js';
 import './shell/context-menu.js';
@@ -12,6 +13,7 @@ import './shell/desktop/index.js';
 import './kernel/navigation.js';
 import './kernel/fullscreen.js';
 import './shell/tablet/index.js';
+import './kernel/packages.js'; // installed app packages (.rgapp), loaded after login
 import { initStartMenu } from './shell/desktop/start-menu.js';
 import { initLogin } from './shell/login.js';
 import { ensureGate } from './shell/gate.js';

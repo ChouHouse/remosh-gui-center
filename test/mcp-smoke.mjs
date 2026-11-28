@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { writeZip } from '../src/zip.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const AGENT_PORT = 18787;
@@ -164,6 +165,27 @@ async function smoke(kind) {
     assert(r.ok && r.found.includes('sh') && !r.found.includes('definitely-not-a-command'), 'hasCommands');
     r = await rpc('taskman.procInfo', { pid: process.pid });
     assert(r.ok && r.alive, 'procInfo');
+
+    // app packages (.rgapp): installed, served and removed through the same ops
+    writeFileSync(join(home, 'p.rgapp'), writeZip([
+      { name: 'manifest.json', data: JSON.stringify({ id: 'smoke-pkg', name: 'Smoke', version: '1.0', permissions: ['fs'] }) },
+      { name: 'icon.svg', data: '<svg xmlns="http://www.w3.org/2000/svg"/>' },
+      { name: 'index.js', data: 'globalThis.x = 1;' },
+    ]));
+    r = await rpc('packages.inspect', { path: h + '/p.rgapp' });
+    assert(r.ok && r.manifest.id === 'smoke-pkg' && !r.installed, 'packages.inspect: ' + JSON.stringify(r.error || r.manifest?.id));
+    r = await rpc('packages.install', { path: h + '/p.rgapp' });
+    assert(r.ok, 'packages.install: ' + JSON.stringify(r.error || ''));
+    r = await rpc('packages.list');
+    assert(r.ok && r.packages.length === 1 && r.packages[0].icon.includes('<svg'), 'packages.list');
+    r = await rpc('packages.open', { id: 'smoke-pkg' });
+    const entry = r.ok ? await fetch(`http://127.0.0.1:${WEB_PORT}${r.url}index.js`) : null;
+    assert(entry?.ok && (await entry.text()).includes('globalThis.x'), 'packages.open serves the package from the host');
+    r = await rpc('packages.exec', { id: 'smoke-pkg', command: 'id' });
+    assert(!r.ok && r.error.code === 'permission-denied', 'packages.exec refused without the exec permission');
+    r = await rpc('packages.uninstall', { id: 'smoke-pkg' });
+    r = await rpc('packages.list');
+    assert(r.ok && r.packages.length === 0, 'packages.uninstall');
 
     r = await rpc('termOpen', { cols: 80, rows: 24 });
     if (r.ok) {

@@ -365,7 +365,7 @@ module.exports = {
       check((await fact('sys-host')).length > 3 && / · \d+ 核$/.test(await fact('sys-cpu')) && /GB|MB/.test(await fact('sys-mem')) && /，剩 /.test(await fact('sys-disk')),
         'the host: system, CPU with its cores, memory and storage size', [await fact('sys-host'), await fact('sys-cpu'), await fact('sys-mem'), await fact('sys-disk')].join(' | '));
       const withFor = (name) => page.evaluate((n) => import('/js/kernel/file-open.js').then((m) => m.openWithItems(n).map((i) => i.label).join()), name);
-      check((await sw.locator('.sys-open b').allTextContents()).join() === '用 Procoder 開啟,用 記事本 開啟,用 Graphoto 開啟,用 Mounds 開啟,用 SQLite 檢視器 開啟,用 終端機 開啟' && (await sw.locator('.sys-open input.switch:checked').count()) === 6,
+      check((await sw.locator('.sys-open b').allTextContents()).join() === '用 Procoder 開啟,用 記事本 開啟,用 Graphoto 開啟,用 Mounds 開啟,用 SQLite 檢視器 開啟,用 終端機 開啟,用 應用程式安裝 開啟' && (await sw.locator('.sys-open input.switch:checked').count()) === 7,
         'it lists the apps that offer "open with", each with a switch, all on', (await sw.locator('.sys-open b').allTextContents()).join());
       check((await withFor('/tmp/a.txt')) === '用 Procoder 開啟,用 記事本 開啟', 'with every switch on, a text file offers both editors');
       await sw.locator('.sys-open input[data-app="notepad"]').uncheck();

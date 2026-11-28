@@ -47,6 +47,14 @@ export function registerApp(app) {
   apps.set(app.id, app);
 }
 
+// Takes an app out again (an installed package that was removed or replaced).
+// Whoever adds or removes apps after start-up emits EVENTS.appsChanged once
+// it is done, so the start menu and the dock draw them again.
+export function unregisterApp(id) {
+  missing.delete(id);
+  return apps.delete(id);
+}
+
 // What an app needs and the host does not have (empty until checked).
 export const missingFor = (app) => missing.get(app.id) || [];
 

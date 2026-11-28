@@ -1,0 +1,13 @@
+{
+  "id": "hello-rgapp",
+  "name": "哈囉套件",
+  "version": "1.0.0",
+  "description": "A small sample package: shows who is signed in and lists the home folder.",
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "opens": { "extensions": [], "folders": false },
+  "permissions": ["fs"],
+  "requires": [],
+  "i18n": "i18n.json",
+  "minRemogui": "1.0"
+}

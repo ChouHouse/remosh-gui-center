@@ -4,6 +4,7 @@
 import { ops, disposeApps } from './ops/index.js';
 import { pickBackend } from './backends/index.js';
 import { dropStreams } from './streams.js';
+import { dropPackageFiles } from './pkg-serve.js';
 import { codeError, describeError } from './util.js';
 
 export class Session {
@@ -12,6 +13,7 @@ export class Session {
     this.env = env;
     this.client = null;
     this.sftp = null;
+    this.info = null; // { mode, home, username, host, … } once logged in
     this.end = null; // closes the backend's connection
     this.busy = false;
     this.terms = new Map(); // terminal id -> shell stream
@@ -31,6 +33,7 @@ export class Session {
 
   dispose() {
     dropStreams(this);
+    dropPackageFiles(this);
     disposeApps(this);
     try {
       this.end?.();
@@ -79,6 +82,7 @@ export class Session {
       this.client = be.client;
       this.sftp = be.sftp;
       this.end = be.end;
+      this.info = be.info;
       be.onClose(() => {
         this.sftp = null;
         this.client = null;
