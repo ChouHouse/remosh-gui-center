@@ -126,11 +126,12 @@ its `i18n.js` (`addStrings({ en, ja })`). The language is the system setting
 ### Adding an app
 
 1. Create `public/js/apps/<name>/index.js`. Build the window with
-   `createWindow()` from `kernel/wm.js` (and `attachMenuBar()` from
-   `shell/menubar.js` if it needs menus), then register it:
+   `windows.open({ app: '<id>', … })` from the SDK (and `ui.menuBar()` if it
+   needs menus), then register it:
 
    ```js
-   registerApp({ id: 'notes', name: '記事本', icon: () => svg, startMenu: true, launch: openNotes });
+   import { apps, windows } from '../../sdk/index.js';
+   apps.register({ id: 'notes', name: '記事本', icon: () => svg, startMenu: true, launch: openNotes });
    ```
 
    Optional fields: `order` (place in the start menu, lowest first), `autostart`, `extensions` (`'all'` or a list such as
