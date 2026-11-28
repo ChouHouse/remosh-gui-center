@@ -1,7 +1,6 @@
 // One process: details for the task manager's process window, and force-kill.
 // The pid is validated as an integer, so nothing from the page reaches the shell.
-import { execCapture } from '../ssh.js';
-import { codeError } from '../util.js';
+import { execCapture, codeError } from '../../../src/app-api.js';
 
 function pidOf(msg) {
   const pid = Number(msg.pid);

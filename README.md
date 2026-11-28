@@ -104,10 +104,10 @@ public/
       notepad/          記事本
       graphoto/         Graphoto (image viewer)
       mounds/           Mounds (music and video player, streamed; tags.js reads MP3 titles and artists)
-      sqlite/           SQLite 檢視器 (read-only database viewer; server side src/ops/sqlite.js)
+      sqlite/           SQLite 檢視器 (read-only database viewer; server side server/apps/sqlite/)
       filex/            Filex (upload files from this computer)
       terminal/         終端機
-      tmux/             tmux 終端管理器 (requires tmux; server side src/ops/tmux.js)
+      tmux/             tmux 終端管理器 (requires tmux; server side server/apps/tmux/)
       taskman/          工作管理員 (index.js, stats.js, chart.js, process.js)
       settings/         設定
   vs/  xterm/           Monaco and xterm.js, copied by `npm run assets` (not committed)
@@ -151,9 +151,11 @@ its `i18n.js` (`addStrings({ en, ja })`). The language is the system setting
    What an app saves goes through `appStore('<app id>')` (`kernel/app-store.js`)
    into `~/.remosh-gui/app/<app id>/` on the host; only the system's own
    settings sit directly in `~/.remosh-gui/`.
-3. If it needs new data from the host, add a handler in `src/ops/` and list it
-   in `src/ops/index.js`; call it from the page with `rpc('<op>', args)`.
-   `id` is the request's own field: don't use it in args or in a result.
+3. If it needs its own functions on the server, put them in
+   `server/apps/<app id>/ops.js` (`export const ops = { name: async (ctx, args) => result }`,
+   optionally `export function dispose(session)`), using only `src/app-api.js`
+   from the server. The folder is found by itself; the page calls them with
+   `server.call('<app id>.<name>', args)` from the SDK.
 
 ### Drag and drop
 
@@ -352,7 +354,7 @@ analysed on its own — imports of other remote files are not resolved.
 Across files, the language analysers take over. They are Procoder's add-on
 modules: each folder in `public/js/apps/editor/modules/` with an `index.js` is
 one (listed by `/api/apps/editor/modules`, loaded by `editor/modules.js`), and
-its server side, if any, is in `src/ops/procoder/`. They run while Procoder's
+its server side, if any, is in `server/apps/editor/`. They run while Procoder's
 **效能 › 語言解析器** is on (the default; saved with Procoder's settings), and
 the status bar says what they are doing for the file in front. Nothing is
 installed or run on the host.
@@ -362,7 +364,7 @@ installed or run on the host.
   basedpyright's browser build (`browser-basedpyright`, MIT, pinned dev
   dependency, copied to `public/pyright/` with a gzipped copy), in Web Workers.
   The files a program imports are found by `pyCollect`
-  (`src/ops/procoder/python.js`), which runs `python-collect.py` with the host's
+  (`server/apps/editor/python.js`), which runs `python-collect.py` with the host's
   own `python3 -I`: it looks in the project, a `.venv`/`venv` in it and the
   interpreter's site-packages, reads the files and follows their imports with
   `ast` — it never imports or runs them. pyright gets these files when it
@@ -370,7 +372,7 @@ installed or run on the host.
   again. Without `python3` on the host, Python files get no analysis (and the
   status bar says nothing).
 - **Node.js** (`modules/node`): JavaScript and TypeScript files get the files
-  they import from `jsCollect` (`src/ops/procoder/node.js`), which follows
+  they import from `jsCollect` (`server/apps/editor/node.js`), which follows
   Node's lookup over SFTP: the project's own files, the packages' declarations
   (`types`/`typings` in package.json, else `@types/<name>`) and `@types/node`
   for Node's own modules. They are given to Monaco's TypeScript service as extra

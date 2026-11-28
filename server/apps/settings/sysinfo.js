@@ -1,6 +1,6 @@
 // What the host is: system name, CPU, memory and storage, for 設定 › 系統.
 // One fixed, read-only script; the browser cannot choose what runs.
-import { execCapture } from '../ssh.js';
+import { execCapture } from '../../../src/app-api.js';
 
 const SCRIPT = `
 export LC_ALL=C

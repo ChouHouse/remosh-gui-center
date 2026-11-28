@@ -1,10 +1,9 @@
 // One Session per WebSocket: reaches the machine through a backend (SSH or
 // MCP, see backends/), then dispatches the browser's JSON requests to the op
 // registry.
-import { ops } from './ops/index.js';
+import { ops, disposeApps } from './ops/index.js';
 import { pickBackend } from './backends/index.js';
 import { dropStreams } from './streams.js';
-import { dropSqlite } from './ops/sqlite.js';
 import { codeError, describeError } from './util.js';
 
 export class Session {
@@ -32,7 +31,7 @@ export class Session {
 
   dispose() {
     dropStreams(this);
-    dropSqlite(this);
+    disposeApps(this);
     try {
       this.end?.();
     } catch {

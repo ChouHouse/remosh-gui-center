@@ -6,8 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execCapture } from '../../ssh.js';
-import { codeError, reqPath } from '../../util.js';
+import { execCapture, codeError, reqPath } from '../../../src/app-api.js';
 
 const SCRIPT = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'python-collect.py'), 'utf8');
 const quote = (s) => `'${s.replace(/'/g, `'\\''`)}'`;

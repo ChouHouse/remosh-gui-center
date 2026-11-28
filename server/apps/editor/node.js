@@ -6,7 +6,7 @@
 // @types/<name>), and @types/node for Node's own modules. Nothing runs on the
 // host, so it does not need node installed.
 import { builtinModules } from 'node:module';
-import { call, reqPath } from '../../util.js';
+import { call, reqPath } from '../../../src/app-api.js';
 import { typesVersionsPath } from './types-versions.js';
 
 const MAX_FILES = 1500;

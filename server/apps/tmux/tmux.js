@@ -2,8 +2,7 @@
 // close tmux sessions and windows on the host. Only these fixed tmux commands
 // run; names are checked and quoted. Attaching is done in a terminal (the page
 // types `tmux attach`), not here.
-import { execCapture } from '../ssh.js';
-import { codeError, reqPath } from '../util.js';
+import { execCapture, codeError, reqPath } from '../../../src/app-api.js';
 
 const quote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 // tmux does not allow . or : in session names; nothing invisible either

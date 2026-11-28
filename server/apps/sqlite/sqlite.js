@@ -11,7 +11,7 @@ import { performance } from 'node:perf_hooks';
 import { mkdtemp, rm, open as openLocal } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { call, codeError, reqPath, typeOf } from '../util.js';
+import { call, codeError, reqPath, typeOf } from '../../../src/app-api.js';
 
 const MAX_BYTES = 512 * 1024 * 1024; // largest database copied over
 const PER_SESSION = 4; // open copies per session; the oldest is closed beyond this

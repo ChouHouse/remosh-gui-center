@@ -1,6 +1,6 @@
 // Task-manager data: one fixed, read-only script run on the SSH host.
 // The browser cannot choose what runs.
-import { execCapture } from '../ssh.js';
+import { execCapture } from '../../../src/app-api.js';
 
 // Prints "@@section" headers followed by raw values; the page does the maths.
 // Inside a container /sys/fs/cgroup describes the container itself (its own

@@ -1,8 +1,7 @@
 // Accounts on the SSH host: who am I, change my password, create a user.
 // Commands are fixed; the only thing interpolated is a strictly validated user
 // name. Passwords travel on stdin, never on a command line.
-import { execCapture } from '../ssh.js';
-import { codeError } from '../util.js';
+import { execCapture, codeError } from '../../../src/app-api.js';
 
 const USER_NAME = /^[a-z_][a-z0-9_-]{0,31}$/;
 const run = (client, command, stdin) => execCapture(client, command, 64 * 1024, 20000, stdin);

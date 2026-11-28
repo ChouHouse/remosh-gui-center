@@ -3,7 +3,7 @@
 import { cpSync, rmSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { readdirSync } from 'node:fs';
-import { typesVersionsPath } from '../src/ops/procoder/types-versions.js';
+import { typesVersionsPath } from '../server/apps/editor/types-versions.js';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

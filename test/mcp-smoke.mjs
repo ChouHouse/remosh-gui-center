@@ -152,17 +152,17 @@ async function smoke(kind) {
     assert(!r.ok && r.error.code === 'not-found', 'tree is gone');
 
     // the SQLite viewer copies the database to the server (sftp.fastGet)
-    r = await rpc('sqliteOpen', { path: h + '/docs/data.db' });
+    r = await rpc('sqlite.open', { path: h + '/docs/data.db' });
     assert(r.ok && r.tables.some((t) => t.name === 't' && t.rows === 42), 'SQLite viewer opens a database: ' + JSON.stringify(r.error || r.tables?.map((t) => t.name)));
-    if (r.ok) await rpc('sqliteClose', { db: r.db });
+    if (r.ok) await rpc('sqlite.close', { db: r.db });
 
-    r = await rpc('stats');
+    r = await rpc('taskman.stats');
     assert(r.ok && r.out.includes('@@host') && r.out.includes('@@end'), 'stats (exec tool)');
-    r = await rpc('sysInfo');
+    r = await rpc('settings.sysInfo');
     assert(r.ok && r.cores > 0, 'sysInfo');
     r = await rpc('hasCommands', { names: ['sh', 'definitely-not-a-command'] });
     assert(r.ok && r.found.includes('sh') && !r.found.includes('definitely-not-a-command'), 'hasCommands');
-    r = await rpc('procInfo', { pid: process.pid });
+    r = await rpc('taskman.procInfo', { pid: process.pid });
     assert(r.ok && r.alive, 'procInfo');
 
     r = await rpc('termOpen', { cols: 80, rows: 24 });
