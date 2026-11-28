@@ -3,7 +3,7 @@
 // queries. Nothing needs to be installed on the host: the server copies the
 // file over SFTP and reads the copy, so what is shown is the file as it was
 // when opened (重新讀取 takes a fresh copy) and nothing is ever written back.
-// Server side: src/ops/sqlite.js.
+// Server side: server/apps/sqlite/.
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
@@ -35,7 +35,7 @@ const I = {
   open: ICON.folder,
 };
 
-// One cell's text: what the server sent (see cell() in src/ops/sqlite.js).
+// One cell's text: what the server sent (see cell() in server/apps/sqlite/sqlite.js).
 function cellText(v) {
   if (v === null) return null;
   if (typeof v !== 'object') return String(v);
@@ -133,7 +133,7 @@ function openViewer({ path = null } = {}) {
   }
 
   function release() {
-    if (v.db) server.call('sqliteClose', { db: v.db }).catch(() => {});
+    if (v.db) server.call('sqlite.close', { db: v.db }).catch(() => {});
     v.db = null;
   }
 
@@ -147,14 +147,14 @@ function openViewer({ path = null } = {}) {
     showBlank(h('div', { class: 'sq-loading' }, tt('正在讀取「{0}」…', P.base(p))));
     let res;
     try {
-      res = await server.call('sqliteOpen', { path: p });
+      res = await server.call('sqlite.open', { path: p });
     } catch (e) {
       if (token !== v.token) return;
       bReload.disabled = false;
       return showBlank(h('div', null, tt('無法開啟「{0}」：', P.base(p))), h('div', { class: 'sq-err' }, err(e)),
         h('button', { type: 'button', class: 'sq-pick', onclick: () => choose() }, tt('開啟其他檔案…')));
     }
-    if (token !== v.token || !viewers.has(v)) return server.call('sqliteClose', { db: res.db }).catch(() => {});
+    if (token !== v.token || !viewers.has(v)) return server.call('sqlite.close', { db: res.db }).catch(() => {});
     v.db = res.db;
     v.size = res.size;
     v.tables = res.tables;
@@ -232,7 +232,7 @@ function openViewer({ path = null } = {}) {
     pane.classList.add('busy');
     let res;
     try {
-      res = await server.call('sqliteRows', { db: v.db, table: t.name, offset: at.offset, limit: PAGE, order: at.order, desc: at.desc });
+      res = await server.call('sqlite.rows', { db: v.db, table: t.name, offset: at.offset, limit: PAGE, order: at.order, desc: at.desc });
     } catch (e) {
       if (token === v.token && v.current === t) pane.replaceChildren(h('div', { class: 'sq-note sq-err' }, err(e)));
       return;
@@ -325,7 +325,7 @@ function openViewer({ path = null } = {}) {
     sqlOut.replaceChildren(h('div', { class: 'sq-note' }, tt('執行中…')));
     let res;
     try {
-      res = await server.call('sqliteQuery', { db: v.db, sql: text });
+      res = await server.call('sqlite.query', { db: v.db, sql: text });
     } catch (e) {
       if (token === v.token) sqlOut.replaceChildren(h('div', { class: 'sq-note sq-err' }, err(e)));
       return;

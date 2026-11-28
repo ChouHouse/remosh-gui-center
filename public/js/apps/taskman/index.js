@@ -195,7 +195,7 @@ function openTaskManager() {
     let delay = 3000;
     if (!win.minimized && session.connected) {
       try {
-        const res = await server.call('stats');
+        const res = await server.call('taskman.stats');
         if (!alive) return;
         const s = parseStats(res.out);
         if (last) prev = last;

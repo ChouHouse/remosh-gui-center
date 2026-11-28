@@ -49,7 +49,7 @@ const CATEGORIES = [
       });
       // What this is running on: the web system, this computer, and the host.
       const host = { os: h('span', null, '…'), cpu: h('span', null, '…'), mem: h('span', null, '…'), disk: h('span', null, '…') };
-      server.call('sysInfo').then((info) => {
+      server.call('settings.sysInfo').then((info) => {
         host.os.textContent = [info.os, info.arch].filter(Boolean).join(' · ') || '—';
         host.cpu.textContent = info.cpu ? `${info.cpu}${info.cores ? ' · ' + tt('{0} 核', info.cores) : ''}` : info.cores ? tt('{0} 核', info.cores) : '—';
         host.mem.textContent = info.memBytes ? fmtSize(info.memBytes) : '—';
@@ -195,7 +195,7 @@ const CATEGORIES = [
           if (next.input.value !== again.input.value) return ui.toast(tt('兩次輸入的新密碼不一樣'), true);
           change.disabled = true;
           try {
-            await server.call('changePassword', { oldPassword: old.input.value, newPassword: next.input.value });
+            await server.call('settings.changePassword', { oldPassword: old.input.value, newPassword: next.input.value });
             for (const f of [old, next, again]) f.input.value = '';
             ui.toast(tt('密碼已變更'));
           } catch (err) {
@@ -233,10 +233,10 @@ const CATEGORIES = [
             if (!ok) return;
             create.disabled = true;
             try {
-              await server.call('createUser', { username, password: pass.input.value, sudoPassword: sudoPw.input.value });
+              await server.call('settings.createUser', { username, password: pass.input.value, sudoPassword: sudoPw.input.value });
               for (const f of [name, pass, pass2, sudoPw]) f.input.value = '';
               ui.toast(tt('已建立帳號「{0}」', username));
-              listUsers((await server.call('accountInfo')).users);
+              listUsers((await server.call('settings.accountInfo')).users);
             } catch (err) {
               ui.toast(tt('無法建立帳號：{0}', errText(err)), true);
             } finally {
@@ -249,7 +249,7 @@ const CATEGORIES = [
         }
         box.replaceChildren(...parts.filter(Boolean));
       };
-      server.call('accountInfo').then(fill, (err) => box.replaceChildren(h('h2', null, tt('帳號')), h('p', { class: 'set-desc' }, tt('無法讀取帳號資訊：{0}', errText(err)))));
+      server.call('settings.accountInfo').then(fill, (err) => box.replaceChildren(h('h2', null, tt('帳號')), h('p', { class: 'set-desc' }, tt('無法讀取帳號資訊：{0}', errText(err)))));
       return box;
     },
   },

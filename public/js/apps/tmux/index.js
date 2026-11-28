@@ -2,7 +2,7 @@
 // list on the left; the one chosen is attached on the right, in a terminal.
 // tmux keeps the sessions running on the host: closing this window (or
 // logging out) only detaches, and they are there again next time.
-// Needs tmux on the host (requires). Server side: src/ops/tmux.js.
+// Needs tmux on the host (requires). Server side: server/apps/tmux/.
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
@@ -45,7 +45,7 @@ function openManager() {
   // ---- the list
   async function load() {
     try {
-      ({ sessions } = await server.call('tmuxList'));
+      ({ sessions } = await server.call('tmux.list'));
     } catch (err) {
       sessions = [];
       list.replaceChildren(h('div', { class: 'tx-empty' }, tt('無法讀取 tmux 工作階段：{0}', errText(err))));
@@ -123,7 +123,7 @@ function openManager() {
     attached = me;
     paint();
     try {
-      if (index != null) await server.call('tmuxDo', { action: 'selectWindow', name, index }).catch(() => {});
+      if (index != null) await server.call('tmux.do', { action: 'selectWindow', name, index }).catch(() => {});
       // exec: when tmux detaches (or the session ends) the terminal ends too
       me.view = await ui.terminal.view(term, {
         run: `exec tmux -u attach-session -t ${ui.terminal.quote('=' + name)}\n`,
@@ -144,7 +144,7 @@ function openManager() {
   // ---- actions
   async function act(params) {
     try {
-      await server.call('tmuxDo', params);
+      await server.call('tmux.do', params);
     } catch (err) {
       ui.toast(tt('tmux：{0}', errText(err)), true);
     }

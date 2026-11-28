@@ -60,7 +60,7 @@ export function openProcessWindow(pid, name) {
     let delay = 3000;
     if (!win.minimized && session.connected) {
       try {
-        const res = await server.call('procInfo', { pid });
+        const res = await server.call('taskman.procInfo', { pid });
         if (!alive || gone) return;
         if (!res.alive) return ended(tt('這個行程已經結束'));
         if (!prev) delay = 1000;
@@ -83,7 +83,7 @@ export function openProcessWindow(pid, name) {
     if (!ok || gone) return;
     killBtn.disabled = true;
     try {
-      await server.call('kill', { pid });
+      await server.call('taskman.kill', { pid });
       clearTimeout(timer);
       ended(tt('已強制關閉'));
     } catch (err) {

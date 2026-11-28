@@ -55,6 +55,9 @@ module.exports = {
     await page.click('#sm-editor');
     const pcWin = page.locator('.win[data-app="Procoder"]');
     await pcWin.locator('.pc-welcome').waitFor();
+    // Procoder's first-run question (light or dark): answered here when no earlier area did
+    await sleep(400);
+    if (await page.locator('.modal button', { hasText: '亮色' }).count()) await page.locator('.modal button', { hasText: '亮色' }).click();
     check((await pcWin.locator('.titlebar .ttext').textContent()) === '歡迎 — Procoder' && (await pcWin.locator('.pc-tab').count()) === 1 && (await pcWin.locator('.pc-w-head h1').textContent()) === 'Procoder',
       'the code editor starts on its welcome page, in a tab');
     check((await pcWin.locator('.pc-w-start .pc-w-link').allTextContents()).join() === '新增檔案,開啟檔案…,開啟資料夾…', 'the welcome page offers a new file and opening a file or a folder');
