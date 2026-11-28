@@ -1,5 +1,5 @@
 // Apps in tablet mode fill the screen, one at a time; tablet.css does the
-// sizing and wm.tablet stops moving and resizing. The title bar stays at the
+// sizing and the tablet's window policy (mode.js) stops moving and resizing. The title bar stays at the
 // top as usual (close, back to the home screen, the app's own tools).
 //
 // The animations when the app in front changes: the new one grows in (CSS,
@@ -9,6 +9,7 @@
 import { $ } from '../../core/dom.js';
 import { animationMs } from '../../core/settings.js';
 import { wm, onWindowsChange } from '../wm.js';
+import { isTablet } from './mode.js';
 
 let last = null; // the window that was in front
 const flash = (el, cls) => {
@@ -24,7 +25,7 @@ const flash = (el, cls) => {
 onWindowsChange(() => {
   const prev = last;
   last = wm.focused;
-  if (!wm.tablet || prev === wm.focused) return;
+  if (!isTablet() || prev === wm.focused) return;
   if (prev && wm.wins.includes(prev)) flash(prev.el, 'tb-leave');
   if (!wm.focused) flash($('#tablet-home'), 'tb-back');
 });

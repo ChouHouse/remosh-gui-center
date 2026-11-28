@@ -90,7 +90,7 @@ export function createProcoder(hub, { folder = null } = {}) {
       app.win.focus();
       return app;
     }
-    const win = createWindow({ title: APP_NAME, appName: APP_NAME, iconHtml: procoderSvg(), width: 980, height: 620 });
+    const win = createWindow({ app: 'editor', title: APP_NAME, appName: APP_NAME, iconHtml: procoderSvg(), width: 980, height: 620 });
     const s = {
       state: h('span'),
       path: h('span', { class: 'path' }),
@@ -169,16 +169,16 @@ export function createProcoder(hub, { folder = null } = {}) {
       action: () => tt('用 Procoder 開啟'),
       onDrop: (payload) => openDropped(payload.data.paths || [payload.data.path]),
     });
-    win.onFocus = () => {
+    win.on('focus', () => {
       hub.used(inst);
       focusEditor();
-    };
-    win.onClose = async () => {
+    });
+    win.on('beforeclose', async () => {
       for (const doc of docs.filter(isDirty)) if (!(await confirmDiscard(doc))) return false;
       return true;
-    };
+    });
     const offMod = onModuleStatus(() => app === me && refresh());
-    win.destroy = () => {
+    win.on('close', () => {
       offDrop();
       offMod();
       panel.dispose();
@@ -189,7 +189,7 @@ export function createProcoder(hub, { folder = null } = {}) {
       active = null;
       if (app === me) app = null;
       hub.closed(inst);
-    };
+    });
     return app;
   }
 

@@ -116,7 +116,7 @@ style.css, i18n.json, other assets   optional
       (`npm run i18n`) and ESLint (`npm run lint`) are in the repo; this plan.
 - [x] **1. Envelope and events.** `{ id, op, args }` on both sides; event names
       in `core/events.js` (`EVENTS`), every `emit` / `on` uses them.
-- [ ] **2. Window core.** Windows carry their app id (`data-app-id`); a
+- [x] **2. Window core.** Windows carry their app id (`data-app-id`); a
       documented window object with events instead of hooks; `kernel/wm.js`
       without layout knowledge; `shell/desktop/` and `shell/tablet/` as layouts.
 - [ ] **3. Kernel and shell split.** Move modules into `kernel/` and

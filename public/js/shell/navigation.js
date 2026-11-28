@@ -1,16 +1,16 @@
 // Back / forward. The mouse side buttons and the keyboard shortcuts never
 // reach the browser (which would leave the page and drop every connection);
-// they go to the window in front instead. An app takes part by setting
-// win.onNavigate = (delta) => …   with delta -1 for back and 1 for forward.
-import { wm } from './wm.js';
+// they go to the window in front instead. An app takes part by listening:
+// win.on('navigate', (delta) => …)   with delta -1 for back and 1 for forward.
+import { wm, fireWindowEvent, windowListens } from './wm.js';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], .monaco-editor, .xterm';
 
 export function navigate(delta) {
   const win = wm.focused;
-  if (!win?.onNavigate) return false;
-  win.onNavigate(delta);
+  if (!win || !windowListens(win, 'navigate')) return false;
+  fireWindowEvent(win, 'navigate', delta);
   return true;
 }
 

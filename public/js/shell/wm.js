@@ -1,4 +1,60 @@
 // Window manager: draggable/resizable windows with a taskbar entry each.
+//
+// ---- The window object (what createWindow returns)
+//
+// createWindow({ app, title, appName, iconHtml, width, height })
+//   app       the id of the app the window belongs to (e.g. 'files'); the
+//             taskbar, the dock and the previews find the app by it
+//   title     the short name, shown in the taskbar; the title bar shows
+//             "title — appName"
+//   appName   the app's display name as registered (translated when shown)
+//   iconHtml  the icon, as SVG markup
+//   width, height   the size it opens at (kept inside the desktop)
+//
+// Properties (read them, do not assign them; only the window changes them):
+//   win.app         the app id; also on the element as data-app-id
+//   win.appName     the display name as given; also on the element as data-app
+//   win.title       the current short title
+//   win.el          the window's <section class="win">
+//   win.body        the window's content area: the app fills this
+//   win.dockEl      its taskbar entry
+//   win.minimized, win.maximized   its state
+//   win.snapped     'left' / 'right' while it fills half of the desktop, else null
+//   win.workspace   the id of the workspace it belongs to
+//
+// Methods:
+//   win.on(name, fn)   listen to one of the events below; returns a function
+//                      that stops listening
+//   win.setTitle(t), win.setIcon(html), win.setDirty(bool) (the dot on the
+//   taskbar entry: unsaved changes), win.setTools(...nodes) (the app's own
+//   buttons in the title bar)
+//   win.focus(), win.minimize(), win.toggleMax(), win.snap('left' | 'right')
+//   win.close(force)   resolves to true when the window is gone; false when a
+//                      'beforeclose' handler kept it open (not asked with force)
+//
+// Events:
+//   'beforeclose'  before closing (not when forced). Handlers may be async;
+//                  one that returns (or resolves to) false keeps it open.
+//   'close'        after the window is gone: let go of what it held
+//   'focus'        it came to the front
+//   'minimize'     it went down to the taskbar
+//   'resize'       its size changed (maximised, snapped, resized by hand)
+//   'navigate'     back / forward (mouse side buttons, Alt+←/→), with -1 or 1;
+//                  see shell/navigation.js
+//
+// An app may keep its own helpers on the window object (files keeps
+// navigate / getPath there), but the shell reads only what is listed above.
+//
+// ---- The layout policy
+//
+// The layout on screen (the desktop, or another one) decides what the user may
+// do with windows, through setWindowPolicy({ move, resize, maximize, autoFocusNext }):
+//   move           drag a window by its title bar
+//   resize         drag its edges and corners
+//   maximize       double-click the title bar to maximise or restore
+//   autoFocusNext  when the window in front closes or goes down, the next one
+//                  comes forward by itself
+// Every field left out takes the desktop's value (all true).
 import { $, h } from '../core/dom.js';
 import { animationMs } from '../core/settings.js';
 import { tt } from '../core/i18n.js';
@@ -11,11 +67,15 @@ export const setActiveTitle = (t) => {
 };
 // workspaces: ids in display order; ws: the one on screen. Every window
 // belongs to one workspace; the others' windows and taskbar entries are hidden.
-// tablet: set by shell/tablet/mode.js. Windows then fill the screen one at a time:
-// no moving, resizing or maximising, and nothing comes forward by itself when
-// the one in front is closed or minimised (the home screen shows instead).
-export const wm = { wins: [], z: 10, focused: null, cascade: 0, workspaces: [1], ws: 1, nextWs: 2, tablet: false };
+export const wm = { wins: [], z: 10, focused: null, cascade: 0, workspaces: [1], ws: 1, nextWs: 2 };
 export const MAX_WORKSPACES = 5;
+
+const DESKTOP_POLICY = Object.freeze({ move: true, resize: true, maximize: true, autoFocusNext: true });
+let policy = DESKTOP_POLICY;
+export function setWindowPolicy(next = {}) {
+  policy = Object.freeze({ ...DESKTOP_POLICY, ...next });
+}
+export const windowPolicy = () => policy;
 
 // Called after a window opens, closes, is minimised or takes the focus.
 const watchers = new Set();
@@ -24,16 +84,41 @@ const changed = () => {
   for (const fn of watchers) fn();
 };
 
-// title is the short name (shown in the taskbar); the title bar shows
-// "title — appName" so every window says which app it belongs to.
-//
+// Each window's listeners, by event name.
+const listeners = new WeakMap();
+const WINDOW_EVENTS = new Set(['beforeclose', 'close', 'focus', 'minimize', 'resize', 'navigate']);
+
+// Runs a window's listeners for one event; resolves to their results. For the
+// shell (shell/navigation.js sends 'navigate'); apps only listen.
+export function fireWindowEvent(win, name, ...args) {
+  return [...(listeners.get(win)?.get(name) || [])].map((fn) => {
+    try {
+      return fn(...args);
+    } catch (err) {
+      console.error(err); // one app's mistake must not stop the window manager
+      return undefined;
+    }
+  });
+}
+// Whether anything listens to that event on the window.
+export const windowListens = (win, name) => !!listeners.get(win)?.get(name)?.size;
+
 // The title bar: | window buttons (system) | title (system) | the app's own
 // tools | — with 設定 › 樣式 › 視窗按鈕 on the right, the buttons go to the far
 // right, after the tools. An app puts its tools there with win.setTools(...).
-export function createWindow({ title, appName, iconHtml, width, height }) {
+export function createWindow({ app, title, appName, iconHtml, width, height }) {
   // appName stays as written (it identifies the app); what is shown is translated.
   const fullTitle = (t) => (appName && t !== appName && t !== tt(appName) ? `${t} — ${tt(appName)}` : t);
-  const win = { title, minimized: false, maximized: false, onClose: null, onFocus: null, workspace: wm.ws };
+  const win = { app: app || null, appName: appName || null, title, minimized: false, maximized: false, snapped: null, workspace: wm.ws };
+  const own = new Map();
+  listeners.set(win, own);
+  win.on = (name, fn) => {
+    if (!WINDOW_EVENTS.has(name)) throw new Error(`Unknown window event "${name}"`);
+    if (!own.has(name)) own.set(name, new Set());
+    own.get(name).add(fn);
+    return () => own.get(name)?.delete(fn);
+  };
+  const fire = (name, ...args) => fireWindowEvent(win, name, ...args);
   const titleIcon = h('span', { class: 'ticon', html: iconHtml });
   const titleText = h('span', { class: 'ttext' }, fullTitle(title));
   const titleEl = h('div', { class: 'title' }, titleIcon, titleText);
@@ -46,7 +131,7 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
     h('div', { class: 'win-tools' }));
   win.setTools = (...nodes) => bar.querySelector('.win-tools').replaceChildren(...nodes.flat());
   win.body = h('div', { class: 'win-body' });
-  win.el = h('section', { class: 'win', 'data-app': appName || null }, bar, win.body,
+  win.el = h('section', { class: 'win', 'data-app': appName || null, 'data-app-id': app || null }, bar, win.body,
     ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => h('div', { class: 'rs ' + d, 'data-dir': d })));
 
   const area = winLayer.getBoundingClientRect();
@@ -66,7 +151,7 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
     ico.innerHTML = html;
     titleIcon.innerHTML = html;
   };
-  win.dockEl = h('button', { type: 'button', class: 'dock-item open', 'data-app': appName || null, title },
+  win.dockEl = h('button', { type: 'button', class: 'dock-item open', 'data-app': appName || null, 'data-app-id': app || null, title },
     ico, lbl, h('span', { class: 'dirty', title: tt('尚未儲存') }));
   win.dockEl.addEventListener('click', () => {
     if (win.minimized) win.focus();
@@ -101,7 +186,7 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
       setActiveTitle(fullTitle(win.title));
     }
     changed();
-    win.onFocus?.();
+    fire('focus');
   };
   win.minimize = () => {
     win.minimized = true;
@@ -115,6 +200,7 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
       focusTop();
     }
     changed();
+    fire('minimize');
   };
   let animTimer = null;
   win.toggleMax = () => {
@@ -126,6 +212,7 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
     win.maximized = !win.maximized;
     win.el.classList.toggle('maximized', win.maximized);
     win.focus();
+    fire('resize');
   };
   // Fill the left or right half of the desktop; the previous size comes back
   // when the window is dragged away again.
@@ -141,13 +228,19 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
     win.snapped = side;
     win.el.classList.add('snapped');
     Object.assign(win.el.style, { left: side === 'left' ? '0' : '50%', top: '0', width: '50%', height: '100%' });
+    fire('resize');
   };
   win.close = async (force) => {
-    if (!force && win.onClose && (await win.onClose()) === false) return false;
-    win.destroy?.();
+    if (!wm.wins.includes(win)) return true; // already closed
+    // One at a time: each may ask the user something, and a no stops the rest.
+    if (!force) for (const fn of [...(own.get('beforeclose') || [])]) if ((await fn()) === false) return false;
+    if (!wm.wins.includes(win)) return true; // closed meanwhile
     win.el.remove();
     win.dockEl.remove();
     wm.wins.splice(wm.wins.indexOf(win), 1);
+    // The app lets go of what the window held before another one comes forward.
+    fire('close');
+    own.clear();
     if (wm.focused === win) {
       wm.focused = null;
       setActiveTitle('');
@@ -161,15 +254,15 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
     if (wm.focused !== win) win.focus();
   }, true);
   bar.addEventListener('dblclick', (ev) => {
-    if (!wm.tablet && !ev.target.closest('.traffic, .win-tools button')) win.toggleMax();
+    if (policy.maximize && !ev.target.closest('.traffic, .win-tools button')) win.toggleMax();
   });
   bar.addEventListener('pointerdown', (ev) => {
-    if (wm.tablet || ev.button !== 0 || ev.target.closest('.traffic, .win-tools button')) return;
+    if (!policy.move || ev.button !== 0 || ev.target.closest('.traffic, .win-tools button')) return;
     dragRect(ev, win, 'move');
   });
   for (const handle of win.el.querySelectorAll('.rs')) {
     handle.addEventListener('pointerdown', (ev) => {
-      if (ev.button === 0 && !wm.tablet) dragRect(ev, win, handle.dataset.dir);
+      if (ev.button === 0 && policy.resize) dragRect(ev, win, handle.dataset.dir);
     });
   }
 
@@ -179,8 +272,9 @@ export function createWindow({ title, appName, iconHtml, width, height }) {
   return win;
 }
 
+// Brings the top window of this workspace forward, when the layout wants that.
 export function focusTop() {
-  if (wm.tablet) return;
+  if (!policy.autoFocusNext) return;
   const next = wm.wins.filter((w) => !w.minimized && w.workspace === wm.ws).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
   if (next) next.focus();
 }
@@ -201,6 +295,7 @@ export function dragRect(ev, win, mode) {
   const el = win.el;
   const area = winLayer.getBoundingClientRect();
   let start = { x: ev.clientX, y: ev.clientY, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+  const before = { w: el.offsetWidth, h: el.offsetHeight };
   const MIN_W = 320;
   const MIN_H = 200;
   let zone = null;
@@ -284,6 +379,8 @@ export function dragRect(ev, win, mode) {
     } else if (z) {
       Object.assign(el.style, { width: start.w + 'px', height: start.h + 'px' });
       win.snap(z);
+    } else if (el.offsetWidth !== before.w || el.offsetHeight !== before.h) {
+      fireWindowEvent(win, 'resize'); // resized by hand, or pulled off an edge
     }
   };
   window.addEventListener('pointermove', move);

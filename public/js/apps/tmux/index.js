@@ -28,7 +28,7 @@ let instance = null; // one manager window
 
 function openManager() {
   if (instance) return instance.win.focus();
-  const win = createWindow({ title: tt(APP_NAME), appName: APP_NAME, iconHtml: tmuxSvg(), width: 920, height: 560 });
+  const win = createWindow({ app: 'tmux', title: tt(APP_NAME), appName: APP_NAME, iconHtml: tmuxSvg(), width: 920, height: 560 });
   const list = h('div', { class: 'tx-list' });
   const term = h('div', { class: 'tx-term' });
   const blank = h('div', { class: 'tx-blank' });
@@ -212,13 +212,13 @@ function openManager() {
       poll();
     }, POLL_MS);
   };
-  win.onFocus = () => attached?.view?.running && attached.view.focus();
-  win.destroy = () => {
+  win.on('focus', () => attached?.view?.running && attached.view.focus());
+  win.on('close', () => {
     alive = false;
     clearTimeout(timer);
     attached?.view?.dispose(); // detaches: the session keeps running on the host
     instance = null;
-  };
+  });
   instance = { win };
   paint();
   load();

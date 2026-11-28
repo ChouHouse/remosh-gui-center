@@ -310,7 +310,7 @@ function openSettings(args) {
     if (args?.category) showCategory(args.category);
     return;
   }
-  win = createWindow({ title: tt('設定'), appName: tm('設定'), iconHtml: settingsSvg(), width: 660, height: 440 });
+  win = createWindow({ app: 'settings', title: tt('設定'), appName: tm('設定'), iconHtml: settingsSvg(), width: 660, height: 440 });
   const draft = getSettings();
   let saved = JSON.stringify(draft);
   let saving = false;
@@ -375,11 +375,11 @@ function openSettings(args) {
     saved = JSON.stringify(draft);
     show(active);
   });
-  win.destroy = () => {
+  win.on('close', () => {
     off();
     win = null;
     showCategory = null;
-  };
+  });
   showCategory = (id) => {
     const cat = CATEGORIES.find((c) => c.id === id);
     if (cat && cat !== active) show(cat);

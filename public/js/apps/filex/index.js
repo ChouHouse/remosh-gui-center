@@ -27,7 +27,7 @@ let open = null; // the one Filex window
 
 function openFilex() {
   if (open) return open.win.focus();
-  const win = createWindow({ title: APP_NAME, appName: APP_NAME, iconHtml: filexSvg(), width: 560, height: 480 });
+  const win = createWindow({ app: 'filex', title: APP_NAME, appName: APP_NAME, iconHtml: filexSvg(), width: 560, height: 480 });
   let dest = data.get('dest') || conn.info.home;
   const items = []; // { file, name, state: 'wait' | 'run' | 'done' | 'fail' | 'skip', sent, note, row… }
   let running = false;
@@ -205,7 +205,7 @@ function openFilex() {
     add([...ev.dataTransfer.files].filter((f) => f.size || f.type)); // a dragged folder has neither
   });
 
-  win.onClose = async () => {
+  win.on('beforeclose', async () => {
     if (!items.some((i) => i.state === 'wait' || i.state === 'run')) return true;
     win.focus();
     return dialog({
@@ -213,11 +213,11 @@ function openFilex() {
       message: tt('現在關閉的話，還沒傳完的檔案不會出現在主機上。'),
       buttons: [{ label: tt('繼續上傳'), value: false, cancel: true, default: true }, { label: tt('關閉'), value: true, danger: true }],
     });
-  };
-  win.destroy = () => {
+  });
+  win.on('close', () => {
     closed = true;
     open = null;
-  };
+  });
   open = { win };
   paintDest();
   paintAll();

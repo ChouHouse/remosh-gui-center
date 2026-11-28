@@ -36,7 +36,7 @@ const ICON = {
 };
 
 // ---- which app a window is, and which windows were used last
-const appOf = (win) => listApps().find((app) => app.name === win.el.dataset.app) || null;
+const appOf = (win) => getApp(win.app) || null;
 let order = []; // windows, the one used most recently first
 onWindowsChange(() => {
   order = order.filter((w) => wm.wins.includes(w));

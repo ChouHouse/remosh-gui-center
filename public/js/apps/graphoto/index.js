@@ -47,7 +47,7 @@ function openViewer({ path = null } = {}) {
     const open = [...viewers].find((v) => v.path === path);
     if (open) return open.win.focus();
   }
-  const win = createWindow({ title: path ? P.base(path) : APP_NAME, appName: APP_NAME, iconHtml: graphotoSvg(), width: 760, height: 540 });
+  const win = createWindow({ app: 'graphoto', title: path ? P.base(path) : APP_NAME, appName: APP_NAME, iconHtml: graphotoSvg(), width: 760, height: 540 });
   const v = { win, path: null, list: [], url: null, token: 0, scale: 1, rot: 0, tx: 0, ty: 0, fitted: true, natural: { w: 0, h: 0 } };
   viewers.add(v);
 
@@ -195,7 +195,7 @@ function openViewer({ path = null } = {}) {
     const name = v.list[(i + delta + v.list.length) % v.list.length];
     show(P.join(P.parent(v.path), name), { relist: false });
   }
-  win.onNavigate = step; // mouse side buttons, Alt+←/→
+  win.on('navigate', step); // mouse side buttons, Alt+←/→
 
   // ---- pointer: wheel zooms, drag moves, double-click switches fit / 100%
   const fromCentre = (ev) => {
@@ -286,17 +286,17 @@ function openViewer({ path = null } = {}) {
     win.setTitle(P.base(next));
     loadList();
   };
-  win.onFocus = () => {
+  win.on('focus', () => {
     if (!win.el.contains(document.activeElement)) stage.focus({ preventScroll: true });
-  };
-  win.destroy = () => {
+  });
+  win.on('close', () => {
     v.token++;
     resize.disconnect();
     offDrop();
     offChanged();
     if (v.url) URL.revokeObjectURL(v.url);
     viewers.delete(v);
-  };
+  });
 
   if (path) show(path);
   else status();

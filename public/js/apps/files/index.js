@@ -57,7 +57,7 @@ const data = appStore('files', {
 const COL_MAX = 900;
 
 function createFinder(home, startPath = home) {
-  const win = createWindow({ title: tt('檔案櫃'), appName: tm('檔案櫃'), iconHtml: fileCabinetSvg(), width: 860, height: 540 });
+  const win = createWindow({ app: 'files', title: tt('檔案櫃'), appName: tm('檔案櫃'), iconHtml: fileCabinetSvg(), width: 860, height: 540 });
   const st = {
     path: home,
     history: [],
@@ -710,18 +710,18 @@ function createFinder(home, startPath = home) {
     ev.preventDefault();
   });
 
-  win.onNavigate = go; // mouse side buttons, Alt+←/→ (shell/navigation.js)
-  win.onFocus = () => {
+  win.on('navigate', go); // mouse side buttons, Alt+←/→ (shell/navigation.js)
+  win.on('focus', () => {
     if (!win.el.contains(document.activeElement)) files.focus({ preventScroll: true });
-  };
-  win.destroy = () => {
+  });
+  win.on('close', () => {
     st.token++; // drop any listing still in flight
     clearInterval(pollTimer);
     offSettings();
     offDrop();
     offSideDrop();
     finders.delete(win);
-  };
+  });
   win.navigate = navigate;
   win.getPath = () => st.path;
   navigate(startPath);

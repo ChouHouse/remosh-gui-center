@@ -39,7 +39,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
     if (open) return open.win.focus();
     if (size > MAX_BYTES) return toast(tt('「{0}」太大（{1}），記事本上限是 5 MB', P.base(path), fmtSize(size)), true);
   }
-  const win = createWindow({ title: path ? P.base(path) : tt(UNTITLED), appName: tm('記事本'), iconHtml: notepadSvg(), width: 600, height: 440 });
+  const win = createWindow({ app: 'notepad', title: path ? P.base(path) : tt(UNTITLED), appName: tm('記事本'), iconHtml: notepadSvg(), width: 600, height: 440 });
   const area = h('textarea', { class: 'np-text', spellcheck: 'false', 'aria-label': tt('文字內容') });
   const menubar = h('div', { class: 'ed-menubar' });
   const sState = h('span');
@@ -48,7 +48,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
   win.body.append(menubar, area, h('div', { class: 'statusbar' }, sState, sPath, h('span', { class: 'spacer' }), sInfo));
   const note = { win, path, encoding: 'UTF-8', bom: false, crlf: false, mtime: null, saved: '', saving: false };
   notes.add(note);
-  win.destroy = () => notes.delete(note);
+  win.on('close', () => notes.delete(note));
 
   const isDirty = () => area.value !== note.saved;
   note.isDirty = isDirty;
@@ -207,10 +207,10 @@ async function openNotepad({ path = null, size = 0 } = {}) {
     ]);
   });
   area.addEventListener('input', refresh);
-  win.onFocus = () => {
+  win.on('focus', () => {
     if (!win.el.contains(document.activeElement)) area.focus();
-  };
-  win.onClose = async () => {
+  });
+  win.on('beforeclose', async () => {
     if (!isDirty()) return true;
     win.focus();
     const choice = await dialog({
@@ -224,7 +224,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
     });
     if (choice === 'discard') return true;
     return choice === 'save' ? save() : false;
-  };
+  });
   refresh();
   area.focus();
 }

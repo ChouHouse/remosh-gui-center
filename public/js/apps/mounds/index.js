@@ -60,7 +60,7 @@ function textOn(colour) {
 let player = null; // the one Mounds window
 
 function createPlayer() {
-  const win = createWindow({ title: APP_NAME, appName: APP_NAME, iconHtml: moundsSvg(), width: 470, height: BASE_HEIGHT });
+  const win = createWindow({ app: 'mounds', title: APP_NAME, appName: APP_NAME, iconHtml: moundsSvg(), width: 470, height: BASE_HEIGHT });
   const audio = h('video', { class: 'md-video', playsinline: '', preload: 'auto' }); // plays music as well; shown only for a video
   const screen = h('div', { class: 'md-screen' }, audio);
   let hasVideo = false;
@@ -384,10 +384,10 @@ function createPlayer() {
   }
   function showSettings() {
     if (setWin) return setWin.focus();
-    setWin = createWindow({ title: tt('設定'), appName: APP_NAME, iconHtml: moundsSvg(), width: 420, height: 150 });
-    setWin.destroy = () => {
+    setWin = createWindow({ app: 'mounds', title: tt('設定'), appName: APP_NAME, iconHtml: moundsSvg(), width: 420, height: 150 });
+    setWin.on('close', () => {
       setWin = null;
-    };
+    });
     paintSettings();
   }
 
@@ -452,7 +452,7 @@ function createPlayer() {
     action: () => tt('加入 Mounds 歌單'),
     onDrop: (payload) => add(payload.data.paths || [payload.data.path]),
   });
-  win.destroy = () => {
+  win.on('close', () => {
     token++;
     setWin?.close(true);
     offDrop();
@@ -461,7 +461,7 @@ function createPlayer() {
     audio.load();
     closeStream(url);
     player = null;
-  };
+  });
 
   applyLook();
   paint();

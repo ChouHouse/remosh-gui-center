@@ -18,15 +18,15 @@ useAppStyle(import.meta.url);
 const RUN_MODE = 0o777; // permissions given to a file before it is run
 
 async function openTerminal({ path = null, cwd = null } = {}) {
-  const win = createWindow({ title: path ? P.base(path) : cwd ? P.base(cwd) : tt('終端機'), appName: tm('終端機'), iconHtml: terminalSvg(), width: 720, height: 440 });
+  const win = createWindow({ app: 'terminal', title: path ? P.base(path) : cwd ? P.base(cwd) : tt('終端機'), appName: tm('終端機'), iconHtml: terminalSvg(), width: 720, height: 440 });
   const host = h('div', { class: 'term-host' });
   win.body.append(host);
   let view = null;
   let alive = true;
-  win.destroy = () => {
+  win.on('close', () => {
     alive = false;
     view?.dispose();
-  };
+  });
   try {
     if (path) await rpc('chmod', { path, mode: RUN_MODE });
     if (!alive) return;
@@ -35,7 +35,7 @@ async function openTerminal({ path = null, cwd = null } = {}) {
     const run = path ? `cd -- ${shellQuote(P.parent(path))} && ${shellQuote('./' + P.base(path))}\n` : null;
     view = await createTerminalView(host, { cwd, run });
     if (!alive) return view?.dispose();
-    win.onFocus = () => view.focus();
+    win.on('focus', () => view.focus());
     view.focus();
   } catch (err) {
     await win.close(true);

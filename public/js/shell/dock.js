@@ -6,7 +6,7 @@ import { errText } from '../core/errors.js';
 import { toast } from '../core/ui.js';
 import { getSettings } from '../core/settings.js';
 import { wm, dockItems, onWindowsChange, moveToWorkspace } from './wm.js';
-import { listApps, getApp, launchApp } from './apps.js';
+import { getApp, launchApp } from './apps.js';
 import { showContextMenu } from './context-menu.js';
 import { setTaskbar } from './taskbar.js';
 import { tt } from '../core/i18n.js';
@@ -17,8 +17,8 @@ dockItems.before(pins);
 
 const save = (change) => setTaskbar(change).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true));
 const winOf = (el) => wm.wins.find((w) => w.dockEl === el) || null;
-// A window says which app it is by that app's name.
-const appOf = (win) => listApps().find((app) => app.name === win.el.dataset.app) || null;
+// A window says which app it is by the app's id.
+const appOf = (win) => getApp(win.app) || null;
 
 // ---- pinned launchers
 const pinnedIds = () => getSettings().taskbar.pinned;
@@ -34,7 +34,7 @@ function renderPins() {
 
 // Windows of the same app, in the order of their entries.
 export const groupOf = (win) =>
-  [...dockItems.children].map(winOf).filter((w) => w && w.workspace === win.workspace && w.el.dataset.app === win.el.dataset.app);
+  [...dockItems.children].map(winOf).filter((w) => w && w.workspace === win.workspace && w.app === win.app);
 export const grouping = () => getSettings().taskbar.group;
 
 // Keeps the bar in step with the open windows:
@@ -61,7 +61,7 @@ function sync() {
       el.classList.remove('grouped');
       continue;
     }
-    const key = win.el.dataset.app;
+    const key = win.app;
     const members = grouping() ? groupOf(win) : [win];
     const follower = grouping() && seen.has(key);
     seen.add(key);
@@ -72,7 +72,7 @@ function sync() {
     let count = el.querySelector('.cnt');
     if (!follower && members.length > 1) {
       if (!name) el.append((name = h('span', { class: 'grp' })), (count = h('span', { class: 'cnt' })));
-      name.textContent = key;
+      name.textContent = appOf(win)?.name ?? win.appName;
       count.textContent = members.length;
       el.dataset.count = members.length;
     } else {

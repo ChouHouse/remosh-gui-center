@@ -32,7 +32,7 @@ const HISTORY = 60; // samples kept for the charts (3 s apart: three minutes)
 let taskman = null;
 function openTaskManager() {
   if (taskman) return taskman.focus();
-  const win = (taskman = createWindow({ title: tt('工作管理員'), appName: tm('工作管理員'), iconHtml: gaugeSvg(), width: 640, height: 520 }));
+  const win = (taskman = createWindow({ app: 'tasks', title: tt('工作管理員'), appName: tm('工作管理員'), iconHtml: gaugeSvg(), width: 640, height: 520 }));
   const meta = h('div', { class: 'tm-meta' });
   // One card on the 圖表 page: a figure, a line under it, a bar, and a chart.
   const meter = (key, title, withChart = true) => {
@@ -217,11 +217,11 @@ function openTaskManager() {
     }
     timer = setTimeout(tick, delay);
   }
-  win.destroy = () => {
+  win.on('close', () => {
     alive = false;
     clearTimeout(timer);
     if (taskman === win) taskman = null;
-  };
+  });
   tbody.addEventListener('dblclick', (ev) => {
     const tr = ev.target.closest('tr[data-pid]');
     if (tr) openProcessWindow(Number(tr.dataset.pid), tr.dataset.name);

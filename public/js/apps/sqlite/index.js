@@ -97,7 +97,7 @@ function openViewer({ path = null } = {}) {
     const open = [...viewers].find((v) => v.path === path);
     if (open) return open.win.focus();
   }
-  const win = createWindow({ title: path ? P.base(path) : tt(APP_NAME), appName: APP_NAME, iconHtml: sqliteSvg(), width: 960, height: 580 });
+  const win = createWindow({ app: 'sqlite', title: path ? P.base(path) : tt(APP_NAME), appName: APP_NAME, iconHtml: sqliteSvg(), width: 960, height: 580 });
   const v = { win, path: null, db: null, tables: [], current: null, tab: 'data', token: 0 };
   viewers.add(v);
 
@@ -344,11 +344,11 @@ function openViewer({ path = null } = {}) {
   }
 
   // ---- the window
-  win.destroy = () => {
+  win.on('close', () => {
     v.token++;
     release();
     viewers.delete(v);
-  };
+  });
   v.relocate = (to) => {
     v.path = to;
     win.setTitle(P.base(to));

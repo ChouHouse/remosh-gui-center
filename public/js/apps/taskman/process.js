@@ -14,7 +14,7 @@ const open = new Map(); // pid -> window
 
 export function openProcessWindow(pid, name) {
   if (open.has(pid)) return open.get(pid).focus();
-  const win = createWindow({ title: `${name}（${pid}）`, appName: tm('行程'), iconHtml: gaugeSvg(), width: 460, height: 430 });
+  const win = createWindow({ app: 'tasks', title: `${name}（${pid}）`, appName: tm('行程'), iconHtml: gaugeSvg(), width: 460, height: 430 });
   open.set(pid, win);
   const list = h('dl', { class: 'props proc-props' });
   const status = h('span', { class: 'proc-status' });
@@ -94,10 +94,10 @@ export function openProcessWindow(pid, name) {
       toast(tt('無法關閉「{0}」：{1}', name, err.code === 'permission-denied' ? tt('權限不足，這個行程不屬於你') : errText(err)), true);
     }
   });
-  win.destroy = () => {
+  win.on('close', () => {
     alive = false;
     clearTimeout(timer);
     open.delete(pid);
-  };
+  });
   tick();
 }
