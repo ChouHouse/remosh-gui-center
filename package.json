@@ -6,7 +6,9 @@
   "scripts": {
     "assets": "node scripts/copy-assets.mjs",
     "start": "node server/main.js",
-    "test:mcp": "node test/mcp-smoke.mjs"
+    "test:mcp": "node test/mcp-smoke.mjs",
+    "lint": "eslint .",
+    "i18n": "node scripts/i18n/i18n.mjs"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
@@ -21,6 +23,9 @@
   },
   "devDependencies": {
     "@types/node": "22.20.5",
-    "browser-basedpyright": "1.40.2"
+    "acorn": "8.19.0",
+    "browser-basedpyright": "1.40.2",
+    "eslint": "9.39.5",
+    "globals": "17.14.0"
   }
 }

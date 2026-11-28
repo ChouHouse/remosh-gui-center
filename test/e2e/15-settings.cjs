@@ -190,7 +190,6 @@ module.exports = {
     // ---- settings: 工作列
     await sw.locator('.set-nav button', { hasText: '工作列' }).click();
     const dockBoxNow = () => page.locator('#dock').boundingBox();
-    const tbData = (k) => page.evaluate((key) => document.documentElement.dataset[key], k);
     check((await dockBoxNow()).height === 54 && (await sw.locator('#tb-size .current').getAttribute('data-value')) === 'medium', 'the taskbar starts at the medium size (54 px)');
     await sw.locator('#tb-size button[data-value="large"]').click();
     await page.waitForFunction(() => document.documentElement.dataset.taskbarSize === 'large');
@@ -206,7 +205,6 @@ module.exports = {
     check(await page.locator('.dock-item .lbl').first().isHidden() && await page.locator('.dock-item .ico').first().isVisible(), 'icons only');
     await sw.locator('#tb-labels button[data-value="true"]').click();
     await page.waitForFunction(() => document.documentElement.dataset.taskbarLabels === 'on');
-    const leftX = (await page.locator('.dock-item').first().boundingBox()).x;
     await sw.locator('#tb-float button[data-value="true"]').click();
     await page.waitForFunction(() => document.documentElement.dataset.taskbarFloat === 'on');
     const boxOf = async (sel) => page.locator(sel).boundingBox();

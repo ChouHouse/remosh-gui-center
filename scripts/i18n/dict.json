@@ -1,0 +1,2938 @@
+{
+ "無法儲存 {0} 的資料：{1}": [
+  "Could not save {0} data: {1}",
+  "{0} のデータを保存できません：{1}"
+ ],
+ "登入失敗：帳號、密碼或金鑰不正確": [
+  "Login failed: wrong account, password or key",
+  "ログインに失敗しました：アカウント、パスワードまたは鍵が正しくありません"
+ ],
+ "無法連線到主機，請確認位置與連接埠": [
+  "Could not reach the host. Check the address and port",
+  "ホストに接続できません。アドレスとポートを確認してください"
+ ],
+ "連線逾時": [
+  "Connection timed out",
+  "接続がタイムアウトしました"
+ ],
+ "不允許連線到這台主機": [
+  "Connecting to this host is not allowed",
+  "このホストへの接続は許可されていません"
+ ],
+ "主機金鑰與上次不同": [
+  "The host key differs from last time",
+  "ホスト鍵が前回と異なります"
+ ],
+ "無法讀取這個私鑰檔（格式不支援，或不是私鑰）": [
+  "Could not read this private key file (unsupported format, or not a private key)",
+  "この秘密鍵ファイルを読み込めません（未対応の形式か、秘密鍵ではありません）"
+ ],
+ "這把私鑰有密碼保護，請輸入金鑰密碼": [
+  "This private key is protected by a passphrase. Enter the key passphrase",
+  "この秘密鍵はパスフレーズで保護されています。パスフレーズを入力してください"
+ ],
+ "金鑰密碼不正確": [
+  "Wrong key passphrase",
+  "鍵のパスフレーズが正しくありません"
+ ],
+ "找不到檔案或資料夾": [
+  "File or folder not found",
+  "ファイルまたはフォルダが見つかりません"
+ ],
+ "已經有同名的項目": [
+  "An item with that name already exists",
+  "同じ名前の項目がすでにあります"
+ ],
+ "密碼沒有變更：目前的密碼不正確，或新密碼不符合主機的規定": [
+  "Password not changed: the current password is wrong, or the new one does not meet the host's rules",
+  "パスワードは変更されませんでした：現在のパスワードが違うか、新しいパスワードがホストの規則に合いません"
+ ],
+ "sudo 驗證失敗，或這個帳號沒有 sudo 權限": [
+  "sudo authentication failed, or this account has no sudo rights",
+  "sudo の認証に失敗したか、このアカウントに sudo 権限がありません"
+ ],
+ "帳號名稱只能用小寫英文、數字、底線和連字號，且不能以數字開頭": [
+  "Account names may only use lowercase letters, digits, underscores and hyphens, and may not start with a digit",
+  "アカウント名に使えるのは英小文字、数字、アンダースコア、ハイフンのみで、数字で始めることはできません"
+ ],
+ "不能把資料夾放進它自己裡面": [
+  "A folder cannot be put inside itself",
+  "フォルダをそれ自身の中に入れることはできません"
+ ],
+ "項目太多，超過一次能處理的上限": [
+  "Too many items for one operation",
+  "項目が多すぎて一度に処理できません"
+ ],
+ "資料夾層數太深": [
+  "Folders are nested too deeply",
+  "フォルダの階層が深すぎます"
+ ],
+ "這個終端機已經關閉": [
+  "This terminal has been closed",
+  "このターミナルはすでに閉じています"
+ ],
+ "權限不足": [
+  "Permission denied",
+  "権限がありません"
+ ],
+ "檔案太大": [
+  "File too large",
+  "ファイルが大きすぎます"
+ ],
+ "這不是一般檔案": [
+  "This is not a regular file",
+  "通常のファイルではありません"
+ ],
+ "這台主機不允許執行指令，無法讀取資源資訊": [
+  "This host does not allow running commands, so resource information is unavailable",
+  "このホストではコマンドを実行できないため、リソース情報を取得できません"
+ ],
+ "連線已中斷": [
+  "Connection lost",
+  "接続が切れました"
+ ],
+ "主機沒有回應": [
+  "The host did not respond",
+  "ホストから応答がありません"
+ ],
+ "主機關閉了連線": [
+  "The host closed the connection",
+  "ホストが接続を閉じました"
+ ],
+ "{0} 天 {1} 小時": [
+  "{0} d {1} h",
+  "{0} 日 {1} 時間"
+ ],
+ "{0} 小時 {1} 分": [
+  "{0} h {1} min",
+  "{0} 時間 {1} 分"
+ ],
+ "{0} 分": [
+  "{0} min",
+  "{0} 分"
+ ],
+ "{0} 複本{1}{2}": [
+  "{0} copy{1}{2}",
+  "{0} のコピー{1}{2}"
+ ],
+ "無法連上伺服器": [
+  "Could not reach the server",
+  "サーバーに接続できません"
+ ],
+ "設定檔的格式不正確，先使用預設設定": [
+  "The settings file is malformed; using the defaults for now",
+  "設定ファイルの形式が正しくないため、既定の設定を使います"
+ ],
+ "無法讀取設定檔：{0}": [
+  "Could not read the settings file: {0}",
+  "設定ファイルを読み込めません：{0}"
+ ],
+ "字元「{0}」無法用 Big5 儲存": [
+  "The character “{0}” cannot be saved as Big5",
+  "文字「{0}」は Big5 で保存できません"
+ ],
+ "日曆": [
+  "Calendar",
+  "カレンダー"
+ ],
+ "上個月": [
+  "Previous month",
+  "前の月"
+ ],
+ "{0} 年 {1} 月": [
+  "{1} / {0}",
+  "{0} 年 {1} 月"
+ ],
+ "下個月": [
+  "Next month",
+  "次の月"
+ ],
+ "日": [
+  "Su",
+  "日"
+ ],
+ "一": [
+  "Mo",
+  "月"
+ ],
+ "二": [
+  "Tu",
+  "火"
+ ],
+ "三": [
+  "We",
+  "水"
+ ],
+ "四": [
+  "Th",
+  "木"
+ ],
+ "五": [
+  "Fr",
+  "金"
+ ],
+ "六": [
+  "Sa",
+  "土"
+ ],
+ "今天：{0}/{1}/{2}": [
+  "Today: {0}/{1}/{2}",
+  "今日：{0}/{1}/{2}"
+ ],
+ "桌面": [
+  "Desktop",
+  "デスクトップ"
+ ],
+ "無法記住圖示位置：{0}": [
+  "Could not remember the icon positions: {0}",
+  "アイコンの位置を保存できません：{0}"
+ ],
+ "確定要刪除「{0}」嗎？": [
+  "Delete “{0}”?",
+  "「{0}」を削除しますか？"
+ ],
+ "確定要刪除這 {0} 個項目嗎？": [
+  "Delete these {0} items?",
+  "この {0} 個の項目を削除しますか？"
+ ],
+ "只會刪除捷徑，不會影響它指向的東西。": [
+  "Only the shortcut is deleted; what it points to is not affected.",
+  "ショートカットだけが削除され、リンク先には影響しません。"
+ ],
+ "資料夾裡的所有內容都會一起刪除，而且無法復原。": [
+  "Everything in the folder is deleted with it and cannot be recovered.",
+  "フォルダの中身もすべて削除され、元に戻せません。"
+ ],
+ "刪除後無法復原。": [
+  "This cannot be undone.",
+  "削除すると元に戻せません。"
+ ],
+ "取消": [
+  "Cancel",
+  "キャンセル"
+ ],
+ "刪除": [
+  "Delete",
+  "削除"
+ ],
+ "無法刪除「{0}」：{1}": [
+  "Could not delete “{0}”: {1}",
+  "「{0}」を削除できません：{1}"
+ ],
+ "開啟 {0} 個項目": [
+  "Open {0} items",
+  "{0} 個の項目を開く"
+ ],
+ "刪除 {0} 個項目": [
+  "Delete {0} items",
+  "{0} 個の項目を削除"
+ ],
+ "重新整理": [
+  "Refresh",
+  "再読み込み"
+ ],
+ "開啟桌面資料夾": [
+  "Open desktop folder",
+  "デスクトップフォルダを開く"
+ ],
+ "開啟": [
+  "Open",
+  "開く"
+ ],
+ "釘選到開始": [
+  "Pin to Start",
+  "スタートにピン留め"
+ ],
+ "{0} 個項目": [
+  "{0} items",
+  "{0} 個の項目"
+ ],
+ "確定要登出嗎？": [
+  "Log out?",
+  "ログアウトしますか？"
+ ],
+ "還有 {0} 個檔案尚未儲存，登出後修改會遺失。": [
+  "{0} files have unsaved changes; they will be lost when you log out.",
+  "保存されていないファイルが {0} 個あります。ログアウトすると変更は失われます。"
+ ],
+ "登出": [
+  "Log out",
+  "ログアウト"
+ ],
+ "無法儲存：{0}": [
+  "Could not save: {0}",
+  "保存できません：{0}"
+ ],
+ "開啟 {0}": [
+  "Open {0}",
+  "{0} を開く"
+ ],
+ "從工作列取消釘選": [
+  "Unpin from taskbar",
+  "タスクバーからピン留めを外す"
+ ],
+ "專注模式": [
+  "Focus mode",
+  "集中モード"
+ ],
+ "移到工作區 {0}": [
+  "Move to workspace {0}",
+  "ワークスペース {0} に移動"
+ ],
+ "釘選到工作列": [
+  "Pin to taskbar",
+  "タスクバーにピン留め"
+ ],
+ "關閉應用程式": [
+  "Close app",
+  "アプリを閉じる"
+ ],
+ "移除這個時鐘": [
+  "Remove this clock",
+  "この時計を削除"
+ ],
+ "工作列設定": [
+  "Taskbar settings",
+  "タスクバーの設定"
+ ],
+ "建立捷徑": [
+  "Create shortcut",
+  "ショートカットを作成"
+ ],
+ "複製": [
+  "Copy",
+  "コピー"
+ ],
+ "移動": [
+  "Move",
+  "移動"
+ ],
+ "這裡已經有「{0}」了": [
+  "“{0}” is already here",
+  "ここにはすでに「{0}」があります"
+ ],
+ "無法把「{0}」放到這裡：{1}": [
+  "Could not put “{0}” here: {1}",
+  "「{0}」をここに置けません：{1}"
+ ],
+ "無法放到這裡：{0}": [
+  "Could not put it here: {0}",
+  "ここに置けません：{0}"
+ ],
+ ".{0} 檔": [
+  ".{0} files",
+  ".{0} ファイル"
+ ],
+ "沒有副檔名的檔案": [
+  "files without an extension",
+  "拡張子のないファイル"
+ ],
+ "要用什麼開啟「{0}」？": [
+  "Open “{0}” with what?",
+  "「{0}」を何で開きますか？"
+ ],
+ "還沒有設定{0}的開啟方式。": [
+  "No app has been chosen for {0} yet.",
+  "{0}を開くアプリはまだ決まっていません。"
+ ],
+ "選擇這次要用的程式。": [
+  "Choose the app to use this time.",
+  "今回使うアプリを選んでください。"
+ ],
+ "以後{0}都用這個程式開啟": [
+  "Always open {0} with this app",
+  "今後 {0}はこのアプリで開く"
+ ],
+ "無法記住開啟方式：{0}": [
+  "Could not remember the choice: {0}",
+  "開き方を保存できません：{0}"
+ ],
+ "無法開啟「{0}」：{1}": [
+  "Could not open “{0}”: {1}",
+  "「{0}」を開けません：{1}"
+ ],
+ "「{0}」不是有效的捷徑": [
+  "“{0}” is not a valid shortcut",
+  "「{0}」は有効なショートカットではありません"
+ ],
+ "找不到這個應用程式": [
+  "This app could not be found",
+  "このアプリが見つかりません"
+ ],
+ "捷徑指向的「{0}」無法開啟：{1}": [
+  "“{0}”, which the shortcut points to, could not be opened: {1}",
+  "ショートカットの指す「{0}」を開けません：{1}"
+ ],
+ "離開全螢幕": [
+  "Exit full screen",
+  "全画面を終了"
+ ],
+ "全螢幕": [
+  "Full screen",
+  "全画面"
+ ],
+ "嘗試太多次，請 {0} 秒後再試": [
+  "Too many attempts. Try again in {0} seconds",
+  "試行回数が多すぎます。{0} 秒後にもう一度お試しください"
+ ],
+ "存取密碼不正確": [
+  "Wrong access password",
+  "アクセスパスワードが正しくありません"
+ ],
+ "未選擇（選填，改用金鑰登入）": [
+  "None selected (optional: log in with a key instead)",
+  "未選択（任意：鍵でログインする場合）"
+ ],
+ "金鑰密碼（沒有設定可留空）": [
+  "Key passphrase (leave empty if none)",
+  "鍵のパスフレーズ（なければ空欄）"
+ ],
+ "密碼": [
+  "Password",
+  "パスワード"
+ ],
+ "這個檔案太大，不像是私鑰檔": [
+  "This file is too large to be a private key",
+  "このファイルは大きすぎて秘密鍵とは思えません"
+ ],
+ "登入過的主機": [
+  "Servers you have logged in to",
+  "ログインしたことのあるホスト"
+ ],
+ "填入這台主機的位置、連接埠和帳號": [
+  "Fill in this server's address, port and account",
+  "このホストのアドレス、ポート、アカウントを入力する"
+ ],
+ "連接埠 ": [
+  "Port ",
+  "ポート "
+ ],
+ "從清單移除": [
+  "Remove from list",
+  "一覧から削除"
+ ],
+ "連線到 SSH 主機，瀏覽並編輯上面的檔案": [
+  "Connect to an SSH host to browse and edit its files",
+  "SSH ホストに接続して、ファイルを閲覧・編集します"
+ ],
+ "連線中…": [
+  "Connecting…",
+  "接続中…"
+ ],
+ "登入": [
+  "Log in",
+  "ログイン"
+ ],
+ "連線中斷，正在重新連線…": [
+  "Connection lost, reconnecting…",
+  "接続が切れました。再接続しています…"
+ ],
+ "連線已中斷，請重新輸入密碼登入。開著的視窗會保留。": [
+  "The connection was lost. Enter your password to log in again. Open windows are kept.",
+  "接続が切れました。パスワードを入力してログインし直してください。開いているウインドウはそのまま残ります。"
+ ],
+ "連線已中斷，自動重新連線沒有成功，請重新輸入密碼登入。開著的視窗會保留。": [
+  "The connection was lost and reconnecting did not work. Enter your password to log in again. Open windows are kept.",
+  "接続が切れ、自動再接続もできませんでした。パスワードを入力してログインし直してください。開いているウインドウはそのまま残ります。"
+ ],
+ "已登入": [
+  "Logged in",
+  "ログイン中"
+ ],
+ "回到 {0}": [
+  "Back to {0}",
+  "{0} に戻る"
+ ],
+ "開啟檔案": [
+  "Open File",
+  "ファイルを開く"
+ ],
+ "開啟資料夾": [
+  "Open Folder",
+  "フォルダを開く"
+ ],
+ "另存新檔": [
+  "Save As",
+  "名前を付けて保存"
+ ],
+ "檔案名稱": [
+  "File name",
+  "ファイル名"
+ ],
+ "家目錄": [
+  "Home",
+  "ホーム"
+ ],
+ "顯示隱藏檔": [
+  "Show hidden files",
+  "隠しファイルを表示"
+ ],
+ "上一層": [
+  "Up one level",
+  "上の階層へ"
+ ],
+ "載入中…": [
+  "Loading…",
+  "読み込み中…"
+ ],
+ "（空的）": [
+  "(empty)",
+  "（空）"
+ ],
+ "在左邊點資料夾看裡面的內容，點檔案來選它": [
+  "Click a folder on the left to see inside it; click a file to choose it",
+  "左でフォルダをクリックすると中身が表示されます。ファイルをクリックすると選択します"
+ ],
+ "在左邊點資料夾看裡面的內容": [
+  "Click a folder on the left to see inside it",
+  "左でフォルダをクリックすると中身が表示されます"
+ ],
+ "儲存": [
+  "Save",
+  "保存"
+ ],
+ "選擇「{0}」": [
+  "Choose “{0}”",
+  "「{0}」を選択"
+ ],
+ "請選擇一個檔案": [
+  "Choose a file",
+  "ファイルを選択してください"
+ ],
+ "存到 {0}": [
+  "Save in {0}",
+  "保存先：{0}"
+ ],
+ "另一個使用者": [
+  "Another user",
+  "別のユーザー"
+ ],
+ "無法儲存釘選：{0}": [
+  "Could not save the pins: {0}",
+  "ピン留めを保存できません：{0}"
+ ],
+ "還沒有釘選的應用程式": [
+  "No pinned apps yet",
+  "ピン留めされたアプリはまだありません"
+ ],
+ "從開始取消釘選": [
+  "Unpin from Start",
+  "スタートからピン留めを外す"
+ ],
+ "切換使用者": [
+  "Switch user",
+  "ユーザーを切り替え"
+ ],
+ "切換到 {0}": [
+  "Switch to {0}",
+  "{0} に切り替え"
+ ],
+ "預設": [
+  "Default",
+  "既定"
+ ],
+ "桃紅": [
+  "Pink",
+  "ピンク"
+ ],
+ "藍": [
+  "Blue",
+  "青"
+ ],
+ "綠": [
+  "Green",
+  "緑"
+ ],
+ "黃": [
+  "Yellow",
+  "黄"
+ ],
+ "橘": [
+  "Orange",
+  "オレンジ"
+ ],
+ "灰": [
+  "Gray",
+  "グレー"
+ ],
+ "跟隨裝置": [
+  "Follow device",
+  "デバイスに合わせる"
+ ],
+ "淺色": [
+  "Light",
+  "ライト"
+ ],
+ "深色": [
+  "Dark",
+  "ダーク"
+ ],
+ "無法處理這張圖片": [
+  "Could not process this image",
+  "この画像を処理できません"
+ ],
+ "請選擇圖片檔": [
+  "Choose an image file",
+  "画像ファイルを選んでください"
+ ],
+ "關閉": [
+  "Close",
+  "閉じる"
+ ],
+ "縮到工作列": [
+  "Minimize to taskbar",
+  "タスクバーにしまう"
+ ],
+ "放大": [
+  "Maximize",
+  "最大化"
+ ],
+ "尚未儲存": [
+  "Unsaved",
+  "未保存"
+ ],
+ "工作區 {0}": [
+  "Workspace {0}",
+  "ワークスペース {0}"
+ ],
+ "{0}（連按兩下 Tab 切換）": [
+  "{0} (press Tab twice to switch)",
+  "{0}（Tab を 2 回押して切り替え）"
+ ],
+ "工作區（連按兩下 Tab）": [
+  "Workspaces (press Tab twice)",
+  "ワークスペース（Tab を 2 回）"
+ ],
+ "最多 {0} 個工作區": [
+  "At most {0} workspaces",
+  "ワークスペースは最大 {0} 個です"
+ ],
+ "關閉{0}（視窗會移到旁邊的工作區）": [
+  "Close {0} (its windows move to the next workspace)",
+  "{0}を閉じる（ウインドウは隣のワークスペースに移動します）"
+ ],
+ "關閉{0}": [
+  "Close {0}",
+  "{0}を閉じる"
+ ],
+ "新增工作區": [
+  "New workspace",
+  "ワークスペースを追加"
+ ],
+ "工作區": [
+  "Workspaces",
+  "ワークスペース"
+ ],
+ "{0}（目前）": [
+  "{0} (current)",
+  "{0}（現在）"
+ ],
+ "隱藏這個小工具": [
+  "Hide this widget",
+  "このウィジェットを隠す"
+ ],
+ "開始選單": [
+  "Start menu",
+  "スタートメニュー"
+ ],
+ "帳號選項": [
+  "Account options",
+  "アカウントのオプション"
+ ],
+ "工作列": [
+  "Taskbar",
+  "タスクバー"
+ ],
+ "選單": [
+  "Menu",
+  "メニュー"
+ ],
+ "顯示桌面": [
+  "Show desktop",
+  "デスクトップを表示"
+ ],
+ "已登入的使用者": [
+  "Logged-in users",
+  "ログイン中のユーザー"
+ ],
+ "已釘選": [
+  "Pinned",
+  "ピン留め済み"
+ ],
+ "所有應用程式": [
+  "All apps",
+  "すべてのアプリ"
+ ],
+ "主機位置": [
+  "Host",
+  "ホスト"
+ ],
+ "連接埠": [
+  "Port",
+  "ポート"
+ ],
+ "帳號": [
+  "Account",
+  "アカウント"
+ ],
+ "選擇私鑰檔…": [
+  "Choose private key file…",
+  "秘密鍵ファイルを選択…"
+ ],
+ "移除": [
+  "Remove",
+  "削除"
+ ],
+ "密碼與私鑰不會被儲存。": [
+  "Passwords and private keys are never stored.",
+  "パスワードと秘密鍵は保存されません。"
+ ],
+ "這個站台需要存取密碼": [
+  "This site needs an access password",
+  "このサイトにはアクセスパスワードが必要です"
+ ],
+ "存取密碼": [
+  "Access password",
+  "アクセスパスワード"
+ ],
+ "進入": [
+  "Enter",
+  "入る"
+ ],
+ "未命名": [
+  "Untitled",
+  "名称未設定"
+ ],
+ "新增資料夾": [
+  "New Folder",
+  "新規フォルダ"
+ ],
+ "新資料夾": [
+  "New folder",
+  "新しいフォルダ"
+ ],
+ "名稱不能是空的，也不能包含 /": [
+  "The name cannot be empty or contain /",
+  "名前は空にできず、/ を含めることもできません"
+ ],
+ "無法建立「{0}」：{1}": [
+  "Could not create “{0}”: {1}",
+  "「{0}」を作成できません：{1}"
+ ],
+ "重新命名": [
+  "Rename",
+  "名前を変更"
+ ],
+ "「{0}」的新名稱：": [
+  "New name for “{0}”:",
+  "「{0}」の新しい名前："
+ ],
+ "無法重新命名「{0}」：{1}": [
+  "Could not rename “{0}”: {1}",
+  "「{0}」の名前を変更できません：{1}"
+ ],
+ "檔案": [
+  "File",
+  "ファイル"
+ ],
+ "拖曳調整寬度，點兩下還原": [
+  "Drag to resize, double-click to reset",
+  "ドラッグで幅を調整、ダブルクリックで元に戻す"
+ ],
+ "另存新檔…": [
+  "Save As…",
+  "名前を付けて保存…"
+ ],
+ "存檔": [
+  "Save",
+  "保存"
+ ],
+ "介面": [
+  "View",
+  "表示"
+ ],
+ "自動換行": [
+  "Word wrap",
+  "自動折り返し"
+ ],
+ "儲存中…": [
+  "Saving…",
+  "保存中…"
+ ],
+ "已修改": [
+  "Modified",
+  "変更あり"
+ ],
+ "已儲存": [
+  "Saved",
+  "保存済み"
+ ],
+ "要儲存「{0}」的修改嗎？": [
+  "Save the changes to “{0}”?",
+  "「{0}」の変更を保存しますか？"
+ ],
+ "不儲存的話，修改的內容會遺失。": [
+  "If you don't save, your changes will be lost.",
+  "保存しないと、変更内容は失われます。"
+ ],
+ "不儲存": [
+  "Don't save",
+  "保存しない"
+ ],
+ "開啟中…": [
+  "Opening…",
+  "開いています…"
+ ],
+ "開啟中… {0}%": [
+  "Opening… {0}%",
+  "開いています… {0}%"
+ ],
+ "無法儲存「{0}」：{1}": [
+  "Could not save “{0}”: {1}",
+  "「{0}」を保存できません：{1}"
+ ],
+ "主機上的檔案已被修改": [
+  "The file changed on the host",
+  "ホスト上のファイルが変更されています"
+ ],
+ "「{0}」在你開啟之後，主機上的內容有變動。要用你的版本覆寫嗎？": [
+  "“{0}” was changed on the host after you opened it. Overwrite it with your version?",
+  "「{0}」は開いた後にホスト上で変更されました。あなたの内容で上書きしますか？"
+ ],
+ "覆寫": [
+  "Overwrite",
+  "上書き"
+ ],
+ "「{0}」是資料夾，請輸入檔名": [
+  "“{0}” is a folder. Enter a file name",
+  "「{0}」はフォルダです。ファイル名を入力してください"
+ ],
+ "「{0}」已經存在": [
+  "“{0}” already exists",
+  "「{0}」はすでに存在します"
+ ],
+ "要取代 {0} 嗎？原本的內容會被覆蓋。": [
+  "Replace {0}? Its contents will be overwritten.",
+  "{0} を置き換えますか？元の内容は上書きされます。"
+ ],
+ "取代": [
+  "Replace",
+  "置き換える"
+ ],
+ "無法另存到「{0}」：{1}": [
+  "Could not save as “{0}”: {1}",
+  "「{0}」に保存できません：{1}"
+ ],
+ "資料夾不存在": [
+  "The folder does not exist",
+  "フォルダが存在しません"
+ ],
+ "讀取中…": [
+  "Loading…",
+  "読み込み中…"
+ ],
+ "名稱": [
+  "Name",
+  "名前"
+ ],
+ "大小": [
+  "Size",
+  "サイズ"
+ ],
+ "建立": [
+  "Create",
+  "作成"
+ ],
+ "貼上": [
+  "Paste",
+  "貼り付け"
+ ],
+ "剪下": [
+  "Cut",
+  "切り取り"
+ ],
+ "全選": [
+  "Select all",
+  "すべて選択"
+ ],
+ "Procoder 要用亮色還是暗色？": [
+  "Should Procoder be light or dark?",
+  "Procoder をライトとダークのどちらにしますか？"
+ ],
+ "之後可以從 Procoder 的「介面」選單更改。": [
+  "You can change it later from Procoder's View menu.",
+  "後で Procoder の「表示」メニューから変更できます。"
+ ],
+ "亮色": [
+  "Light",
+  "ライト"
+ ],
+ "暗色": [
+  "Dark",
+  "ダーク"
+ ],
+ "純文字": [
+  "Plain Text",
+  "プレーンテキスト"
+ ],
+ "搜尋語言…": [
+  "Search languages…",
+  "言語を検索…"
+ ],
+ "搜尋語言": [
+  "Search languages",
+  "言語を検索"
+ ],
+ "選擇語言": [
+  "Choose language",
+  "言語を選択"
+ ],
+ "自動偵測": [
+  "Auto detect",
+  "自動検出"
+ ],
+ "依檔名：{0}": [
+  "By file name: {0}",
+  "ファイル名から：{0}"
+ ],
+ "找不到這個語言": [
+  "No such language",
+  "この言語は見つかりません"
+ ],
+ "歡迎": [
+  "Welcome",
+  "ようこそ"
+ ],
+ "關閉資料夾": [
+  "Close Folder",
+  "フォルダを閉じる"
+ ],
+ "新增檔案": [
+  "New File",
+  "新規ファイル"
+ ],
+ "收合": [
+  "Collapse",
+  "折りたたむ"
+ ],
+ "展開": [
+  "Expand",
+  "展開"
+ ],
+ "重新命名（F2）": [
+  "Rename (F2)",
+  "名前を変更（F2）"
+ ],
+ "複製路徑": [
+  "Copy Path",
+  "パスをコピー"
+ ],
+ "在「{0}」裡新增資料夾，名稱：": [
+  "New folder in “{0}”, name:",
+  "「{0}」に新しいフォルダを作成します。名前："
+ ],
+ "在「{0}」裡新增檔案，名稱：": [
+  "New file in “{0}”, name:",
+  "「{0}」に新しいファイルを作成します。名前："
+ ],
+ "未命名.txt": [
+  "untitled.txt",
+  "名称未設定.txt"
+ ],
+ "新增": [
+  "Create",
+  "作成"
+ ],
+ "已經有「{0}」了": [
+  "“{0}” already exists",
+  "「{0}」はすでにあります"
+ ],
+ "刪除「{0}」？": [
+  "Delete “{0}”?",
+  "「{0}」を削除しますか？"
+ ],
+ "資料夾和裡面所有的東西都會從主機上刪除，無法復原。": [
+  "The folder and everything in it will be deleted from the host. This cannot be undone.",
+  "フォルダとその中身はすべてホストから削除され、元に戻せません。"
+ ],
+ "這個檔案會從主機上刪除，無法復原。": [
+  "This file will be deleted from the host. This cannot be undone.",
+  "このファイルはホストから削除され、元に戻せません。"
+ ],
+ "還沒有開啟資料夾": [
+  "No folder opened yet",
+  "フォルダはまだ開いていません"
+ ],
+ "還沒有開啟過檔案": [
+  "No files opened yet",
+  "まだファイルを開いていません"
+ ],
+ "直接編輯主機上的檔案": [
+  "Edit files right on the host",
+  "ホスト上のファイルを直接編集"
+ ],
+ "開始": [
+  "Start",
+  "はじめる"
+ ],
+ "開啟檔案…": [
+  "Open File…",
+  "ファイルを開く…"
+ ],
+ "開啟資料夾…": [
+  "Open Folder…",
+  "フォルダを開く…"
+ ],
+ "最近開啟": [
+  "Recent",
+  "最近開いた項目"
+ ],
+ "也可以從檔案櫃把檔案或資料夾拖進這個視窗來開啟。": [
+  "You can also drag files or folders from Files into this window.",
+  "ファイルからファイルやフォルダをこのウインドウにドラッグしても開けます。"
+ ],
+ "切換自動換行（Alt+Z）": [
+  "Toggle word wrap (Alt+Z)",
+  "折り返しを切り替え（Alt+Z）"
+ ],
+ "切換語言": [
+  "Change language",
+  "言語を切り替え"
+ ],
+ "用 Procoder 開啟": [
+  "Open with Procoder",
+  "Procoder で開く"
+ ],
+ "儲存到主機": [
+  "Save to host",
+  "ホストに保存"
+ ],
+ "放大文字": [
+  "Larger text",
+  "文字を大きく"
+ ],
+ "縮小文字": [
+  "Smaller text",
+  "文字を小さく"
+ ],
+ "重設文字大小": [
+  "Reset text size",
+  "文字サイズをリセット"
+ ],
+ "顯示／隱藏右側縮圖": [
+  "Show / hide minimap",
+  "ミニマップの表示／非表示"
+ ],
+ "切換自動換行": [
+  "Toggle word wrap",
+  "折り返しを切り替え"
+ ],
+ "顯示／隱藏檔案樹": [
+  "Show / hide file tree",
+  "ファイルツリーの表示／非表示"
+ ],
+ "關閉分頁": [
+  "Close Tab",
+  "タブを閉じる"
+ ],
+ "開新視窗": [
+  "New Window",
+  "新しいウインドウ"
+ ],
+ "上一步（復原）": [
+  "Undo",
+  "元に戻す"
+ ],
+ "下一步（重做）": [
+  "Redo",
+  "やり直す"
+ ],
+ "結束 Procoder": [
+  "Quit Procoder",
+  "Procoder を終了"
+ ],
+ "歡迎頁面": [
+  "Welcome page",
+  "ようこそページ"
+ ],
+ "切換語言…": [
+  "Change Language…",
+  "言語を切り替え…"
+ ],
+ "顯示檔案樹": [
+  "Show file tree",
+  "ファイルツリーを表示"
+ ],
+ "重設文字大小（目前 {0}）": [
+  "Reset text size (now {0})",
+  "文字サイズをリセット（現在 {0}）"
+ ],
+ "顯示右側縮圖": [
+  "Show minimap",
+  "ミニマップを表示"
+ ],
+ "關閉其他分頁": [
+  "Close Other Tabs",
+  "ほかのタブを閉じる"
+ ],
+ "關閉右側分頁": [
+  "Close Tabs to the Right",
+  "右側のタブを閉じる"
+ ],
+ "關閉全部分頁": [
+  "Close All Tabs",
+  "すべてのタブを閉じる"
+ ],
+ "第 {0} 行，第 {1} 欄": [
+  "Ln {0}, Col {1}",
+  "{0} 行、{1} 列"
+ ],
+ "換行：開": [
+  "Wrap: on",
+  "折り返し：オン"
+ ],
+ "換行：關": [
+  "Wrap: off",
+  "折り返し：オフ"
+ ],
+ "仍要開啟": [
+  "Open anyway",
+  "それでも開く"
+ ],
+ "此檔案大小超過上限 ({0} MB)": [
+  "This file is over the size limit ({0} MB)",
+  "このファイルはサイズの上限を超えています（{0} MB）"
+ ],
+ "「{0}」不是文字檔，無法在 Procoder 中開啟": [
+  "“{0}” is not a text file and cannot be opened in Procoder",
+  "「{0}」はテキストファイルではないため、Procoder で開けません"
+ ],
+ "「{0}」已經在另一個分頁開啟，請先關閉它": [
+  "“{0}” is already open in another tab. Close it first",
+  "「{0}」は別のタブで開いています。先に閉じてください"
+ ],
+ "已另存為 {0}": [
+  "Saved as {0}",
+  "{0} として保存しました"
+ ],
+ "檔案櫃": [
+  "Files",
+  "ファイル"
+ ],
+ "上一頁": [
+  "Back",
+  "戻る"
+ ],
+ "下一頁": [
+  "Forward",
+  "進む"
+ ],
+ "上層資料夾": [
+  "Parent folder",
+  "上のフォルダ"
+ ],
+ "圖示檢視": [
+  "Icon view",
+  "アイコン表示"
+ ],
+ "列表檢視": [
+  "List view",
+  "リスト表示"
+ ],
+ "點空白處可直接輸入路徑": [
+  "Click the empty space to type a path",
+  "空いている所をクリックするとパスを入力できます"
+ ],
+ "根目錄": [
+  "Root",
+  "ルート"
+ ],
+ "位置": [
+  "Places",
+  "場所"
+ ],
+ "上移": [
+  "Move up",
+  "上へ移動"
+ ],
+ "下移": [
+  "Move down",
+  "下へ移動"
+ ],
+ "從側邊欄移除": [
+  "Remove from sidebar",
+  "サイドバーから削除"
+ ],
+ "加入目前的資料夾（{0}）": [
+  "Add the current folder ({0})",
+  "現在のフォルダを追加（{0}）"
+ ],
+ "還原成預設": [
+  "Restore defaults",
+  "既定に戻す"
+ ],
+ "加到側邊欄": [
+  "Add to sidebar",
+  "サイドバーに追加"
+ ],
+ "這個資料夾已經在側邊欄了": [
+  "This folder is already in the sidebar",
+  "このフォルダはすでにサイドバーにあります"
+ ],
+ "無法開啟 {0}：{1}": [
+  "Could not open {0}: {1}",
+  "{0} を開けません：{1}"
+ ],
+ "資料夾捷徑": [
+  "Folder shortcut",
+  "フォルダのショートカット"
+ ],
+ "資料夾": [
+  "Folder",
+  "フォルダ"
+ ],
+ "失效捷徑": [
+  "Broken shortcut",
+  "無効なショートカット"
+ ],
+ "捷徑": [
+  "Shortcut",
+  "ショートカット"
+ ],
+ "特殊檔": [
+  "Special file",
+  "特殊ファイル"
+ ],
+ "{0} 檔": [
+  "{0} file",
+  "{0} ファイル"
+ ],
+ "路徑": [
+  "Path",
+  "パス"
+ ],
+ "（另有 {0} 個隱藏項目）": [
+  " ({0} more hidden)",
+  "（ほかに隠し項目が {0} 個）"
+ ],
+ "這個資料夾只有隱藏檔": [
+  "This folder only has hidden files",
+  "このフォルダには隠しファイルしかありません"
+ ],
+ "這個資料夾是空的": [
+  "This folder is empty",
+  "このフォルダは空です"
+ ],
+ "拖曳調整欄寬": [
+  "Drag to resize the column",
+  "ドラッグで列の幅を調整"
+ ],
+ "修改日期": [
+  "Date modified",
+  "更新日"
+ ],
+ "種類": [
+  "Kind",
+  "種類"
+ ],
+ "，已選取 {0} 個": [
+  ", {0} selected",
+  "、{0} 個選択中"
+ ],
+ "要一次開啟 {0} 個項目嗎？": [
+  "Open {0} items at once?",
+  "{0} 個の項目を一度に開きますか？"
+ ],
+ "每個項目都會開一個視窗。": [
+  "Each item opens in its own window.",
+  "項目ごとにウインドウが開きます。"
+ ],
+ "已剪下{0}，到目的資料夾按貼上": [
+  "Cut {0}. Paste in the destination folder",
+  "{0}を切り取りました。移動先のフォルダで貼り付けてください"
+ ],
+ "已複製{0}": [
+  "Copied {0}",
+  "{0}をコピーしました"
+ ],
+ "剪貼簿裡沒有檔案": [
+  "There are no files on the clipboard",
+  "クリップボードにファイルがありません"
+ ],
+ "不可跨域貼上：這些檔案是從另一台主機或另一個帳號複製的": [
+  "Cannot paste across hosts: these files were copied from another host or account",
+  "別のホストまたはアカウントからコピーしたファイルは貼り付けられません"
+ ],
+ "無法貼上「{0}」：{1}": [
+  "Could not paste “{0}”: {1}",
+  "「{0}」を貼り付けられません：{1}"
+ ],
+ "{0}（{1} 位元組）": [
+  "{0} ({1} bytes)",
+  "{0}（{1} バイト）"
+ ],
+ "修改時間": [
+  "Modified",
+  "更新日時"
+ ],
+ "權限": [
+  "Permissions",
+  "アクセス権"
+ ],
+ "擁有者": [
+  "Owner",
+  "所有者"
+ ],
+ "「{0}」的內容": [
+  "Properties of “{0}”",
+  "「{0}」のプロパティ"
+ ],
+ "無法讀取內容：{0}": [
+  "Could not read the properties: {0}",
+  "プロパティを読み込めません：{0}"
+ ],
+ "資料夾名稱：": [
+  "Folder name:",
+  "フォルダ名："
+ ],
+ "資料夾名稱不能是空的，也不能包含 /": [
+  "The folder name cannot be empty or contain /",
+  "フォルダ名は空にできず、/ を含めることもできません"
+ ],
+ "已經有「{0}」這個資料夾": [
+  "There is already a folder named “{0}”",
+  "「{0}」というフォルダがすでにあります"
+ ],
+ "複製 {0} 個項目": [
+  "Copy {0} items",
+  "{0} 個の項目をコピー"
+ ],
+ "剪下 {0} 個項目": [
+  "Cut {0} items",
+  "{0} 個の項目を切り取り"
+ ],
+ "在這裡開啟終端機": [
+  "Open terminal here",
+  "ここでターミナルを開く"
+ ],
+ "內容": [
+  "Properties",
+  "プロパティ"
+ ],
+ "開啟程式…": [
+  "Open with…",
+  "アプリを選んで開く…"
+ ],
+ "這不是有效的應用程式捷徑": [
+  "This is not a valid app shortcut",
+  "有効なアプリのショートカットではありません"
+ ],
+ "已經釘選在開始了": [
+  "Already pinned to Start",
+  "すでにスタートにピン留めされています"
+ ],
+ "無法讀取捷徑：{0}": [
+  "Could not read the shortcut: {0}",
+  "ショートカットを読み込めません：{0}"
+ ],
+ "在終端機開啟": [
+  "Open in terminal",
+  "ターミナルで開く"
+ ],
+ "清除已完成": [
+  "Clear finished",
+  "完了分を消去"
+ ],
+ "把電腦裡的檔案拖到這裡，或": [
+  "Drop files from your computer here, or",
+  "コンピュータのファイルをここにドロップするか、"
+ ],
+ "選擇檔案…": [
+  "Choose files…",
+  "ファイルを選択…"
+ ],
+ "可以一次選很多個": [
+  "You can choose many at once",
+  "一度に複数選べます"
+ ],
+ "上傳到": [
+  "Upload to",
+  "アップロード先"
+ ],
+ "更改…": [
+  "Change…",
+  "変更…"
+ ],
+ "在檔案櫃開啟這個資料夾": [
+  "Open this folder in Files",
+  "このフォルダをファイルで開く"
+ ],
+ "上傳到哪個資料夾": [
+  "Which folder to upload to",
+  "アップロード先のフォルダ"
+ ],
+ "等待中": [
+  "Waiting",
+  "待機中"
+ ],
+ "上傳中 {0}%": [
+  "Uploading {0}%",
+  "アップロード中 {0}%"
+ ],
+ "完成": [
+  "Done",
+  "完了"
+ ],
+ "已略過": [
+  "Skipped",
+  "スキップ"
+ ],
+ "失敗：{0}": [
+  "Failed: {0}",
+  "失敗：{0}"
+ ],
+ "還沒有要上傳的檔案": [
+  "No files to upload yet",
+  "アップロードするファイルはまだありません"
+ ],
+ "上傳中，還有 {0} 個": [
+  "Uploading, {0} left",
+  "アップロード中、残り {0} 個"
+ ],
+ "完成 {0} 個": [
+  "{0} done",
+  "{0} 個完了"
+ ],
+ "，失敗 {0} 個": [
+  ", {0} failed",
+  "、{0} 個失敗"
+ ],
+ "{0} 裡已經有同名的檔案。": [
+  "{0} already has a file with that name.",
+  "{0} には同じ名前のファイルがすでにあります。"
+ ],
+ "略過": [
+  "Skip",
+  "スキップ"
+ ],
+ "保留兩者": [
+  "Keep both",
+  "両方残す"
+ ],
+ "已取消": [
+  "Cancelled",
+  "キャンセルしました"
+ ],
+ "還有檔案沒上傳完": [
+  "Some files have not finished uploading",
+  "アップロードが終わっていないファイルがあります"
+ ],
+ "現在關閉的話，還沒傳完的檔案不會出現在主機上。": [
+  "If you close now, the unfinished files will not appear on the host.",
+  "今閉じると、終わっていないファイルはホストに保存されません。"
+ ],
+ "繼續上傳": [
+  "Keep uploading",
+  "アップロードを続ける"
+ ],
+ "上一張（←）": [
+  "Previous (←)",
+  "前の画像（←）"
+ ],
+ "下一張（→）": [
+  "Next (→)",
+  "次の画像（→）"
+ ],
+ "點一下符合視窗": [
+  "Click to fit the window",
+  "クリックでウインドウに合わせる"
+ ],
+ "從檔案櫃開啟圖片，或把圖片拖到這裡": [
+  "Open a picture from Files, or drop one here",
+  "ファイルから画像を開くか、ここに画像をドロップしてください"
+ ],
+ "縮小（-）": [
+  "Zoom out (-)",
+  "縮小（-）"
+ ],
+ "放大（+）": [
+  "Zoom in (+)",
+  "拡大（+）"
+ ],
+ "符合視窗（0）": [
+  "Fit window (0)",
+  "ウインドウに合わせる（0）"
+ ],
+ "實際大小（1）": [
+  "Actual size (1)",
+  "実際のサイズ（1）"
+ ],
+ "向左旋轉（Shift+R）": [
+  "Rotate left (Shift+R)",
+  "左に回転（Shift+R）"
+ ],
+ "向右旋轉（R）": [
+  "Rotate right (R)",
+  "右に回転（R）"
+ ],
+ "「{0}」不是可以顯示的圖片": [
+  "“{0}” is not a picture that can be shown",
+  "「{0}」は表示できる画像ではありません"
+ ],
+ "上一張": [
+  "Previous",
+  "前の画像"
+ ],
+ "下一張": [
+  "Next",
+  "次の画像"
+ ],
+ "縮小": [
+  "Zoom out",
+  "縮小"
+ ],
+ "符合視窗": [
+  "Fit window",
+  "ウインドウに合わせる"
+ ],
+ "實際大小": [
+  "Actual size",
+  "実際のサイズ"
+ ],
+ "向左旋轉": [
+  "Rotate left",
+  "左に回転"
+ ],
+ "向右旋轉": [
+  "Rotate right",
+  "右に回転"
+ ],
+ "在檔案櫃中顯示": [
+  "Show in Files",
+  "ファイルで表示"
+ ],
+ "下載到這台電腦": [
+  "Download to this computer",
+  "このコンピュータにダウンロード"
+ ],
+ "用 Graphoto 開啟": [
+  "Open with Graphoto",
+  "Graphoto で開く"
+ ],
+ "「{0}」太大（{1}），記事本上限是 5 MB": [
+  "“{0}” is too large ({1}); Notepad's limit is 5 MB",
+  "「{0}」は大きすぎます（{1}）。メモ帳の上限は 5 MB です"
+ ],
+ "記事本": [
+  "Notepad",
+  "メモ帳"
+ ],
+ "文字內容": [
+  "Text",
+  "テキストの内容"
+ ],
+ "新文件": [
+  "New document",
+  "新しい文書"
+ ],
+ "不是文字檔": [
+  "Not a text file",
+  "テキストファイルではありません"
+ ],
+ "「{0}」已經在另一個記事本視窗開啟": [
+  "“{0}” is already open in another Notepad window",
+  "「{0}」は別のメモ帳ウインドウで開いています"
+ ],
+ "瀏覽器不允許讀取剪貼簿，請改用 Ctrl+V": [
+  "The browser does not allow reading the clipboard. Use Ctrl+V instead",
+  "ブラウザがクリップボードの読み取りを許可していません。Ctrl+V を使ってください"
+ ],
+ "系統": [
+  "System",
+  "システム"
+ ],
+ "語言": [
+  "Language",
+  "言語"
+ ],
+ "跟隨瀏覽器": [
+  "Follow browser",
+  "ブラウザに合わせる"
+ ],
+ "介面使用的語言。已經開著的視窗要重新開啟才會換過去": [
+  "The language of the interface. Windows that are already open change when they are reopened",
+  "画面の表示言語です。すでに開いているウインドウは開き直すと切り替わります"
+ ],
+ "動畫": [
+  "Animation",
+  "アニメーション"
+ ],
+ "動畫速度": [
+  "Animation speed",
+  "アニメーションの速さ"
+ ],
+ "快": [
+  "Fast",
+  "速い"
+ ],
+ "一般": [
+  "Normal",
+  "普通"
+ ],
+ "慢": [
+  "Slow",
+  "遅い"
+ ],
+ "啟用動畫": [
+  "Enable animation",
+  "アニメーションを有効にする"
+ ],
+ "視窗放大、還原，以及介面元件的過渡效果": [
+  "Windows maximizing and restoring, and transitions of interface elements",
+  "ウインドウの最大化・復元や、画面要素の切り替え効果"
+ ],
+ "速度": [
+  "Speed",
+  "速さ"
+ ],
+ "過渡效果播放的快慢": [
+  "How fast transitions play",
+  "切り替え効果の再生速度"
+ ],
+ "檔案關聯": [
+  "File associations",
+  "ファイルの関連付け"
+ ],
+ "開啟程式": [
+  "Opens with",
+  "開くアプリ"
+ ],
+ "{0}（不適用）": [
+  "{0} (not applicable)",
+  "{0}（対応していません）"
+ ],
+ "（無副檔名）": [
+  "(no extension)",
+  "（拡張子なし）"
+ ],
+ "移除這個關聯": [
+  "Remove this association",
+  "この関連付けを削除"
+ ],
+ "還沒有任何關聯。": [
+  "No associations yet.",
+  "関連付けはまだありません。"
+ ],
+ "每種檔案要用哪個程式開啟。": [
+  "Which app opens each kind of file.",
+  "ファイルの種類ごとに開くアプリを決めます。"
+ ],
+ "樣式": [
+  "Style",
+  "スタイル"
+ ],
+ "模式": [
+  "Mode",
+  "モード"
+ ],
+ "視窗按鈕": [
+  "Window buttons",
+  "ウインドウのボタン"
+ ],
+ "左上": [
+  "Top left",
+  "左上"
+ ],
+ "右上": [
+  "Top right",
+  "右上"
+ ],
+ "顏色": [
+  "Colour",
+  "色"
+ ],
+ "無法儲存顏色": [
+  "Could not save the colour",
+  "色を保存できません"
+ ],
+ "上傳壁紙…": [
+  "Upload wallpaper…",
+  "壁紙をアップロード…"
+ ],
+ "上傳中…": [
+  "Uploading…",
+  "アップロード中…"
+ ],
+ "無法上傳壁紙": [
+  "Could not upload the wallpaper",
+  "壁紙をアップロードできません"
+ ],
+ "使用中的壁紙": [
+  "Wallpaper in use",
+  "使用中の壁紙"
+ ],
+ "改用這張壁紙": [
+  "Use this wallpaper",
+  "この壁紙を使う"
+ ],
+ "無法切換壁紙": [
+  "Could not switch wallpaper",
+  "壁紙を切り替えられません"
+ ],
+ "變更會立即套用。": [
+  "Changes apply at once.",
+  "変更はすぐに反映されます。"
+ ],
+ "外觀": [
+  "Appearance",
+  "外観"
+ ],
+ "壁紙": [
+  "Wallpaper",
+  "壁紙"
+ ],
+ "無法儲存": [
+  "Could not save",
+  "保存できません"
+ ],
+ "不使用壁紙": [
+  "No wallpaper",
+  "壁紙を使わない"
+ ],
+ "自動隱藏": [
+  "Auto-hide",
+  "自動的に隠す"
+ ],
+ "滑鼠移到畫面底部才出現": [
+  "Appears when the pointer reaches the bottom of the screen",
+  "ポインタを画面の下端に移動すると表示されます"
+ ],
+ "小": [
+  "Small",
+  "小"
+ ],
+ "中": [
+  "Medium",
+  "中"
+ ],
+ "大": [
+  "Large",
+  "大"
+ ],
+ "項目顯示": [
+  "Items show",
+  "項目の表示"
+ ],
+ "圖示與文字": [
+  "Icon and text",
+  "アイコンと文字"
+ ],
+ "只顯示圖示": [
+  "Icon only",
+  "アイコンのみ"
+ ],
+ "貼齊底部": [
+  "Docked to the bottom",
+  "下端に固定"
+ ],
+ "懸浮": [
+  "Floating",
+  "フローティング"
+ ],
+ "對齊": [
+  "Alignment",
+  "配置"
+ ],
+ "靠左": [
+  "Left",
+  "左寄せ"
+ ],
+ "置中": [
+  "Centre",
+  "中央"
+ ],
+ "合併視窗": [
+  "Group windows",
+  "ウインドウをまとめる"
+ ],
+ "同一個應用程式的視窗合成一個項目": [
+  "Windows of the same app become one item",
+  "同じアプリのウインドウを 1 つの項目にまとめます"
+ ],
+ "不合併": [
+  "Separate",
+  "まとめない"
+ ],
+ "合併": [
+  "Grouped",
+  "まとめる"
+ ],
+ "工作區按鈕": [
+  "Workspace button",
+  "ワークスペースボタン"
+ ],
+ "也可以連按兩下 Tab 叫出工作區": [
+  "Pressing Tab twice also brings up the workspaces",
+  "Tab を 2 回押してもワークスペースを呼び出せます"
+ ],
+ "顯示": [
+  "Show",
+  "表示"
+ ],
+ "隱藏": [
+  "Hide",
+  "非表示"
+ ],
+ "時間": [
+  "Clock",
+  "時計"
+ ],
+ "目前的密碼": [
+  "Current password",
+  "現在のパスワード"
+ ],
+ "新密碼": [
+  "New password",
+  "新しいパスワード"
+ ],
+ "再輸入一次新密碼": [
+  "New password again",
+  "新しいパスワード（確認）"
+ ],
+ "變更密碼": [
+  "Change password",
+  "パスワードを変更"
+ ],
+ "請輸入新密碼": [
+  "Enter a new password",
+  "新しいパスワードを入力してください"
+ ],
+ "兩次輸入的新密碼不一樣": [
+  "The two new passwords do not match",
+  "新しいパスワードが一致しません"
+ ],
+ "密碼已變更": [
+  "Password changed",
+  "パスワードを変更しました"
+ ],
+ "帳號名稱": [
+  "Account name",
+  "アカウント名"
+ ],
+ "再輸入一次密碼": [
+  "Password again",
+  "パスワード（確認）"
+ ],
+ "你的密碼（sudo 驗證用）": [
+  "Your password (for sudo)",
+  "あなたのパスワード（sudo 認証用）"
+ ],
+ "建立帳號": [
+  "Create account",
+  "アカウントを作成"
+ ],
+ "請輸入帳號名稱": [
+  "Enter an account name",
+  "アカウント名を入力してください"
+ ],
+ "請輸入密碼": [
+  "Enter a password",
+  "パスワードを入力してください"
+ ],
+ "兩次輸入的密碼不一樣": [
+  "The two passwords do not match",
+  "パスワードが一致しません"
+ ],
+ "要建立帳號「{0}」嗎？": [
+  "Create the account “{0}”?",
+  "アカウント「{0}」を作成しますか？"
+ ],
+ "會在這台主機上新增一個可以登入的使用者，並建立它的家目錄。": [
+  "A user who can log in is added to this host, with a home folder.",
+  "このホストにログインできるユーザーを追加し、ホームフォルダを作成します。"
+ ],
+ "已建立帳號「{0}」": [
+  "Account “{0}” created",
+  "アカウント「{0}」を作成しました"
+ ],
+ "無法建立帳號：{0}": [
+  "Could not create the account: {0}",
+  "アカウントを作成できません：{0}"
+ ],
+ "這台主機上的帳號": [
+  "Accounts on this host",
+  "このホストのアカウント"
+ ],
+ "無法讀取帳號資訊：{0}": [
+  "Could not read the account information: {0}",
+  "アカウント情報を読み込めません：{0}"
+ ],
+ "設定": [
+  "Settings",
+  "設定"
+ ],
+ "設定分類": [
+  "Settings categories",
+  "設定のカテゴリ"
+ ],
+ "有未儲存的變更": [
+  "There are unsaved changes",
+  "保存されていない変更があります"
+ ],
+ "無法儲存設定：{0}": [
+  "Could not save the settings: {0}",
+  "設定を保存できません：{0}"
+ ],
+ "工作管理員": [
+  "Task Manager",
+  "タスクマネージャー"
+ ],
+ "記憶體": [
+  "Memory",
+  "メモリ"
+ ],
+ "儲存空間": [
+  "Storage",
+  "ストレージ"
+ ],
+ "網路": [
+  "Network",
+  "ネットワーク"
+ ],
+ "圖表": [
+  "Charts",
+  "グラフ"
+ ],
+ "使用者": [
+  "User",
+  "ユーザー"
+ ],
+ "進程": [
+  "Processes",
+  "プロセス"
+ ],
+ "點兩下查看詳細資料": [
+  "Double-click for details",
+  "ダブルクリックで詳細を表示"
+ ],
+ "計算中…": [
+  "Calculating…",
+  "計算中…"
+ ],
+ "上限 {0} 核": [
+  "Limit {0} cores",
+  "上限 {0} コア"
+ ],
+ "{0} / {1} 核": [
+  "{0} / {1} cores",
+  "{0} / {1} コア"
+ ],
+ "{0} 核": [
+  "{0} cores",
+  "{0} コア"
+ ],
+ "這個容器沒有設定 CPU 上限": [
+  "This container has no CPU limit",
+  "このコンテナには CPU の上限がありません"
+ ],
+ "讀不到記憶體資訊": [
+  "Memory information is unavailable",
+  "メモリ情報を取得できません"
+ ],
+ "這個容器沒有設定記憶體上限": [
+  "This container has no memory limit",
+  "このコンテナにはメモリの上限がありません"
+ ],
+ "圖表以整台主機的 {0} 為上限": [
+  "The chart tops out at the whole host's {0}",
+  "グラフの上限はホスト全体の {0} です"
+ ],
+ "讀不到儲存空間資訊（找不到 df）": [
+  "Storage information is unavailable (df not found)",
+  "ストレージ情報を取得できません（df が見つかりません）"
+ ],
+ "{0} / {1}，剩 {2}": [
+  "{0} / {1}, {2} free",
+  "{0} / {1}、空き {2}"
+ ],
+ "{0}：{1} / {2}，剩 {3}": [
+  "{0}: {1} / {2}, {3} free",
+  "{0}：{1} / {2}、空き {3}"
+ ],
+ "讀不到網路資訊": [
+  "Network information is unavailable",
+  "ネットワーク情報を取得できません"
+ ],
+ "接收（藍）與傳送（橘），圖表上限 {0}/s": [
+  "Received (blue) and sent (orange); the chart tops out at {0}/s",
+  "受信（青）と送信（オレンジ）、グラフの上限 {0}/s"
+ ],
+ "範圍 ": [
+  "Scope ",
+  "範囲 "
+ ],
+ "容器": [
+  "Container",
+  "コンテナ"
+ ],
+ "整台主機": [
+  "Whole host",
+  "ホスト全体"
+ ],
+ "主機名稱 ": [
+  "Host name ",
+  "ホスト名 "
+ ],
+ "工作數 ": [
+  "Tasks ",
+  "タスク数 "
+ ],
+ "行程數 ": [
+  "Processes ",
+  "プロセス数 "
+ ],
+ "已運作 ": [
+  "Up ",
+  "稼働時間 "
+ ],
+ "這台主機沒有提供行程清單（找不到 ps）": [
+  "This host does not provide a process list (ps not found)",
+  "このホストではプロセス一覧を取得できません（ps が見つかりません）"
+ ],
+ "無法讀取資源資訊：{0}": [
+  "Could not read resource information: {0}",
+  "リソース情報を読み込めません：{0}"
+ ],
+ "執行中": [
+  "Running",
+  "実行中"
+ ],
+ "休眠": [
+  "Sleeping",
+  "スリープ"
+ ],
+ "等待 I/O": [
+  "Waiting for I/O",
+  "I/O 待ち"
+ ],
+ "殭屍（已結束，尚未回收）": [
+  "Zombie (ended, not yet reaped)",
+  "ゾンビ（終了済み、未回収）"
+ ],
+ "已停止": [
+  "Stopped",
+  "停止中"
+ ],
+ "追蹤中": [
+  "Traced",
+  "トレース中"
+ ],
+ "閒置": [
+  "Idle",
+  "アイドル"
+ ],
+ "已結束": [
+  "Ended",
+  "終了済み"
+ ],
+ "行程": [
+  "Process",
+  "プロセス"
+ ],
+ "強制關閉": [
+  "Force quit",
+  "強制終了"
+ ],
+ "父行程 PID": [
+  "Parent PID",
+  "親プロセス PID"
+ ],
+ "執行者": [
+  "Run by",
+  "実行ユーザー"
+ ],
+ "狀態": [
+  "State",
+  "状態"
+ ],
+ "虛擬記憶體": [
+  "Virtual memory",
+  "仮想メモリ"
+ ],
+ "執行緒": [
+  "Threads",
+  "スレッド"
+ ],
+ "已執行": [
+  "CPU time",
+  "実行時間"
+ ],
+ "啟動時間": [
+  "Started",
+  "開始時刻"
+ ],
+ "指令": [
+  "Command",
+  "コマンド"
+ ],
+ "工作目錄": [
+  "Working folder",
+  "作業フォルダ"
+ ],
+ "執行檔": [
+  "Executable",
+  "実行ファイル"
+ ],
+ "這個行程已經結束": [
+  "This process has ended",
+  "このプロセスはすでに終了しています"
+ ],
+ "無法讀取：{0}": [
+  "Could not read: {0}",
+  "読み込めません：{0}"
+ ],
+ "要強制關閉「{0}」（PID {1}）嗎？": [
+  "Force quit “{0}” (PID {1})?",
+  "「{0}」（PID {1}）を強制終了しますか？"
+ ],
+ "行程會立刻被終止，沒有機會儲存資料。": [
+  "The process is stopped at once, with no chance to save its data.",
+  "プロセスはすぐに終了し、データを保存する機会はありません。"
+ ],
+ "已強制關閉": [
+  "Force quit done",
+  "強制終了しました"
+ ],
+ "無法關閉「{0}」：{1}": [
+  "Could not quit “{0}”: {1}",
+  "「{0}」を終了できません：{1}"
+ ],
+ "權限不足，這個行程不屬於你": [
+  "Permission denied: this process is not yours",
+  "権限がありません。このプロセスはあなたのものではありません"
+ ],
+ "終端機": [
+  "Terminal",
+  "ターミナル"
+ ],
+ "\r\n\u001b[90m[工作階段已結束]\u001b[0m\r\n": [
+  "\r\n\u001b[90m[Session ended]\u001b[0m\r\n",
+  "\r\n\u001b[90m[セッションが終了しました]\u001b[0m\r\n"
+ ],
+ "\r\n\u001b[90m[連線已中斷]\u001b[0m\r\n": [
+  "\r\n\u001b[90m[Connection lost]\u001b[0m\r\n",
+  "\r\n\u001b[90m[接続が切れました]\u001b[0m\r\n"
+ ],
+ "瀏覽器不允許寫入剪貼簿": [
+  "The browser does not allow writing to the clipboard",
+  "ブラウザがクリップボードへの書き込みを許可していません"
+ ],
+ "瀏覽器不允許讀取剪貼簿（需要 https），請改用 {0}": [
+  "The browser does not allow reading the clipboard (https is needed). Use {0} instead",
+  "ブラウザがクリップボードの読み取りを許可していません（https が必要です）。{0} を使ってください"
+ ],
+ "複製（{0}）": [
+  "Copy ({0})",
+  "コピー（{0}）"
+ ],
+ "貼上（{0}）": [
+  "Paste ({0})",
+  "貼り付け（{0}）"
+ ],
+ "清除畫面": [
+  "Clear screen",
+  "画面をクリア"
+ ],
+ "無法開啟終端機：{0}": [
+  "Could not open the terminal: {0}",
+  "ターミナルを開けません：{0}"
+ ],
+ "用 {0} 開啟": [
+  "Open with {0}",
+  "{0} で開く"
+ ],
+ "也可以在檔案上按右鍵，直接選「用 … 開啟」。": [
+  "You can also right-click the file and pick “Open with …” directly.",
+  "ファイルを右クリックして「… で開く」を直接選ぶこともできます。"
+ ],
+ "{0}，剩 {1}": [
+  "{0}, {1} free",
+  "{0}、空き {1}"
+ ],
+ "網頁系統": [
+  "Web system",
+  "Web システム"
+ ],
+ "本地系統": [
+  "This computer",
+  "このコンピュータ"
+ ],
+ "主機系統": [
+  "Host system",
+  "ホストのシステム"
+ ],
+ "所有檔案": [
+  "All files",
+  "すべてのファイル"
+ ],
+ "右鍵選單": [
+  "Right-click menu",
+  "右クリックメニュー"
+ ],
+ "在檔案或資料夾上按右鍵時，會出現這些應用程式註冊的項目。": [
+  "Right-clicking a file or folder offers the entries these apps registered.",
+  "ファイルやフォルダを右クリックすると、これらのアプリが登録した項目が表示されます。"
+ ],
+ "上一首": [
+  "Previous",
+  "前の曲"
+ ],
+ "下一首": [
+  "Next",
+  "次の曲"
+ ],
+ "播放進度": [
+  "Position",
+  "再生位置"
+ ],
+ "音量": [
+  "Volume",
+  "音量"
+ ],
+ "歌單": [
+  "Playlist",
+  "プレイリスト"
+ ],
+ "還沒有歌曲": [
+  "No songs yet",
+  "曲がまだありません"
+ ],
+ "把歌曲拖進來，或從選單開啟檔案": [
+  "Drop songs here, or open a file from the menu",
+  "曲をドラッグするか、メニューからファイルを開いてください"
+ ],
+ "暫停": [
+  "Pause",
+  "一時停止"
+ ],
+ "播放": [
+  "Play",
+  "再生"
+ ],
+ "從歌單移除": [
+  "Remove from playlist",
+  "プレイリストから削除"
+ ],
+ "歌單是空的。把歌曲拖進來，或從選單開啟檔案": [
+  "The playlist is empty. Drop songs here, or open a file from the menu",
+  "プレイリストは空です。曲をドラッグするか、メニューからファイルを開いてください"
+ ],
+ "載入中… {0}%": [
+  "Loading… {0}%",
+  "読み込み中… {0}%"
+ ],
+ "這些不是 Mounds 能播放的音樂檔": [
+  "These are not music files Mounds can play",
+  "Mounds で再生できる音楽ファイルではありません"
+ ],
+ "略過了 {0} 個不是音樂的項目": [
+  "Skipped {0} items that are not music",
+  "音楽ではない項目を {0} 個スキップしました"
+ ],
+ "速度 {0}×": [
+  "Speed {0}×",
+  "速度 {0}×"
+ ],
+ "開啟音樂檔": [
+  "Open a music file",
+  "音楽ファイルを開く"
+ ],
+ "自訂顏色": [
+  "Custom colour",
+  "カスタムカラー"
+ ],
+ "背景顏色": [
+  "Background colour",
+  "背景色"
+ ],
+ "無法播放「{0}」：瀏覽器不支援這個檔案": [
+  "Could not play “{0}”: the browser does not support this file",
+  "「{0}」を再生できません：ブラウザがこのファイルに対応していません"
+ ],
+ "加入 Mounds 歌單": [
+  "Add to the Mounds playlist",
+  "Mounds のプレイリストに追加"
+ ],
+ "隨機播放：開": [
+  "Shuffle: on",
+  "シャッフル：オン"
+ ],
+ "隨機播放：關": [
+  "Shuffle: off",
+  "シャッフル：オフ"
+ ],
+ "循環：關": [
+  "Repeat: off",
+  "リピート：オフ"
+ ],
+ "循環：整個歌單": [
+  "Repeat: whole playlist",
+  "リピート：プレイリスト全体"
+ ],
+ "循環：單曲": [
+  "Repeat: one song",
+  "リピート：1 曲"
+ ],
+ "選擇哪些應用程式要出現在檔案和資料夾的右鍵選單裡。": [
+  "Choose which apps appear in the right-click menu of files and folders.",
+  "ファイルやフォルダの右クリックメニューに表示するアプリを選びます。"
+ ],
+ "之後這類檔案會直接用它開啟；想換的話，在檔案上按右鍵選「用 … 開啟」。": [
+  "Files of this kind will open with it from now on. To switch, right-click a file and pick “Open with …”.",
+  "今後この種類のファイルはこのアプリで開きます。変更するには、ファイルを右クリックして「… で開く」を選んでください。"
+ ],
+ "把音樂或影片拖進來，或從選單開啟檔案": [
+  "Drop music or videos here, or open a file from the menu",
+  "音楽や動画をドラッグするか、メニューからファイルを開いてください"
+ ],
+ "歌單是空的。把音樂或影片拖進來，或從選單開啟檔案": [
+  "The playlist is empty. Drop music or videos here, or open a file from the menu",
+  "プレイリストは空です。音楽や動画をドラッグするか、メニューからファイルを開いてください"
+ ],
+ "這些不是 Mounds 能播放的檔案": [
+  "Mounds cannot play these files",
+  "Mounds で再生できないファイルです"
+ ],
+ "略過了 {0} 個無法播放的項目": [
+  "Skipped {0} items that cannot be played",
+  "再生できない項目を {0} 個スキップしました"
+ ],
+ "開啟音樂或影片": [
+  "Open music or video",
+  "音楽または動画を開く"
+ ],
+ "無法貼上到「{0}」：{1}": [
+  "Cannot paste into “{0}”: {1}",
+  "「{0}」に貼り付けできません：{1}"
+ ],
+ "不能把「{0}」貼到它自己裡面": [
+  "“{0}” cannot be pasted into itself",
+  "「{0}」をそれ自身の中に貼り付けることはできません"
+ ],
+ "不能把「{0}」放到它自己裡面": [
+  "“{0}” cannot be put inside itself",
+  "「{0}」をそれ自身の中に入れることはできません"
+ ],
+ "透過 SSH，把遠端主機變成你的桌面": [
+  "Your remote server as a desktop, over SSH",
+  "SSH でリモートサーバーをデスクトップに"
+ ],
+ "主機上不用安裝任何東西": [
+  "Nothing to install on the server",
+  "サーバーには何もインストール不要"
+ ],
+ "次世代 SSH GUI": [
+  "Next-generation SSH GUI",
+  "次世代 SSH GUI"
+ ],
+ "Python：分析中…": [
+  "Python: analysing…",
+  "Python：解析中…"
+ ],
+ "Python：可提示": [
+  "Python: suggestions on",
+  "Python：補完あり"
+ ],
+ "Python：只提示標準函式庫": [
+  "Python: standard library only",
+  "Python：標準ライブラリのみ"
+ ],
+ "Python：無法分析": [
+  "Python: cannot analyse",
+  "Python：解析できません"
+ ],
+ "這個專案用到的檔案太多，只讀了一部分，有些提示可能不完整": [
+  "This project uses too many files; only some were read, so some suggestions may be missing",
+  "このプロジェクトはファイルが多すぎるため一部だけを読み込みました。補完が不完全な場合があります"
+ ],
+ "主機上沒有 python3，只能提示標準函式庫和這個檔案自己的內容": [
+  "python3 is not on the server: only the standard library and this file are suggested",
+  "サーバーに python3 がないため、標準ライブラリとこのファイルの内容のみ補完します"
+ ],
+ "讀取主機上的 Python 檔案失敗：{0}": [
+  "Could not read the Python files on the server: {0}",
+  "サーバー上の Python ファイルを読み込めません：{0}"
+ ],
+ "Python 分析器無法啟動": [
+  "The Python analyser could not start",
+  "Python アナライザーを起動できません"
+ ],
+ "Node.js：讀取中…": [
+  "Node.js: reading…",
+  "Node.js：読み込み中…"
+ ],
+ "Node.js：可提示": [
+  "Node.js: suggestions on",
+  "Node.js：補完あり"
+ ],
+ "Node.js：無法讀取": [
+  "Node.js: cannot read",
+  "Node.js：読み込めません"
+ ],
+ "已讀入 {0} 個檔案": [
+  "{0} files read",
+  "{0} 個のファイルを読み込みました"
+ ],
+ "讀取主機上的檔案失敗：{0}": [
+  "Could not read the files on the server: {0}",
+  "サーバー上のファイルを読み込めません：{0}"
+ ],
+ "效能": [
+  "Performance",
+  "パフォーマンス"
+ ],
+ "語言解析器": [
+  "Language analysers",
+  "言語アナライザー"
+ ],
+ "新增終端機": [
+  "New terminal",
+  "新しいターミナル"
+ ],
+ "拖曳調整高度，點兩下還原": [
+  "Drag to change the height; double-click to reset",
+  "ドラッグで高さを変更、ダブルクリックで元に戻す"
+ ],
+ "終端機 {0}": [
+  "Terminal {0}",
+  "ターミナル {0}"
+ ],
+ "關閉終端機": [
+  "Close terminal",
+  "ターミナルを閉じる"
+ ],
+ "顯示／隱藏檔案樹（{0}）": [
+  "Show / hide the file tree ({0})",
+  "ファイルツリーの表示／非表示（{0}）"
+ ],
+ "顯示／隱藏終端機（{0}）": [
+  "Show / hide the terminal ({0})",
+  "ターミナルの表示／非表示（{0}）"
+ ],
+ "顯示／隱藏終端機": [
+  "Show / hide the terminal",
+  "ターミナルの表示／非表示"
+ ],
+ "更多": [
+  "More",
+  "その他"
+ ],
+ "關閉所有分頁": [
+  "Close all tabs",
+  "すべてのタブを閉じる"
+ ],
+ "關閉已儲存分頁": [
+  "Close saved tabs",
+  "保存済みのタブを閉じる"
+ ],
+ "這個專案沒有 @types/node，Node.js 內建模組用 Remogui 附帶的型別說明": [
+  "This project has no @types/node: Node.js's own modules use the type descriptions that come with Remogui",
+  "このプロジェクトには @types/node がないため、Node.js の組み込みモジュールには Remogui 付属の型定義を使います"
+ ],
+ "無法開啟「{0}」": [
+  "Cannot open “{0}”",
+  "「{0}」を開けません"
+ ],
+ "這個應用程式需要主機上有：{0}": [
+  "This app needs the server to have: {0}",
+  "このアプリにはサーバー上に次が必要です：{0}"
+ ],
+ "可以在終端機執行：{0}": [
+  "You can run this in a terminal: {0}",
+  "ターミナルで次を実行できます：{0}"
+ ],
+ "知道了": [
+  "OK",
+  "OK"
+ ],
+ "需要主機上有：{0}": [
+  "Needs on the server: {0}",
+  "サーバーに必要：{0}"
+ ],
+ "tmux 終端管理器": [
+  "tmux Manager",
+  "tmux マネージャー"
+ ],
+ "工作階段": [
+  "Sessions",
+  "セッション"
+ ],
+ "新增工作階段": [
+  "New session",
+  "新しいセッション"
+ ],
+ "無法讀取 tmux 工作階段：{0}": [
+  "Cannot read the tmux sessions: {0}",
+  "tmux セッションを読み込めません：{0}"
+ ],
+ "還沒有 tmux 工作階段。": [
+  "No tmux sessions yet.",
+  "tmux セッションはまだありません。"
+ ],
+ "工作階段會一直在主機上執行：關掉這個視窗或登出，裡面的程式也不會停。": [
+  "Sessions keep running on the server: closing this window or logging out does not stop what runs in them.",
+  "セッションはサーバー上で動き続けます。このウィンドウを閉じてもログアウトしても、中のプログラムは止まりません。"
+ ],
+ "還有其他地方連著這個工作階段": [
+  "Attached somewhere else too",
+  "ほかの場所からも接続されています"
+ ],
+ "使用中": [
+  "In use",
+  "使用中"
+ ],
+ "{0} 個視窗": [
+  "{0} windows",
+  "{0} 個のウィンドウ"
+ ],
+ "連上": [
+  "Attach",
+  "接続"
+ ],
+ "新增視窗": [
+  "New window",
+  "新しいウィンドウ"
+ ],
+ "重新命名…": [
+  "Rename…",
+  "名前を変更…"
+ ],
+ "結束工作階段…": [
+  "End session…",
+  "セッションを終了…"
+ ],
+ "切換到這個視窗": [
+  "Switch to this window",
+  "このウィンドウに切り替え"
+ ],
+ "關閉視窗": [
+  "Close window",
+  "ウィンドウを閉じる"
+ ],
+ "已離開「{0}」。": [
+  "Left “{0}”.",
+  "「{0}」から離れました。"
+ ],
+ "工作階段仍在主機上執行。": [
+  "The session is still running on the server.",
+  "セッションはサーバー上でまだ動いています。"
+ ],
+ "這個工作階段已經結束。": [
+  "This session has ended.",
+  "このセッションは終了しました。"
+ ],
+ "重新連上": [
+  "Attach again",
+  "再接続"
+ ],
+ "從左邊選一個工作階段連上去。": [
+  "Pick a session on the left to attach to it.",
+  "左のセッションを選んで接続します。"
+ ],
+ "新增一個工作階段開始使用。": [
+  "Create a session to get started.",
+  "セッションを作成して始めましょう。"
+ ],
+ "無法連上「{0}」：{1}": [
+  "Cannot attach to “{0}”: {1}",
+  "「{0}」に接続できません：{1}"
+ ],
+ "tmux：{0}": [
+  "tmux: {0}",
+  "tmux：{0}"
+ ],
+ "確定": [
+  "OK",
+  "OK"
+ ],
+ "名稱不能是空的，也不能包含 . 或 :": [
+  "The name cannot be empty or contain . or :",
+  "名前は空にできず、. や : は使えません"
+ ],
+ "工作階段的名稱：": [
+  "Name of the session:",
+  "セッションの名前："
+ ],
+ "結束「{0}」？": [
+  "End “{0}”?",
+  "「{0}」を終了しますか？"
+ ],
+ "這個工作階段裡所有視窗和正在執行的程式都會被關閉。": [
+  "Every window in this session, and every program running in it, will be closed.",
+  "このセッションのすべてのウィンドウと実行中のプログラムが閉じられます。"
+ ],
+ "結束": [
+  "End",
+  "終了"
+ ],
+ "允許 200M 檔案": [
+  "Allow files over 200 MB",
+  "200 MB を超えるファイルを許可"
+ ],
+ "SQLite 檢視器": [
+  "SQLite Viewer",
+  "SQLite ビューア"
+ ],
+ "這不是 SQLite 資料庫": [
+  "This is not a SQLite database",
+  "SQLite データベースではありません"
+ ],
+ "這台伺服器無法讀取 SQLite 檔案": [
+  "This server cannot read SQLite files",
+  "このサーバーでは SQLite ファイルを読み込めません"
+ ],
+ "資料庫已經關閉，請重新讀取": [
+  "The database was closed. Please reload it.",
+  "データベースは閉じられました。再読み込みしてください"
+ ],
+ "一次只能執行一個查詢": [
+  "Only one query can run at a time",
+  "一度に実行できるクエリは 1 つだけです"
+ ],
+ "這裡只能查詢資料（SELECT），不能修改": [
+  "Only reading queries (SELECT) are allowed here, no changes",
+  "ここではデータの参照（SELECT）のみ可能で、変更はできません"
+ ],
+ "檔案太大（上限 512 MB）": [
+  "The file is too large (512 MB at most)",
+  "ファイルが大きすぎます（上限 512 MB）"
+ ],
+ "BLOB（{0}）": [
+  "BLOB ({0})",
+  "BLOB（{0}）"
+ ],
+ "{0}…（共 {1} 字）": [
+  "{0}… ({1} characters in all)",
+  "{0}…（全 {1} 文字）"
+ ],
+ "已複製": [
+  "Copied",
+  "コピーしました"
+ ],
+ "複製值": [
+  "Copy value",
+  "値をコピー"
+ ],
+ "複製整列": [
+  "Copy row",
+  "行をコピー"
+ ],
+ "開啟資料庫…": [
+  "Open database…",
+  "データベースを開く…"
+ ],
+ "重新讀取（顯示的是開啟當下的內容）": [
+  "Reload (what is shown is the file as it was when opened)",
+  "再読み込み（表示されているのは開いた時点の内容です）"
+ ],
+ "重新讀取": [
+  "Reload",
+  "再読み込み"
+ ],
+ "開啟主機上的 SQLite 資料庫來查看裡面的資料。": [
+  "Open a SQLite database on the server to look at its data.",
+  "サーバー上の SQLite データベースを開いて中のデータを確認できます。"
+ ],
+ "開啟 SQLite 資料庫": [
+  "Open SQLite database",
+  "SQLite データベースを開く"
+ ],
+ "正在讀取「{0}」…": [
+  "Reading “{0}”…",
+  "「{0}」を読み込み中…"
+ ],
+ "無法開啟「{0}」：": [
+  "Cannot open “{0}”:",
+  "「{0}」を開けません："
+ ],
+ "開啟其他檔案…": [
+  "Open another file…",
+  "別のファイルを開く…"
+ ],
+ "這個資料庫裡沒有資料表。": [
+  "This database has no tables.",
+  "このデータベースにはテーブルがありません。"
+ ],
+ "查看資料": [
+  "View data",
+  "データを表示"
+ ],
+ "查看結構": [
+  "View structure",
+  "構造を表示"
+ ],
+ "用 SQL 查詢": [
+  "Query with SQL",
+  "SQL でクエリ"
+ ],
+ "複製名稱": [
+  "Copy name",
+  "名前をコピー"
+ ],
+ "資料表": [
+  "Tables",
+  "テーブル"
+ ],
+ "檢視": [
+  "Views",
+  "ビュー"
+ ],
+ "資料": [
+  "Data",
+  "データ"
+ ],
+ "結構": [
+  "Structure",
+  "構造"
+ ],
+ "SQL 查詢": [
+  "SQL query",
+  "SQL クエリ"
+ ],
+ "沒有資料": [
+  "No data",
+  "データがありません"
+ ],
+ "唯讀：不會修改主機上的檔案": [
+  "Read-only: the file on the server is never changed",
+  "読み取り専用：サーバー上のファイルは変更されません"
+ ],
+ "第 {0}–{1} 列": [
+  "Rows {0}–{1}",
+  "{0}–{1} 行目"
+ ],
+ "共 0 列": [
+  "0 rows",
+  "0 行"
+ ],
+ "第 {0}–{1} 列，共 {2} 列": [
+  "Rows {0}–{1} of {2}",
+  "{0}–{1} 行目（全 {2} 行）"
+ ],
+ "第一頁": [
+  "First page",
+  "最初のページ"
+ ],
+ "最後一頁": [
+  "Last page",
+  "最後のページ"
+ ],
+ "唯讀": [
+  "Read-only",
+  "読み取り専用"
+ ],
+ "欄位": [
+  "Column",
+  "列"
+ ],
+ "類型": [
+  "Type",
+  "型"
+ ],
+ "主鍵": [
+  "Primary key",
+  "主キー"
+ ],
+ "不可為空": [
+  "Not null",
+  "NULL 不可"
+ ],
+ "預設值": [
+  "Default",
+  "既定値"
+ ],
+ "建立這個檢視的 SQL": [
+  "SQL that creates this view",
+  "このビューを作成する SQL"
+ ],
+ "建立這個資料表的 SQL": [
+  "SQL that creates this table",
+  "このテーブルを作成する SQL"
+ ],
+ "索引": [
+  "Indexes",
+  "インデックス"
+ ],
+ "執行": [
+  "Run",
+  "実行"
+ ],
+ "Ctrl+Enter 執行。只能查詢，不會修改主機上的檔案。": [
+  "Ctrl+Enter runs it. Queries only read; the file on the server is never changed.",
+  "Ctrl+Enter で実行。参照のみで、サーバー上のファイルは変更されません。"
+ ],
+ "執行中…": [
+  "Running…",
+  "実行中…"
+ ],
+ "只顯示前 {0} 列": [
+  "Showing the first {0} rows only",
+  "最初の {0} 行のみ表示"
+ ],
+ "{0} 列": [
+  "{0} rows",
+  "{0} 行"
+ ],
+ "前一頁": [
+  "Previous page",
+  "前のページ"
+ ],
+ "後一頁": [
+  "Next page",
+  "次のページ"
+ ],
+ "MCP 伺服器拒絕了存取權杖": [
+  "The MCP server refused the access token",
+  "MCP サーバーがアクセストークンを拒否しました"
+ ],
+ "連線到 MCP 伺服器（remogui-agent 或相容的 MCP），瀏覽並編輯上面的檔案": [
+  "Connect to an MCP server (remogui-agent or a compatible one) to browse and edit its files",
+  "MCP サーバー（remogui-agent または互換サーバー）に接続して、ファイルを閲覧・編集します"
+ ],
+ "權杖與密碼一樣不會被儲存。": [
+  "The token is not stored, just like passwords.",
+  "トークンもパスワードと同様に保存されません。"
+ ],
+ "連線方式": [
+  "Connection mode",
+  "接続方式"
+ ],
+ "MCP 伺服器位址": [
+  "MCP server address",
+  "MCP サーバーのアドレス"
+ ],
+ "存取權杖": [
+  "Access token",
+  "アクセストークン"
+ ],
+ "下載 Python 版（mcp.py）": [
+  "Download the Python version (mcp.py)",
+  "Python 版をダウンロード（mcp.py）"
+ ],
+ "下載 Node.js 版（mcp.mjs）": [
+  "Download the Node.js version (mcp.mjs)",
+  "Node.js 版をダウンロード（mcp.mjs）"
+ ],
+ "存取權杖（選填）": [
+  "Access token (optional)",
+  "アクセストークン（任意）"
+ ],
+ "需要下載執行檔嗎？": [
+  "Need the program to run?",
+  "実行ファイルが必要ですか？"
+ ],
+ "在要連的機器上執行 python3 mcp.py --key 自訂的權杖（或 node mcp.mjs），再把它顯示的登入網址貼到上面。沒加 --key 就不用填權杖，但任何拿到網址的人都能操作那台機器。": [
+  "On the machine to connect to, run python3 mcp.py --key your-own-token (or node mcp.mjs), then paste the login address it shows above. Without --key no token is needed, but anyone who gets the address can use that machine.",
+  "接続するマシンで python3 mcp.py --key 任意のトークン（または node mcp.mjs）を実行し、表示されたログインアドレスを上に貼り付けます。--key を付けなければトークンは不要ですが、アドレスを知っている人は誰でもそのマシンを操作できます。"
+ ],
+ "平板模式": [
+  "Tablet mode",
+  "タブレットモード"
+ ],
+ "桌面模式": [
+  "Desktop mode",
+  "デスクトップモード"
+ ],
+ "多工": [
+  "Open apps",
+  "マルチタスク"
+ ],
+ "應用程式庫": [
+  "App library",
+  "アプリライブラリ"
+ ],
+ "Dock": [
+  "Dock",
+  "Dock"
+ ],
+ "沒有開啟的應用程式": [
+  "No apps are open",
+  "開いているアプリはありません"
+ ],
+ "搜尋應用程式": [
+  "Search apps",
+  "アプリを検索"
+ ],
+ "找不到應用程式": [
+  "No apps found",
+  "アプリが見つかりません"
+ ],
+ "拖到這裡刪除": [
+  "Drag here to delete",
+  "ここにドラッグして削除"
+ ],
+ "主畫面": [
+  "Home screen",
+  "ホーム画面"
+ ],
+ "顯示標題列": [
+  "Show the title bar",
+  "タイトルバーを表示"
+ ],
+ "平板": [
+  "Tablet",
+  "タブレット"
+ ],
+ "平板的桌面": [
+  "Tablet home screen",
+  "タブレットのホーム画面"
+ ],
+ "平板模式主畫面上的圖示排列方式。變更會立即套用。": [
+  "How the icons are laid out on the home screen in tablet mode. Changes apply right away.",
+  "タブレットモードのホーム画面でのアイコンの並べ方です。変更はすぐに反映されます。"
+ ],
+ "圖示大小": [
+  "Icon size",
+  "アイコンのサイズ"
+ ],
+ "排列順序": [
+  "Order",
+  "並び順"
+ ],
+ "依類型：資料夾、應用程式、捷徑，然後是檔案": [
+  "By kind: folders, apps, shortcuts, then files",
+  "種類順：フォルダ、アプリ、ショートカット、ファイルの順"
+ ],
+ "圖示底下的名稱": [
+  "The names under the icons",
+  "アイコンの下の名前"
+ ],
+ "切換到平板模式？": [
+  "Switch to tablet mode?",
+  "タブレットモードに切り替えますか？"
+ ],
+ "應用程式會一次一個填滿畫面，工作列換成平板的 Dock。之後可以從 Dock 的「桌面模式」切回來。": [
+  "Apps fill the screen one at a time, and the taskbar becomes the tablet Dock. You can switch back with “Desktop mode” in the Dock.",
+  "アプリが 1 つずつ画面いっぱいに表示され、タスクバーはタブレットの Dock に変わります。Dock の「デスクトップモード」で元に戻せます。"
+ ],
+ "切換": [
+  "Switch",
+  "切り替える"
+ ],
+ "切換到桌面模式？": [
+  "Switch to desktop mode?",
+  "デスクトップモードに切り替えますか？"
+ ],
+ "應用程式會回到可以移動、調整大小的視窗，Dock 換回工作列。": [
+  "Apps go back to windows you can move and resize, and the Dock becomes the taskbar again.",
+  "アプリは移動やサイズ変更ができるウィンドウに戻り、Dock はタスクバーに戻ります。"
+ ],
+ "目前正在編輯模式": [
+  "Editing the home screen",
+  "ホーム画面を編集中"
+ ],
+ "回到主畫面": [
+  "Home screen",
+  "ホーム画面に戻る"
+ ]
+}
