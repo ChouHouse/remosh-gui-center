@@ -127,11 +127,11 @@ style.css, i18n.json, other assets   optional
       `shell/desktop/` (map below); imports only go down, checked by
       `scripts/check-layers.mjs` in `npm run lint`; every element id is used
       by one module only. The static markup stays in `index.html`.
-- [ ] **4. SDK.** `sdk/index.js`; then each built-in app moves to it (one app
+- [x] **4. SDK.** `sdk/index.js`; then each built-in app moves to it (one app
       per subagent: files, editor, notepad, graphoto, mounds, filex, terminal,
       tmux, taskman, sqlite, settings). 設定 gets its options through kernel
       APIs, not shell internals.
-- [ ] **5. Server per app.** `server/apps/<id>/ops.js` (tmux, sqlite, procoder,
+- [x] **5. Server per app.** `server/apps/<id>/ops.js` (tmux, sqlite, procoder,
       account, stats …), found by folder; op names `<app>.<op>`.
 - [ ] **6. Packages.** `.rgapp`: install (ask, unpack), load after login,
       sandboxed iframe + postMessage SDK with permission checks, 設定 ›

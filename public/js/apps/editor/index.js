@@ -3,7 +3,7 @@
 // file opens in.
 import './i18n.js'; // this app's texts in the other languages
 import { on, EVENTS } from '../../core/events.js';
-import { apps, fs, ui, system, windows as sdkWindows } from '../../sdk/index.js';
+import { apps, fs, ui, windows as sdkWindows } from '../../sdk/index.js';
 import { procoderSvg } from './icon.js';
 import { loadMonaco } from './monaco.js';
 import { APP_NAME, data, toggleSide, themePref, setTheme } from './prefs.js';
@@ -67,7 +67,7 @@ async function askThemeOnce() {
   await data.ready();
   if (themePref() || asking) return;
   asking = true;
-  const dark = system.style.effectiveMode() === 'dark';
+  const dark = ui.theme.mode() === 'dark';
   const choice = await ui.dialog({
     title: tt('Procoder 要用亮色還是暗色？'),
     message: tt('之後可以從 Procoder 的「介面」選單更改。'),
@@ -90,7 +90,7 @@ const followPrefs = () => {
 };
 data.onChange(followPrefs);
 // Until a look has been chosen Procoder goes by the desktop's light / dark.
-system.style.onDeviceModeChange(followPrefs);
+ui.theme.onDeviceModeChange(followPrefs);
 on(EVENTS.settingsChanged, followPrefs);
 
 // Ctrl/Cmd+S saves the active tab instead of the browser's "save page"; Alt+W

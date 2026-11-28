@@ -1,6 +1,6 @@
 // Procoder module: Python code intelligence. Completion, hover, signature
 // help, errors and "go to definition", also into the modules a file imports.
-// Server side: src/ops/procoder/python.js.
+// Server side: server/apps/editor/python.js.
 //
 // The type checker is pyright (basedpyright's browser build, /pyright/). It
 // runs in this browser, in Web Workers; nothing is installed on the host. What
@@ -73,7 +73,7 @@ async function collect(s) {
   const models = [...s.models];
   for (const m of models) s.imports.set(m, importLines(m.getValue()));
   try {
-    const res = await server.call('pyCollect', {
+    const res = await server.call('editor.pyCollect', {
       root: s.root,
       code: models.map((m) => m.getValue()),
       skip: Object.keys(s.files),

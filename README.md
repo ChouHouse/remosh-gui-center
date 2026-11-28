@@ -145,12 +145,13 @@ its `i18n.js` (`addStrings({ en, ja })`). The language is the system setting
 2. That is all: the folder is found by itself (the server lists `js/apps/*/index.js`
    and the page loads each one), nothing else has to be edited. Everything belongs in the app's folder:
    its icon (`icon.js`) and its styles (`style.css`, loaded by the app with
-   `useAppStyle(import.meta.url)` from `kernel/apps.js`). `core/`, `kernel/` and `shell/` hold
-   only what the whole system shares (file and folder icons, toolbar icons,
-   windows, the status bar ...).
-   What an app saves goes through `appStore('<app id>')` (`kernel/app-store.js`)
-   into `~/.remosh-gui/app/<app id>/` on the host; only the system's own
-   settings sit directly in `~/.remosh-gui/`.
+   `apps.useStyle(import.meta.url)`). An app talks to the system only through
+   the App SDK, `public/js/sdk/index.js` (apps, session, fs, server, windows,
+   ui, files, storage, events, i18n; `system` is for 設定), plus the pure
+   helpers in `core/`; `npm run lint` refuses an app that imports `kernel/` or
+   `shell/`. What an app saves goes through `storage('<app id>')` into
+   `~/.remosh-gui/app/<app id>/` on the host; only the system's own settings
+   sit directly in `~/.remosh-gui/`.
 3. If it needs its own functions on the server, put them in
    `server/apps/<app id>/ops.js` (`export const ops = { name: async (ctx, args) => result }`,
    optionally `export function dispose(session)`), using only `src/app-api.js`

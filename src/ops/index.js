@@ -31,17 +31,6 @@ for (const id of existsSync(APPS) ? readdirSync(APPS).sort() : []) {
   if (typeof mod.dispose === 'function') disposers.push(mod.dispose);
 }
 
-// TEMPORARY (refactor phase 5): the names apps used before their ops moved
-// into server/apps. Removed once every app calls "<app>.<op>".
-const LEGACY = {
-  tmuxList: 'tmux.list', tmuxDo: 'tmux.do',
-  sqliteOpen: 'sqlite.open', sqliteClose: 'sqlite.close', sqliteRows: 'sqlite.rows', sqliteQuery: 'sqlite.query',
-  pyCollect: 'editor.pyCollect', jsCollect: 'editor.jsCollect',
-  stats: 'taskman.stats', procInfo: 'taskman.procInfo', kill: 'taskman.kill',
-  accountInfo: 'settings.accountInfo', changePassword: 'settings.changePassword', createUser: 'settings.createUser', sysInfo: 'settings.sysInfo',
-};
-for (const [old, now] of Object.entries(LEGACY)) if (ops[now]) ops[old] = ops[now];
-
 // The session ended: every app lets go of what it held for it.
 export function disposeApps(session) {
   for (const fn of disposers) {

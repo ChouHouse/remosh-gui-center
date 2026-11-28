@@ -109,6 +109,8 @@ export const ui = {
   marquee: attachMarquee, //     rubber-band selection
   drag: { makeDraggable, registerDropTarget },
   terminal: { view: createTerminalView, quote: shellQuote, COPY_KEY, PASTE_KEY },
+  // the look in use, to read (設定 changes it through system.style)
+  theme: { mode: effectiveMode, onDeviceModeChange }, // mode() -> 'light' | 'dark'
 };
 
 // ---- files: opening files with apps, shortcuts, the file clipboard, drops

@@ -3,7 +3,7 @@
 // Monaco already has TypeScript's language service, in the browser: it gives
 // completion, hover, errors and "go to definition", but only knows the files it
 // has been given. This module gives it the files a program imports, read from
-// the host by the server's `jsCollect` op (src/ops/procoder/node.js): the
+// the host by the server's `jsCollect` op (server/apps/editor/node.js): the
 // project's own files, the type declarations of packages in node_modules
 // (and @types), and @types/node for Node's own modules. They are added to the
 // service as "extra libraries" under the same names as Procoder's files
@@ -87,7 +87,7 @@ async function collect(s) {
   const models = [...s.models];
   for (const m of models) s.imports.set(m, importLines(m.getValue()));
   try {
-    const res = await server.call('jsCollect', { root: s.root, files: models.map((m) => m.uri.path), code: models.map((m) => m.getValue()), skip: [...s.libs.keys()], ts: monaco.languages.typescript.typescriptVersion });
+    const res = await server.call('editor.jsCollect', { root: s.root, files: models.map((m) => m.uri.path), code: models.map((m) => m.getValue()), skip: [...s.libs.keys()], ts: monaco.languages.typescript.typescriptVersion });
     if (!sessions.has(s.root)) return; // closed meanwhile
     const ts = monaco.languages.typescript;
     for (const [path, text] of Object.entries(res.files || {})) {

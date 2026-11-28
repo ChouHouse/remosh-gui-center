@@ -7,7 +7,7 @@
     "assets": "node scripts/copy-assets.mjs",
     "start": "node server/main.js",
     "test:mcp": "node test/mcp-smoke.mjs",
-    "lint": "eslint . && node scripts/check-layers.mjs",
+    "lint": "eslint . && node scripts/check-layers.mjs --strict-apps",
     "i18n": "node scripts/i18n/i18n.mjs"
   },
   "dependencies": {
