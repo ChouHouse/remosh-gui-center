@@ -6,17 +6,12 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../shell/ui.js';
-import { conn, rpc } from '../../kernel/rpc.js';
 import { stroke, ICON } from '../../core/icons.js';
-import { createWindow } from '../../kernel/wm.js';
-import { registerApp, useAppStyle } from '../../kernel/apps.js';
-import { showContextMenu } from '../../shell/context-menu.js';
-import { createTerminalView, shellQuote } from '../../shell/terminal-view.js';
+import { apps, session, server, windows, ui } from '../../sdk/index.js';
 import { tt, tm } from '../../core/i18n.js';
 import { tmuxSvg } from './icon.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const APP_NAME = tm('tmux 終端管理器');
 const POLL_MS = 3000;
@@ -28,7 +23,7 @@ let instance = null; // one manager window
 
 function openManager() {
   if (instance) return instance.win.focus();
-  const win = createWindow({ app: 'tmux', title: tt(APP_NAME), appName: APP_NAME, iconHtml: tmuxSvg(), width: 920, height: 560 });
+  const win = windows.open({ app: 'tmux', title: tt(APP_NAME), appName: APP_NAME, iconHtml: tmuxSvg(), width: 920, height: 560 });
   const list = h('div', { class: 'tx-list' });
   const term = h('div', { class: 'tx-term' });
   const blank = h('div', { class: 'tx-blank' });
@@ -50,7 +45,7 @@ function openManager() {
   // ---- the list
   async function load() {
     try {
-      ({ sessions } = await rpc('tmuxList'));
+      ({ sessions } = await server.call('tmuxList'));
     } catch (err) {
       sessions = [];
       list.replaceChildren(h('div', { class: 'tx-empty' }, tt('無法讀取 tmux 工作階段：{0}', errText(err))));
@@ -75,9 +70,9 @@ function openManager() {
           others > 0 ? h('span', { class: 'badge', title: tt('還有其他地方連著這個工作階段') }, tt('使用中')) : null,
           h('small', null, tt('{0} 個視窗', s.windows.length)));
         row.addEventListener('click', () => attach(s.name));
-        row.addEventListener('contextmenu', (ev) => showContextMenu(ev, [
+        row.addEventListener('contextmenu', (ev) => ui.contextMenu(ev, [
           { label: tt('連上'), run: () => attach(s.name) },
-          { label: tt('新增視窗'), run: () => act({ action: 'newWindow', name: s.name, cwd: conn.info.home }) },
+          { label: tt('新增視窗'), run: () => act({ action: 'newWindow', name: s.name, cwd: session.home }) },
           null,
           { label: tt('重新命名…'), run: () => renameSession(s.name) },
           { label: tt('結束工作階段…'), danger: true, run: () => killSession(s.name) },
@@ -86,7 +81,7 @@ function openManager() {
           const r = h('div', { class: 'tx-row tx-win-row' + (w.active ? ' active-win' : ''), 'data-window': `${s.name}:${w.index}`, title: w.path },
             h('span', { class: 'idx' }, String(w.index)), h('span', { class: 'nm' }, w.name), w.active ? h('small', null, '●') : null);
           r.addEventListener('click', () => attach(s.name, w.index));
-          r.addEventListener('contextmenu', (ev) => showContextMenu(ev, [
+          r.addEventListener('contextmenu', (ev) => ui.contextMenu(ev, [
             { label: tt('切換到這個視窗'), run: () => attach(s.name, w.index) },
             { label: tt('重新命名…'), run: () => renameWindow(s.name, w) },
             null,
@@ -128,10 +123,10 @@ function openManager() {
     attached = me;
     paint();
     try {
-      if (index != null) await rpc('tmuxDo', { action: 'selectWindow', name, index }).catch(() => {});
+      if (index != null) await server.call('tmuxDo', { action: 'selectWindow', name, index }).catch(() => {});
       // exec: when tmux detaches (or the session ends) the terminal ends too
-      me.view = await createTerminalView(term, {
-        run: `exec tmux -u attach-session -t ${shellQuote('=' + name)}\n`,
+      me.view = await ui.terminal.view(term, {
+        run: `exec tmux -u attach-session -t ${ui.terminal.quote('=' + name)}\n`,
         onExit: () => {
           if (attached === me) load();
         },
@@ -140,7 +135,7 @@ function openManager() {
       paint();
       me.view.focus();
     } catch (err) {
-      toast(tt('無法連上「{0}」：{1}', name, errText(err)), true);
+      ui.toast(tt('無法連上「{0}」：{1}', name, errText(err)), true);
       if (attached === me) attached = null;
       paint();
     }
@@ -149,15 +144,15 @@ function openManager() {
   // ---- actions
   async function act(params) {
     try {
-      await rpc('tmuxDo', params);
+      await server.call('tmuxDo', params);
     } catch (err) {
-      toast(tt('tmux：{0}', errText(err)), true);
+      ui.toast(tt('tmux：{0}', errText(err)), true);
     }
     await load();
   }
 
   async function askName(title, message, value) {
-    const answer = await dialog({
+    const answer = await ui.dialog({
       title,
       message,
       input: value,
@@ -166,7 +161,7 @@ function openManager() {
     if (!answer.value) return null;
     const name = answer.text.trim();
     if (badName(name)) {
-      toast(tt('名稱不能是空的，也不能包含 . 或 :'), true);
+      ui.toast(tt('名稱不能是空的，也不能包含 . 或 :'), true);
       return null;
     }
     return name;
@@ -177,8 +172,8 @@ function openManager() {
     while (sessions.some((s) => s.name === 'remogui-' + n)) n++;
     const name = await askName(tt('新增工作階段'), tt('工作階段的名稱：'), 'remogui-' + n);
     if (!name) return;
-    if (sessions.some((s) => s.name === name)) return toast(tt('已經有「{0}」了', name), true);
-    await act({ action: 'new', name, cwd: conn.info.home });
+    if (sessions.some((s) => s.name === name)) return ui.toast(tt('已經有「{0}」了', name), true);
+    await act({ action: 'new', name, cwd: session.home });
     attach(name);
   }
 
@@ -195,7 +190,7 @@ function openManager() {
   }
 
   async function killSession(name) {
-    const sure = await dialog({
+    const sure = await ui.dialog({
       title: tt('結束「{0}」？', name),
       message: tt('這個工作階段裡所有視窗和正在執行的程式都會被關閉。'),
       buttons: [{ label: tt('取消'), value: false, cancel: true, default: true }, { label: tt('結束'), value: true, danger: true }],
@@ -225,7 +220,7 @@ function openManager() {
   poll();
 }
 
-registerApp({
+apps.register({
   id: 'tmux',
   order: 61,
   name: APP_NAME,
