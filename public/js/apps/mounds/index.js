@@ -3,23 +3,16 @@
 // video gets a screen above the controls; music leaves the player small.
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
-import { appStore } from '../../kernel/app-store.js';
+import { apps, fs, windows, ui, storage } from '../../sdk/index.js';
 import { errText } from '../../core/errors.js';
-import { toast } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { stroke } from '../../core/icons.js';
-import { rpc } from '../../kernel/rpc.js';
 import { fromBase64 } from '../../core/text-codec.js';
 import { tt, tm } from '../../core/i18n.js';
-import { createWindow } from '../../kernel/wm.js';
-import { showContextMenu } from '../../shell/context-menu.js';
-import { registerDropTarget } from '../../shell/drag.js';
-import { pickPath } from '../../shell/picker.js';
-import { registerApp, useAppStyle } from '../../kernel/apps.js';
 import { moundsSvg } from './icon.js';
 import { readTags } from './tags.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const APP_NAME = 'Mounds';
 // .webm may hold only sound: the screen shows once the file turns out to have a picture.
@@ -32,7 +25,7 @@ const LIST_HEIGHT = 230;
 const TAG_BYTES = 256 * 1024;
 const SCREEN_HEIGHT = 264; // 16:9 at the window's width
 // Saved in ~/.remosh-gui/app/mounds/.
-const data = appStore('mounds', { defaults: { bg: null, volume: 0.8, rate: 1, shuffle: false, repeat: 'off' } });
+const data = storage('mounds', { defaults: { bg: null, volume: 0.8, rate: 1, shuffle: false, repeat: 'off' } });
 const REPEATS = ['off', 'all', 'one'];
 
 const ICON = {
@@ -60,7 +53,7 @@ function textOn(colour) {
 let player = null; // the one Mounds window
 
 function createPlayer() {
-  const win = createWindow({ app: 'mounds', title: APP_NAME, appName: APP_NAME, iconHtml: moundsSvg(), width: 470, height: BASE_HEIGHT });
+  const win = windows.open({ app: 'mounds', title: APP_NAME, appName: APP_NAME, iconHtml: moundsSvg(), width: 470, height: BASE_HEIGHT });
   const audio = h('video', { class: 'md-video', playsinline: '', preload: 'auto' }); // plays music as well; shown only for a video
   const screen = h('div', { class: 'md-screen' }, audio);
   let hasVideo = false;
@@ -218,7 +211,7 @@ function createPlayer() {
 
   // ---- playing
   const closeStream = (address) => {
-    if (address) rpc('streamClose', { url: address }).catch(() => {});
+    if (address) fs.stream.close({ url: address }).catch(() => {});
   };
   async function play(i, { back = false } = {}) {
     const song = songs[i];
@@ -236,10 +229,10 @@ function createPlayer() {
     const ext = P.ext(song.name);
     let stream;
     try {
-      stream = await rpc('streamOpen', { path: song.path, type: TYPES[ext] || 'audio/mpeg' });
+      stream = await fs.stream.open({ path: song.path, type: TYPES[ext] || 'audio/mpeg' });
       if (ext === 'mp3' && !song.tagged) {
         // title and artist sit at the very start of an MP3
-        const head = await rpc('readChunk', { path: song.path, offset: 0, length: TAG_BYTES }).catch(() => null);
+        const head = await fs.readChunk({ path: song.path, offset: 0, length: TAG_BYTES }).catch(() => null);
         if (head) Object.assign(song, readTags(fromBase64(head.data)), { tagged: true });
       }
     } catch (err) {
@@ -247,7 +240,7 @@ function createPlayer() {
       if (mine !== token) return;
       loading = '';
       paint();
-      return toast(tt('無法開啟「{0}」：{1}', song.name, errText(err)), true);
+      return ui.toast(tt('無法開啟「{0}」：{1}', song.name, errText(err)), true);
     }
     if (mine !== token || !player) return closeStream(stream.url);
     showScreen(Object.hasOwn(VIDEO_TYPES, ext)); // settled for good once the file says what it holds
@@ -334,7 +327,7 @@ function createPlayer() {
         continue;
       }
       try {
-        const { entry } = await rpc('stat', { path });
+        const entry = await fs.stat(path);
         if (entry.type === 'dir') throw new Error('dir');
       } catch {
         skipped++;
@@ -343,7 +336,7 @@ function createPlayer() {
       songs.push({ path, name: P.base(path), title: '', artist: '' });
       if (first < 0) first = songs.length - 1;
     }
-    if (skipped) toast(skipped === paths.length ? tt('這些不是 Mounds 能播放的檔案') : tt('略過了 {0} 個無法播放的項目', skipped));
+    if (skipped) ui.toast(skipped === paths.length ? tt('這些不是 Mounds 能播放的檔案') : tt('略過了 {0} 個無法播放的項目', skipped));
     paint();
     paintList();
     if (first < 0) return;
@@ -354,7 +347,7 @@ function createPlayer() {
   // ---- menu and settings
   function menu(ev) {
     const rate = audio.playbackRate;
-    showContextMenu(ev, [
+    ui.contextMenu(ev, [
       { label: tt('開啟檔案…'), run: openFile },
       null,
       ...RATES.map((r) => ({ label: (r === rate ? '✓ ' : '') + tt('速度 {0}×', r), run: () => data.set('rate', r) })),
@@ -364,7 +357,7 @@ function createPlayer() {
   }
 
   async function openFile() {
-    const path = await pickPath({ mode: 'file', title: tt('開啟音樂或影片'), start: songs[at] ? P.parent(songs[at].path) : undefined });
+    const path = await ui.pickPath({ mode: 'file', title: tt('開啟音樂或影片'), start: songs[at] ? P.parent(songs[at].path) : undefined });
     if (path && player) add([path], { start: true });
   }
 
@@ -384,7 +377,7 @@ function createPlayer() {
   }
   function showSettings() {
     if (setWin) return setWin.focus();
-    setWin = createWindow({ app: 'mounds', title: tt('設定'), appName: APP_NAME, iconHtml: moundsSvg(), width: 420, height: 150 });
+    setWin = windows.open({ app: 'mounds', title: tt('設定'), appName: APP_NAME, iconHtml: moundsSvg(), width: 420, height: 150 });
     setWin.on('close', () => {
       setWin = null;
     });
@@ -418,7 +411,7 @@ function createPlayer() {
   screen.addEventListener('dblclick', () => win.toggleMax());
   audio.addEventListener('error', () => {
     if (!audio.src || !songs[at]) return;
-    toast(tt('無法播放「{0}」：瀏覽器不支援這個檔案', songs[at].name), true);
+    ui.toast(tt('無法播放「{0}」：瀏覽器不支援這個檔案', songs[at].name), true);
     paint();
   });
   seek.addEventListener('input', () => {
@@ -447,7 +440,7 @@ function createPlayer() {
     paintSettings();
   };
   // Songs dragged in from the file cabinet or the desktop, one or many.
-  const offDrop = registerDropTarget(win.el, {
+  const offDrop = ui.drag.registerDropTarget(win.el, {
     accepts: (payload) => payload.type === 'file',
     action: () => tt('加入 Mounds 歌單'),
     onDrop: (payload) => add(payload.data.paths || [payload.data.path]),
@@ -477,4 +470,4 @@ function openMounds(args) {
   if (args?.path && !args.folder) player.add([args.path], { start: true });
 }
 
-registerApp({ id: 'mounds', order: 45, name: APP_NAME, icon: moundsSvg, startMenu: true, extensions: Object.keys(TYPES), launch: openMounds });
+apps.register({ id: 'mounds', order: 45, name: APP_NAME, icon: moundsSvg, startMenu: true, extensions: Object.keys(TYPES), launch: openMounds });

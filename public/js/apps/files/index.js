@@ -4,28 +4,14 @@ import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { store } from '../../core/store.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../shell/ui.js';
+import { apps, fs, windows, ui, files as cabinet, storage, session, events, system } from '../../sdk/index.js';
 import { fmtSize, fmtTime } from '../../core/format.js';
 import { P, freeName, isInvisible } from '../../core/path.js';
 import { ICON, folderSvg, fileSvg } from '../../core/icons.js';
 import { fileCabinetSvg } from './icon.js';
-import { conn, rpc } from '../../kernel/rpc.js';
-import { on, emit, EVENTS } from '../../core/events.js';
-import { rawSettings } from '../../kernel/settings.js';
-import { appStore } from '../../kernel/app-store.js';
-import { createWindow } from '../../kernel/wm.js';
-import { registerApp, launchApp, getApp, useAppStyle } from '../../kernel/apps.js';
-import { makeDraggable, registerDropTarget } from '../../shell/drag.js';
-import { attachMarquee } from '../../shell/marquee.js';
-import { acceptsDrop, dropAction, dropInto } from '../../kernel/file-drop.js';
-import { shortcutKind, readShortcut } from '../../kernel/shortcuts.js';
-import { isPinned, pinApp } from '../../kernel/start-pins.js';
-import { openFile, openWithItems } from '../../kernel/file-open.js';
-import { showContextMenu } from '../../shell/context-menu.js';
-import { putFiles, takeFiles, clearFiles, cutPaths } from '../../kernel/file-clipboard.js';
 import { tt, tm } from '../../core/i18n.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const finders = new Set(); // every open file cabinet window
 
@@ -39,10 +25,10 @@ const clampSide = (w) => Math.round(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, 
 
 // Saved in ~/.remosh-gui/app/files/. Earlier versions kept the sidebar in the
 // system settings and the view options in the browser; those are brought over once.
-const data = appStore('files', {
+const data = storage('files', {
   defaults: { sidebar: null, sidebarWidth: DEFAULT_SIDEBAR_W, view: 'grid', cols: {}, showHidden: false, sort: { key: 'name', dir: 1 } },
   migrate() {
-    const old = rawSettings().files || {};
+    const old = system.settings.raw().files || {};
     const out = {};
     if (Array.isArray(old.sidebar)) out.sidebar = [...new Set(old.sidebar.filter((p) => typeof p === 'string' && p.startsWith('/')))];
     if (Number.isFinite(old.sidebarWidth)) out.sidebarWidth = clampSide(old.sidebarWidth);
@@ -57,7 +43,7 @@ const data = appStore('files', {
 const COL_MAX = 900;
 
 function createFinder(home, startPath = home) {
-  const win = createWindow({ app: 'files', title: tt('檔案櫃'), appName: tm('檔案櫃'), iconHtml: fileCabinetSvg(), width: 860, height: 540 });
+  const win = windows.open({ app: 'files', title: tt('檔案櫃'), appName: tm('檔案櫃'), iconHtml: fileCabinetSvg(), width: 860, height: 540 });
   const st = {
     path: home,
     history: [],
@@ -119,7 +105,7 @@ function createFinder(home, startPath = home) {
   side.addEventListener('contextmenu', (ev) => {
     const paths = sidebarPaths();
     const target = ev.target.closest('button[data-path]')?.dataset.path;
-    showContextMenu(ev, [
+    ui.contextMenu(ev, [
       target && { label: tt('開啟'), run: () => navigate(target) },
       target && { label: tt('上移'), enabled: paths.indexOf(target) > 0, run: () => moveTo(paths, target, paths.indexOf(target) - 1) },
       target && { label: tt('下移'), enabled: paths.indexOf(target) < paths.length - 1, run: () => moveTo(paths, target, paths.indexOf(target) + 1) },
@@ -132,7 +118,7 @@ function createFinder(home, startPath = home) {
   });
   const offSettings = data.onChange(renderSidebar);
   // Drag a place to reorder the list; drop a folder here to add it.
-  makeDraggable(side, (ev) => {
+  ui.drag.makeDraggable(side, (ev) => {
     const path = ev.target.closest('button[data-path]')?.dataset.path;
     return path ? { type: 'place', name: placeLabel(path), icon: folderSvg(), data: { path } } : null;
   });
@@ -147,7 +133,7 @@ function createFinder(home, startPath = home) {
   };
   // A line between the entries shows where it will go.
   const marker = h('div', { class: 'side-insert' });
-  const offSideDrop = registerDropTarget(side, {
+  const offSideDrop = ui.drag.registerDropTarget(side, {
     accepts: (payload) => payload.type === 'place' || (payload.type === 'file' && payload.data.isDir),
     action: (payload) => (payload.type === 'place' ? tt('移動') : tt('加到側邊欄')),
     onOver(_payload, at) {
@@ -168,7 +154,7 @@ function createFinder(home, startPath = home) {
         if (from < 0) return;
         paths.splice(from, 1);
         if (from < index) index--;
-      } else if (from >= 0) return toast(tt('這個資料夾已經在側邊欄了'));
+      } else if (from >= 0) return ui.toast(tt('這個資料夾已經在側邊欄了'));
       paths.splice(index, 0, payload.data.path);
       setSidebar(paths);
     },
@@ -244,7 +230,7 @@ function createFinder(home, startPath = home) {
     const token = ++st.token;
     files.replaceChildren(h('div', { class: 'state' }, tt('讀取中…')));
     try {
-      const res = await rpc('list', { path });
+      const res = await fs.list(path);
       if (token !== st.token) return;
       if (push && st.history[st.hIndex] !== path) {
         st.history.splice(st.hIndex + 1);
@@ -318,7 +304,7 @@ function createFinder(home, startPath = home) {
 
   function render() {
     renderChrome(st.path);
-    const cut = new Set(cutPaths());
+    const cut = new Set(cabinet.clipboard.cutPaths());
     const { key, dir } = st.sort;
     const cmp = (a, b) => {
       const d = isDir(b) - isDir(a);
@@ -399,15 +385,15 @@ function createFinder(home, startPath = home) {
     if (!e) return;
     const full = P.join(st.path, e.name);
     if (isDir(e)) return navigate(full);
-    if (e.type === 'file' || (e.type === 'link' && e.targetType === 'file')) return openFile(full, e.size);
-    toast(tt('無法開啟「{0}」：{1}', e.name, kind(e)), true);
+    if (e.type === 'file' || (e.type === 'link' && e.targetType === 'file')) return cabinet.open(full, e.size);
+    ui.toast(tt('無法開啟「{0}」：{1}', e.name, kind(e)), true);
   }
 
   // Open several items: files in their apps, folders in file cabinet windows of their own.
   async function openMany(list) {
     if (list.length <= 1) return open(list[0]);
     if (list.length > 10) {
-      const ok = await dialog({
+      const ok = await ui.dialog({
         title: tt('要一次開啟 {0} 個項目嗎？', list.length),
         message: tt('每個項目都會開一個視窗。'),
         buttons: [{ label: tt('取消'), value: false, cancel: true, default: true }, { label: tt('開啟'), value: true }],
@@ -416,8 +402,8 @@ function createFinder(home, startPath = home) {
     }
     for (const e of list) {
       const full = P.join(st.path, e.name);
-      if (isDir(e)) launchApp('files', { path: full });
-      else if (isFile(e)) await openFile(full, e.size); // one at a time, in case one asks which app to use
+      if (isDir(e)) apps.launch('files', { path: full });
+      else if (isFile(e)) await cabinet.open(full, e.size); // one at a time, in case one asks which app to use
     }
   }
 
@@ -443,11 +429,11 @@ function createFinder(home, startPath = home) {
   let polling = false;
   async function poll() {
     // Not while hidden, loading, or showing an error for this folder.
-    if (polling || win.minimized || document.hidden || !conn.ws || files.querySelector('.state')) return;
+    if (polling || win.minimized || document.hidden || !session.connected || files.querySelector('.state')) return;
     polling = true;
     const token = st.token;
     try {
-      const res = await rpc('list', { path: st.path });
+      const res = await fs.list(st.path);
       if (token !== st.token || signature(res.entries) === signature(st.entries)) return;
       const keep = st.shown[st.selected]?.name;
       const top = files.scrollTop;
@@ -467,7 +453,7 @@ function createFinder(home, startPath = home) {
   const pollTimer = setInterval(poll, 4000);
 
   async function rename(e) {
-    const answer = await dialog({
+    const answer = await ui.dialog({
       title: tt('重新命名'),
       message: tt('「{0}」的新名稱：', e.name),
       input: e.name,
@@ -475,32 +461,32 @@ function createFinder(home, startPath = home) {
     });
     const name = answer.value ? answer.text.trim() : '';
     if (!answer.value || name === e.name) return;
-    if (!name || name === '.' || name === '..' || name.includes('/')) return toast(tt('名稱不能是空的，也不能包含 /'), true);
+    if (!name || name === '.' || name === '..' || name.includes('/')) return ui.toast(tt('名稱不能是空的，也不能包含 /'), true);
     const from = P.join(st.path, e.name);
     const to = P.join(st.path, name);
     try {
-      await rpc('move', { from, to });
+      await fs.move(from, to);
     } catch (err) {
-      return toast(tt('無法重新命名「{0}」：{1}', e.name, errText(err)), true);
+      return ui.toast(tt('無法重新命名「{0}」：{1}', e.name, errText(err)), true);
     }
-    emit(EVENTS.fsMoved, from, to); // open documents follow the file
-    emit(EVENTS.fsChanged, st.path);
+    fs.moved(from, to); // open documents follow the file
+    fs.changed(st.path);
   }
 
   // Copy or cut one entry or a list of them.
   async function copyOrCut(mode, what) {
     const list = [what].flat();
     if (!list.length) return;
-    await putFiles(mode, list.map((e) => P.join(st.path, e.name)));
+    await cabinet.clipboard.put(mode, list.map((e) => P.join(st.path, e.name)));
     render(); // cut items are dimmed
     const which = list.length > 1 ? tt('{0} 個項目', list.length) : `「${list[0].name}」`;
-    toast(mode === 'cut' ? tt('已剪下{0}，到目的資料夾按貼上', which) : tt('已複製{0}', which));
+    ui.toast(mode === 'cut' ? tt('已剪下{0}，到目的資料夾按貼上', which) : tt('已複製{0}', which));
   }
 
   async function paste() {
-    const clip = await takeFiles();
-    if (!clip) return toast(tt('剪貼簿裡沒有檔案'), true);
-    if (clip.foreign) return toast(tt('不可跨域貼上：這些檔案是從另一台主機或另一個帳號複製的'), true);
+    const clip = await cabinet.clipboard.take();
+    if (!clip) return ui.toast(tt('剪貼簿裡沒有檔案'), true);
+    if (clip.foreign) return ui.toast(tt('不可跨域貼上：這些檔案是從另一台主機或另一個帳號複製的'), true);
     const dir = st.path;
     const taken = new Set(st.entries.map((e) => e.name));
     let done = 0;
@@ -509,19 +495,19 @@ function createFinder(home, startPath = home) {
       if (cutting && P.parent(from) === dir) continue; // already here
       const name = freeName(P.base(from), taken);
       try {
-        await rpc(cutting ? 'move' : 'copy', { from, to: P.join(dir, name) });
+        await (cutting ? fs.move : fs.copy)(from, P.join(dir, name));
         taken.add(name);
         done++;
         if (cutting) {
-          emit(EVENTS.fsMoved, from, P.join(dir, name));
-          emit(EVENTS.fsChanged, P.parent(from));
+          fs.moved(from, P.join(dir, name));
+          fs.changed(P.parent(from));
         }
       } catch (err) {
-        toast(tt('無法貼上「{0}」：{1}', P.base(from), errText(err)), true);
+        ui.toast(tt('無法貼上「{0}」：{1}', P.base(from), errText(err)), true);
       }
     }
-    if (clip.mode === 'cut') await clearFiles();
-    if (done) emit(EVENTS.fsChanged, dir);
+    if (clip.mode === 'cut') await cabinet.clipboard.clear();
+    if (done) fs.changed(dir);
     else render();
   }
 
@@ -530,7 +516,7 @@ function createFinder(home, startPath = home) {
     const list = [what].flat();
     if (!list.length) return;
     const dirLike = list.some((e) => e.type === 'dir');
-    const ok = await dialog({
+    const ok = await ui.dialog({
       title: list.length > 1 ? tt('確定要刪除這 {0} 個項目嗎？', list.length) : tt('確定要刪除「{0}」嗎？', list[0].name),
       message: dirLike ? tt('資料夾裡的所有內容都會一起刪除，而且無法復原。') : tt('刪除後無法復原。'),
       buttons: [{ label: tt('取消'), value: false, cancel: true, default: true }, { label: tt('刪除'), value: true, danger: true }],
@@ -538,12 +524,12 @@ function createFinder(home, startPath = home) {
     if (!ok) return;
     for (const e of list) {
       try {
-        await rpc('remove', { path: P.join(st.path, e.name) });
+        await fs.remove(P.join(st.path, e.name));
       } catch (err) {
-        toast(tt('無法刪除「{0}」：{1}', e.name, errText(err)), true);
+        ui.toast(tt('無法刪除「{0}」：{1}', e.name, errText(err)), true);
       }
     }
-    emit(EVENTS.fsChanged, st.path);
+    fs.changed(st.path);
   }
 
   const modeText = (mode) => {
@@ -561,7 +547,7 @@ function createFinder(home, startPath = home) {
       [tt('權限'), modeText(e.mode)],
       e.uid != null && [tt('擁有者'), `UID ${e.uid}，GID ${e.gid}`],
     ].filter(Boolean);
-    dialog({
+    ui.dialog({
       title: tt('「{0}」的內容', e.name),
       message: h('dl', { class: 'props' }, rows.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])),
       buttons: [{ label: tt('關閉'), value: true, default: true, cancel: true }],
@@ -569,15 +555,15 @@ function createFinder(home, startPath = home) {
   }
   async function folderProperties() {
     try {
-      const res = await rpc('stat', { path: st.path });
-      properties({ ...res.entry, name: P.base(st.path) }, st.path);
+      const entry = await fs.stat(st.path);
+      properties({ ...entry, name: P.base(st.path) }, st.path);
     } catch (err) {
-      toast(tt('無法讀取內容：{0}', errText(err)), true);
+      ui.toast(tt('無法讀取內容：{0}', errText(err)), true);
     }
   }
 
   async function newFolder() {
-    const answer = await dialog({
+    const answer = await ui.dialog({
       title: tt('新增資料夾'),
       message: tt('資料夾名稱：'),
       input: tt('新資料夾'),
@@ -585,18 +571,18 @@ function createFinder(home, startPath = home) {
     });
     const name = answer.value ? answer.text.trim() : '';
     if (!answer.value) return;
-    if (!name || name === '.' || name === '..' || name.includes('/')) return toast(tt('資料夾名稱不能是空的，也不能包含 /'), true);
+    if (!name || name === '.' || name === '..' || name.includes('/')) return ui.toast(tt('資料夾名稱不能是空的，也不能包含 /'), true);
     try {
-      const res = await rpc('mkdir', { path: P.join(st.path, name), mode: 0o755 });
-      if (!res.created) return toast(tt('已經有「{0}」這個資料夾', name), true);
+      const res = await fs.mkdir(P.join(st.path, name), 0o755);
+      if (!res.created) return ui.toast(tt('已經有「{0}」這個資料夾', name), true);
     } catch (err) {
-      return toast(tt('無法建立「{0}」：{1}', name, errText(err)), true);
+      return ui.toast(tt('無法建立「{0}」：{1}', name, errText(err)), true);
     }
-    emit(EVENTS.fsChanged, st.path);
+    fs.changed(st.path);
   }
 
   // ---- drag items out; drop things in (onto a folder = into that folder)
-  makeDraggable(files, (ev) => {
+  ui.drag.makeDraggable(files, (ev) => {
     const el = ev.target.closest('.item');
     const e = el && st.shown[Number(el.dataset.i)];
     if (!e) return null;
@@ -611,7 +597,7 @@ function createFinder(home, startPath = home) {
       data: { path, paths: group.map((g) => P.join(st.path, g.name)), isDir: isDir(e), size: e.size },
     };
   });
-  attachMarquee(files, {
+  ui.marquee(files, {
     itemSelector: '.item',
     onChange(elements, { additive, first }) {
       if (first) st.marqueeBase = additive ? new Set(st.sel) : new Set();
@@ -619,15 +605,15 @@ function createFinder(home, startPath = home) {
       paint();
     },
   });
-  const offDrop = registerDropTarget(files, {
-    accepts: acceptsDrop,
-    action: dropAction,
+  const offDrop = ui.drag.registerDropTarget(files, {
+    accepts: cabinet.drop.accepts,
+    action: cabinet.drop.action,
     onDrop(payload, drop) {
       const el = drop.target?.closest?.('.item');
       const onto = el && files.contains(el) ? st.shown[Number(el.dataset.i)] : null;
       const dragged = payload.data?.paths || [];
       const dir = onto && isDir(onto) && !dragged.includes(P.join(st.path, onto.name)) ? P.join(st.path, onto.name) : st.path;
-      dropInto(dir, payload, drop);
+      cabinet.drop.into(dir, payload, drop);
     },
   });
 
@@ -637,7 +623,7 @@ function createFinder(home, startPath = home) {
     // Right-click inside a multi-selection acts on all of it.
     if (e && st.sel.has(e.name) && st.sel.size > 1) {
       const list = chosen();
-      return showContextMenu(ev, [
+      return ui.contextMenu(ev, [
         { label: tt('開啟 {0} 個項目', list.length), run: () => openMany(list) },
         null,
         { label: tt('複製 {0} 個項目', list.length), run: () => copyOrCut('copy', list) },
@@ -649,9 +635,9 @@ function createFinder(home, startPath = home) {
     }
     select(el ? Number(el.dataset.i) : -1);
     if (!e) {
-      return showContextMenu(ev, [
+      return ui.contextMenu(ev, [
         { label: tt('新增資料夾'), run: newFolder },
-        { label: tt('在這裡開啟終端機'), run: () => launchApp('terminal', { cwd: st.path }) },
+        { label: tt('在這裡開啟終端機'), run: () => apps.launch('terminal', { cwd: st.path }) },
         null,
         { label: tt('貼上'), run: paste },
         { label: tt('重新整理'), run: refresh },
@@ -661,17 +647,17 @@ function createFinder(home, startPath = home) {
     }
     const full = P.join(st.path, e.name);
     const paths = sidebarPaths();
-    const withApps = shortcutKind(e.name) ? [] : openWithItems(full, { isDir: isDir(e), size: e.size, except: isDir(e) ? 'files' : null });
-    showContextMenu(ev, [
+    const withApps = cabinet.shortcut.kind(e.name) ? [] : cabinet.openWithItems(full, { isDir: isDir(e), size: e.size, except: isDir(e) ? 'files' : null });
+    ui.contextMenu(ev, [
       { label: tt('開啟'), run: () => open(e) },
-      shortcutKind(e.name) === 'app' && { label: tt('釘選到開始'), run: async () => {
+      cabinet.shortcut.kind(e.name) === 'app' && { label: tt('釘選到開始'), run: async () => {
         try {
-          const sc = await readShortcut(full);
-          if (sc?.kind !== 'app' || !getApp(sc.id)) return toast(tt('這不是有效的應用程式捷徑'), true);
-          if (isPinned(sc.id)) return toast(tt('已經釘選在開始了'));
-          pinApp(sc.id);
+          const sc = await cabinet.shortcut.read(full);
+          if (sc?.kind !== 'app' || !apps.get(sc.id)) return ui.toast(tt('這不是有效的應用程式捷徑'), true);
+          if (cabinet.pins.isPinned(sc.id)) return ui.toast(tt('已經釘選在開始了'));
+          cabinet.pins.pin(sc.id);
         } catch (err) {
-          toast(tt('無法讀取捷徑：{0}', errText(err)), true);
+          ui.toast(tt('無法讀取捷徑：{0}', errText(err)), true);
         }
       } },
       isDir(e) && { label: tt('加到側邊欄'), enabled: !paths.includes(full), run: () => setSidebar([...paths, full]) },
@@ -730,14 +716,14 @@ function createFinder(home, startPath = home) {
 
 // Each launch opens another window; { path } starts it in that folder.
 function openFinder({ path } = {}) {
-  finders.add(createFinder(conn.info.home, path || conn.info.home));
+  finders.add(createFinder(session.home, path || session.home));
 }
 
-on(EVENTS.fsChanged, (dir) => {
+fs.onChanged((dir) => {
   for (const f of finders) if (f.getPath() === dir) f.navigate(dir, false);
 });
-on(EVENTS.sessionResume, () => {
+events.on(events.EVENTS.sessionResume, () => {
   for (const f of finders) f.navigate(f.getPath(), false);
 });
 
-registerApp({ id: 'files', order: 10, name: tm('檔案櫃'), icon: fileCabinetSvg, startMenu: true, launch: openFinder });
+apps.register({ id: 'files', order: 10, name: tm('檔案櫃'), icon: fileCabinetSvg, startMenu: true, launch: openFinder });

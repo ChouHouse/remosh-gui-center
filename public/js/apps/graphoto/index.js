@@ -7,16 +7,10 @@ import { fmtSize } from '../../core/format.js';
 import { P } from '../../core/path.js';
 import { ICON, stroke } from '../../core/icons.js';
 import { graphotoSvg } from './icon.js';
-import { rpc } from '../../kernel/rpc.js';
-import { on, EVENTS } from '../../core/events.js';
-import { readFile } from '../../kernel/file-io.js';
-import { createWindow } from '../../kernel/wm.js';
-import { registerApp, launchApp, useAppStyle } from '../../kernel/apps.js';
-import { showContextMenu } from '../../shell/context-menu.js';
-import { registerDropTarget } from '../../shell/drag.js';
+import { apps, fs, windows, ui } from '../../sdk/index.js';
 import { tt } from '../../core/i18n.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const APP_NAME = 'Graphoto';
 const TYPES = {
@@ -47,7 +41,7 @@ function openViewer({ path = null } = {}) {
     const open = [...viewers].find((v) => v.path === path);
     if (open) return open.win.focus();
   }
-  const win = createWindow({ app: 'graphoto', title: path ? P.base(path) : APP_NAME, appName: APP_NAME, iconHtml: graphotoSvg(), width: 760, height: 540 });
+  const win = windows.open({ app: 'graphoto', title: path ? P.base(path) : APP_NAME, appName: APP_NAME, iconHtml: graphotoSvg(), width: 760, height: 540 });
   const v = { win, path: null, list: [], url: null, token: 0, scale: 1, rot: 0, tx: 0, ty: 0, fitted: true, natural: { w: 0, h: 0 } };
   viewers.add(v);
 
@@ -128,7 +122,7 @@ function openViewer({ path = null } = {}) {
     if (!v.path) return;
     const dir = P.parent(v.path);
     try {
-      const { entries } = await rpc('list', { path: dir });
+      const { entries } = await fs.list(dir);
       if (P.parent(v.path) !== dir) return;
       v.list = entries.filter((e) => (e.type === 'file' || e.targetType === 'file') && isImage(e.name)).map((e) => e.name).sort(byName.compare);
     } catch {
@@ -148,7 +142,7 @@ function openViewer({ path = null } = {}) {
     status();
     let bytes;
     try {
-      ({ bytes } = await readFile(path, {
+      ({ bytes } = await fs.readFile(path, {
         onProgress: (done, total) => {
           if (token === v.token) empty.textContent = tt('開啟中… {0}%', Math.floor((done / total) * 100));
         },
@@ -250,7 +244,7 @@ function openViewer({ path = null } = {}) {
   });
   stage.addEventListener('contextmenu', (ev) => {
     const has = !!v.natural.w;
-    showContextMenu(ev, [
+    ui.contextMenu(ev, [
       { label: tt('上一張'), enabled: v.list.length > 1, run: () => step(-1) },
       { label: tt('下一張'), enabled: v.list.length > 1, run: () => step(1) },
       null,
@@ -261,13 +255,13 @@ function openViewer({ path = null } = {}) {
       { label: tt('向左旋轉'), enabled: has, run: () => rotate(-90) },
       { label: tt('向右旋轉'), enabled: has, run: () => rotate(90) },
       null,
-      { label: tt('在檔案櫃中顯示'), enabled: !!v.path, run: () => launchApp('files', { path: P.parent(v.path) }) },
+      { label: tt('在檔案櫃中顯示'), enabled: !!v.path, run: () => apps.launch('files', { path: P.parent(v.path) }) },
       { label: tt('下載到這台電腦'), enabled: has, run: () => h('a', { href: v.url, download: P.base(v.path) }).click() },
     ]);
   });
 
   // Pictures dragged in from the file cabinet or the desktop.
-  const offDrop = registerDropTarget(win.el, {
+  const offDrop = ui.drag.registerDropTarget(win.el, {
     accepts: (payload) => payload.type === 'file' && !payload.data.isDir && (payload.data.paths || [payload.data.path]).some((p) => isImage(P.base(p))),
     action: () => tt('用 Graphoto 開啟'),
     onDrop: (payload) => {
@@ -277,7 +271,7 @@ function openViewer({ path = null } = {}) {
     },
   });
   // The folder changed (a picture added, renamed or deleted): list it again.
-  const offChanged = on(EVENTS.fsChanged, (dir) => {
+  const offChanged = fs.onChanged((dir) => {
     if (v.path && dir === P.parent(v.path)) loadList();
   });
 
@@ -304,14 +298,14 @@ function openViewer({ path = null } = {}) {
 }
 
 // A renamed or moved picture (or a folder above it) takes its window along.
-on(EVENTS.fsMoved, (from, to) => {
+fs.onMoved((from, to) => {
   for (const v of viewers) {
     const next = v.path === from ? to : v.path?.startsWith(from + '/') ? to + v.path.slice(from.length) : null;
     if (next) v.relocate(next);
   }
 });
 
-registerApp({
+apps.register({
   id: 'graphoto',
   order: 40,
   name: APP_NAME,
