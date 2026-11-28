@@ -114,7 +114,7 @@ style.css, i18n.json, other assets   optional
 
 - [x] **0. Ground.** Branch `beta`; CI publishes `:beta`; the translation tool
       (`npm run i18n`) and ESLint (`npm run lint`) are in the repo; this plan.
-- [ ] **1. Envelope and events.** `{ id, op, args }` on both sides; event names
+- [x] **1. Envelope and events.** `{ id, op, args }` on both sides; event names
       in `core/events.js` (`EVENTS`), every `emit` / `on` uses them.
 - [ ] **2. Window core.** Windows carry their app id (`data-app-id`); a
       documented window object with events instead of hooks; `kernel/wm.js`
@@ -155,7 +155,8 @@ style.css, i18n.json, other assets   optional
   Stop it by matching the exact process (`pgrep -x node`, then check its
   cmdline for `server/main.js`); never `pkill -f` a pattern that also appears
   in your own command.
-- Run the browser test (writes `/tmp/e2e.out`, ends with `EXIT n`):
+- Run the browser test: `/root/run-e2e.sh [--only=area,…]` (writes `/tmp/e2e.out`,
+  ends with `EXIT n`). What it does:
   ```
   printf 'export function add(a: number, b: number) {\n  return a + b;\n}\n' > /home/deskuser/project/src/math.ts
   cp /home/deskuser/docs/legacy.orig /home/deskuser/docs/legacy.asp

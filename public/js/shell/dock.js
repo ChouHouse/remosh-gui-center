@@ -1,7 +1,7 @@
 // The taskbar's own behaviour: right-click menus, launchers pinned to it,
 // focus mode, and dragging the entries into another order.
 import { $, h } from '../core/dom.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { errText } from '../core/errors.js';
 import { toast } from '../core/ui.js';
 import { getSettings } from '../core/settings.js';
@@ -83,7 +83,7 @@ function sync() {
   }
 }
 onWindowsChange(sync);
-on('settings:changed', renderPins);
+on(EVENTS.settingsChanged, renderPins);
 renderPins();
 
 // ---- focus mode: this window alone, as large as it goes

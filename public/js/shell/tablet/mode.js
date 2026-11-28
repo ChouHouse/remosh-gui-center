@@ -4,7 +4,7 @@
 // app at a time (wm.tablet); the rest of shell/tablet draws the home screen,
 // its dock and overlays.
 import { store } from '../../core/store.js';
-import { emit } from '../../core/events.js';
+import { emit, EVENTS } from '../../core/events.js';
 import { dialog } from '../../core/ui.js';
 import { animationMs } from '../../core/settings.js';
 import { tt } from '../../core/i18n.js';
@@ -36,7 +36,7 @@ export function setTablet(next) {
   apply();
   // back on the desktop the windows are where they were; bring the top one forward
   if (!on && !wm.focused) focusTop();
-  emit('tablet:changed', on);
+  emit(EVENTS.tabletChanged, on);
 }
 
 // What the buttons call: asks first, then switches.

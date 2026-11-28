@@ -1,5 +1,5 @@
 // Loads Monaco (the VS Code editor component) on demand and configures it.
-import { on } from '../../core/events.js';
+import { on, EVENTS } from '../../core/events.js';
 import { getLang } from '../../core/i18n.js';
 import { effectiveMode, onDeviceModeChange } from '../../shell/style.js';
 import { data, themePref } from './prefs.js';
@@ -39,7 +39,7 @@ export function loadMonaco() {
       }
       const sync = () => monaco.editor.setTheme(themeName());
       onDeviceModeChange(sync);
-      on('settings:changed', sync);
+      on(EVENTS.settingsChanged, sync);
       data.onChange(sync);
       sync();
       loadModules(monaco); // add-on modules: the language analysers (./modules)

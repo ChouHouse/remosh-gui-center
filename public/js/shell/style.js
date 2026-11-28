@@ -3,7 +3,7 @@
 import { $ } from '../core/dom.js';
 import { P } from '../core/path.js';
 import { rpc } from '../core/rpc.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { toBase64, fromBase64 } from '../core/text-codec.js';
 import { getSettings, updateSettings, settingsDir, wallpaperDir, animationMs, MAX_WALLPAPERS } from '../core/settings.js';
 import { tt, tm } from '../core/i18n.js';
@@ -174,11 +174,11 @@ export const clearWallpaper = () =>
     s.style.wallpaper = null;
   }, now);
 
-on('settings:changed', () => {
+on(EVENTS.settingsChanged, () => {
   applyAppearance();
   applyWallpaper();
 });
-on('session:end', () => {
+on(EVENTS.sessionEnd, () => {
   for (const url of urls.values()) URL.revokeObjectURL(url);
   urls.clear();
 });

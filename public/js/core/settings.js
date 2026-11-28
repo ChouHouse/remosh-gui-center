@@ -10,7 +10,7 @@
 // and react to it in apply() or by listening for the `settings:changed` event.
 import { conn, rpc } from './rpc.js';
 import { P } from './path.js';
-import { on, emit } from './events.js';
+import { on, emit, EVENTS } from './events.js';
 import { toast } from './ui.js';
 import { toBase64, fromBase64 } from './text-codec.js';
 import { tt } from './i18n.js';
@@ -128,7 +128,7 @@ function apply() {
   const root = document.documentElement;
   root.classList.toggle('no-anim', !current.animation.enabled);
   root.style.setProperty('--anim', animationMs() + 'ms');
-  emit('settings:changed', getSettings());
+  emit(EVENTS.settingsChanged, getSettings());
 }
 
 export const getSettings = () => structuredClone(current);
@@ -183,7 +183,7 @@ function writeFile(clean) {
     await rpc('mkdir', { path: settingsDir() });
     await rpc('write', { path: settingsPath(), data: toBase64(new TextEncoder().encode(JSON.stringify(file, null, 2) + '\n')) });
     raw = raw.files ? { ...file, files: raw.files } : file; // still readable this session, for the file cabinet's one-time move
-    emit('fs:changed', settingsDir());
+    emit(EVENTS.fsChanged, settingsDir());
   };
   const result = saveQueue.then(run);
   saveQueue = result.catch(() => {});
@@ -223,7 +223,7 @@ export async function updateSettings(mutate, { optimistic = false } = {}) {
 
 let ready = Promise.resolve();
 export const whenSettingsReady = () => ready;
-on('session:start', () => {
+on(EVENTS.sessionStart, () => {
   ready = loadSettings();
   // Settings found under the old name: write them under the new one, then drop the old file.
   ready.then(async () => {
@@ -237,7 +237,7 @@ on('session:start', () => {
     }
   });
 });
-on('session:end', () => {
+on(EVENTS.sessionEnd, () => {
   raw = {};
   current = structuredClone(DEFAULTS);
   apply();

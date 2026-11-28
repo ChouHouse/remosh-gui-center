@@ -11,7 +11,7 @@
 //         empty spot for the home screen.
 //   應用程式庫: every app, with a search box, the account and 登出.
 import { $, h } from '../../core/dom.js';
-import { on } from '../../core/events.js';
+import { on, EVENTS } from '../../core/events.js';
 import { conn } from '../../core/rpc.js';
 import { getSettings } from '../../core/settings.js';
 import { tt, tm, translateDom } from '../../core/i18n.js';
@@ -213,11 +213,11 @@ document.addEventListener('keydown', (ev) => {
 });
 translateDom(dock);
 translateDom(library);
-on('settings:changed', render);
-on('apps:requirements', render);
-on('lang:changed', render);
-on('tablet:changed', hideOverlays);
-on('session:end', () => {
+on(EVENTS.settingsChanged, render);
+on(EVENTS.appsRequirements, render);
+on(EVENTS.langChanged, render);
+on(EVENTS.tabletChanged, hideOverlays);
+on(EVENTS.sessionEnd, () => {
   hideOverlays();
   order = [];
   render();

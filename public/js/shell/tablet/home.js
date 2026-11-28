@@ -9,7 +9,7 @@
 // an app from the library is just not added). An app let go on the home screen
 // becomes an app shortcut there. See drag.js.
 import { $, h } from '../../core/dom.js';
-import { on } from '../../core/events.js';
+import { on, EVENTS } from '../../core/events.js';
 import { getSettings } from '../../core/settings.js';
 import { tm, translateDom } from '../../core/i18n.js';
 import { getApp } from '../apps.js';
@@ -145,11 +145,11 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && editing && isTablet()) setEditing(false);
 });
 
-on('desktop:items', render);
-on('settings:changed', render);
-on('lang:changed', render);
-on('tablet:changed', (tablet) => !tablet && setEditing(false));
-on('session:end', () => {
+on(EVENTS.desktopItems, render);
+on(EVENTS.settingsChanged, render);
+on(EVENTS.langChanged, render);
+on(EVENTS.tabletChanged, (tablet) => !tablet && setEditing(false));
+on(EVENTS.sessionEnd, () => {
   endPress();
   setEditing(false);
 });

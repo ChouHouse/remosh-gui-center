@@ -11,7 +11,7 @@ import { errText } from '../../core/errors.js';
 import { toast, dialog } from '../../core/ui.js';
 import { rpc } from '../../core/rpc.js';
 import { settingsSvg } from './icon.js';
-import { on } from '../../core/events.js';
+import { on, EVENTS } from '../../core/events.js';
 import { getSettings, saveSettings, updateSettings } from '../../core/settings.js';
 import { productLine } from '../../core/version.js';
 import { localSystem } from './local-system.js';
@@ -357,7 +357,7 @@ function openSettings(args) {
   });
   // Settings can change behind this window (e.g. a new file association is
   // remembered); follow along unless the user has unsaved edits here.
-  const off = on('settings:changed', (next) => {
+  const off = on(EVENTS.settingsChanged, (next) => {
     if (saving) return;
     if (JSON.stringify(draft) !== saved) {
       // Unsaved edits in another category: keep them, but the live categories

@@ -1,6 +1,6 @@
 // Taskbar clock; clicking it opens a month calendar.
 import { $, h } from '../core/dom.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { tt, tm } from '../core/i18n.js';
 
 const clock = $('#clock');
@@ -91,4 +91,4 @@ clock.addEventListener('keydown', (ev) => {
     clock.click();
   }
 });
-on('session:end', close);
+on(EVENTS.sessionEnd, close);

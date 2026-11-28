@@ -2,7 +2,7 @@
 // (window.js); this file keeps track of the windows and decides which one a
 // file opens in.
 import './i18n.js'; // this app's texts in the other languages
-import { on } from '../../core/events.js';
+import { on, EVENTS } from '../../core/events.js';
 import { wm } from '../../shell/wm.js';
 import { registerApp, useAppStyle } from '../../shell/apps.js';
 import { procoderSvg } from './icon.js';
@@ -94,7 +94,7 @@ const followPrefs = () => {
 data.onChange(followPrefs);
 // Until a look has been chosen Procoder goes by the desktop's light / dark.
 onDeviceModeChange(followPrefs);
-on('settings:changed', followPrefs);
+on(EVENTS.settingsChanged, followPrefs);
 
 // Ctrl/Cmd+S saves the active tab instead of the browser's "save page"; Alt+W
 // closes it, Ctrl/Cmd+B shows or hides the file tree and Ctrl+` the terminal
@@ -126,14 +126,14 @@ window.addEventListener('unhandledrejection', (ev) => {
 });
 
 // A renamed or moved file (or a folder above it) takes its open tab along.
-on('fs:moved', (from, to) => {
+on(EVENTS.fsMoved, (from, to) => {
   for (const inst of windows) inst.moved(from, to);
 });
-on('fs:changed', (dir) => {
+on(EVENTS.fsChanged, (dir) => {
   for (const inst of windows) inst.refreshTree(dir);
 });
 
-on('session:start', () => loadMonaco().catch(() => {})); // warm up so the first file opens quickly
+on(EVENTS.sessionStart, () => loadMonaco().catch(() => {})); // warm up so the first file opens quickly
 
 registerApp({
   id: 'editor',

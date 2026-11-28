@@ -24,7 +24,7 @@
 // (hasCommands). An app missing one stays in the start menu, dimmed, and says
 // what is missing instead of opening.
 import { rpc } from '../core/rpc.js';
-import { on, emit } from '../core/events.js';
+import { on, emit, EVENTS } from '../core/events.js';
 import { dialog } from '../core/ui.js';
 import { tt } from '../core/i18n.js';
 
@@ -64,9 +64,9 @@ export async function checkRequirements() {
     const lacking = requirements(app).filter((r) => !found.has(r.command));
     if (lacking.length) missing.set(app.id, lacking);
   }
-  emit('apps:requirements');
+  emit(EVENTS.appsRequirements);
 }
-on('session:start', checkRequirements);
+on(EVENTS.sessionStart, checkRequirements);
 
 function explainMissing(app) {
   const lacking = missingFor(app);

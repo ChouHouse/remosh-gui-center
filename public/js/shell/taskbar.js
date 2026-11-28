@@ -1,7 +1,7 @@
 // Taskbar behaviour chosen in 設定 → 工作列 (size, labels, alignment, auto-hide),
 // and sideways scrolling with the wheel when the entries do not fit.
 import { $ } from '../core/dom.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { getSettings, updateSettings } from '../core/settings.js';
 
 function apply() {
@@ -57,7 +57,7 @@ window.addEventListener('pointermove', (ev) => {
 }, { passive: true });
 
 let wasAutoHide = false;
-on('settings:changed', () => {
+on(EVENTS.settingsChanged, () => {
   apply();
   // Just switched on: show it once, so it is seen sliding away.
   const now = getSettings().taskbar.autoHide;

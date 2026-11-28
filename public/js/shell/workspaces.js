@@ -2,7 +2,7 @@
 // of the clock (or Tab pressed twice) shows them side by side with a preview;
 // right-click the button to jump straight to one.
 import { $, h } from '../core/dom.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { errText } from '../core/errors.js';
 import { toast } from '../core/ui.js';
 import { wm, winLayer, onWindowsChange, switchWorkspace, addWorkspace, removeWorkspace, resetWorkspaces, MAX_WORKSPACES } from './wm.js';
@@ -187,7 +187,7 @@ window.addEventListener('keydown', (ev) => {
   } else lastTab = now;
 }, true);
 
-on('session:end', () => {
+on(EVENTS.sessionEnd, () => {
   close();
   resetWorkspaces();
 });

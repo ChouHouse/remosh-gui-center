@@ -9,7 +9,7 @@ import { fmtSize } from '../../core/format.js';
 import { P } from '../../core/path.js';
 import { notepadSvg } from './icon.js';
 import { conn, rpc } from '../../core/rpc.js';
-import { on, emit } from '../../core/events.js';
+import { on, emit, EVENTS } from '../../core/events.js';
 import { decodeText, encodeText, toBase64, fromBase64 } from '../../core/text-codec.js';
 import { createWindow } from '../../shell/wm.js';
 import { attachMenuBar } from '../../shell/menubar.js';
@@ -105,7 +105,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
       const r = await rpc('write', { path: target, data: toBase64(bytes), ...guard });
       const moved = target !== note.path;
       Object.assign(note, { path: target, mtime: r.mtime, saved: text });
-      if (moved) emit('fs:changed', P.parent(target));
+      if (moved) emit(EVENTS.fsChanged, P.parent(target));
       return true;
     } catch (err) {
       if (err.code === 'changed-on-server') {
@@ -230,7 +230,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
 }
 
 // A renamed or moved file (or a folder above it) takes its open notepads along.
-on('fs:moved', (from, to) => {
+on(EVENTS.fsMoved, (from, to) => {
   for (const note of notes) {
     const next = note.path === from ? to : note.path?.startsWith(from + '/') ? to + note.path.slice(from.length) : null;
     if (next) {

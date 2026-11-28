@@ -7,7 +7,7 @@ const pending = new Map();
 ws.onmessage = (ev) => {
   const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) {
-    pending.get(m.id)(m);
+    pending.get(m.id)({ ok: m.ok, error: m.error, ...m.result });
     pending.delete(m.id);
   } else console.log('event', m);
 };
@@ -15,7 +15,7 @@ const rpc = (op, args = {}) =>
   new Promise((res) => {
     const id = ++seq;
     pending.set(id, res);
-    ws.send(JSON.stringify({ id, op, ...args }));
+    ws.send(JSON.stringify({ id, op, args }));
   });
 const assert = (c, m) => {
   if (!c) {

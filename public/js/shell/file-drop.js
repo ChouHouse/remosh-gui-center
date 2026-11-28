@@ -5,7 +5,7 @@ import { P, freeName } from '../core/path.js';
 import { errText } from '../core/errors.js';
 import { toast } from '../core/ui.js';
 import { rpc } from '../core/rpc.js';
-import { emit } from '../core/events.js';
+import { emit, EVENTS } from '../core/events.js';
 import { getApp } from './apps.js';
 import { appFile, linkFile, writeText } from './shortcuts.js';
 import { tt } from '../core/i18n.js';
@@ -47,8 +47,8 @@ export async function dropInto(dir, payload, mods) {
             name = freeName(P.base(from), taken);
             const to = P.join(dir, name);
             await rpc('move', { from, to });
-            emit('fs:moved', from, to);
-            emit('fs:changed', P.parent(from));
+            emit(EVENTS.fsMoved, from, to);
+            emit(EVENTS.fsChanged, P.parent(from));
           }
           taken.add(name);
           made.push(name);
@@ -57,7 +57,7 @@ export async function dropInto(dir, payload, mods) {
         }
       }
     }
-    if (made.length) emit('fs:changed', dir);
+    if (made.length) emit(EVENTS.fsChanged, dir);
   } catch (err) {
     toast(tt('無法放到這裡：{0}', errText(err)), true);
   }

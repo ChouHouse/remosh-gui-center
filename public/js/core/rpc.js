@@ -1,6 +1,6 @@
 // WebSocket connection to the server and the request/response helper.
 import { appError, ERROR_TEXT } from './errors.js';
-import { emit } from './events.js';
+import { emit, EVENTS } from './events.js';
 import { tt } from './i18n.js';
 
 export const conn = { ws: null, seq: 0, pending: new Map(), info: null, pingTimer: null, closing: false };
@@ -14,7 +14,7 @@ export function rpc(op, args) {
       reject(appError('timeout'));
     }, 60000);
     conn.pending.set(id, { resolve, reject, timer });
-    conn.ws.send(JSON.stringify({ id, op, ...args }));
+    conn.ws.send(JSON.stringify({ id, op, args: args || {} })); // reply: { id, ok, result | error }
   });
 }
 
@@ -36,7 +36,7 @@ export function openSocket() {
       if (!p) return;
       conn.pending.delete(msg.id);
       clearTimeout(p.timer);
-      if (msg.ok) p.resolve(msg);
+      if (msg.ok) p.resolve(msg.result);
       else {
         const e = appError(msg.error?.code || 'error', ERROR_TEXT[msg.error?.code] || msg.error?.message);
         e.detail = msg.error;
@@ -52,7 +52,7 @@ export function openSocket() {
         p.reject(appError('disconnected'));
       }
       conn.pending.clear();
-      if (conn.info && !conn.closing) emit('conn:lost');
+      if (conn.info && !conn.closing) emit(EVENTS.connLost);
     };
   });
 }

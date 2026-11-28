@@ -12,7 +12,7 @@ import { P } from '../../core/path.js';
 import { ICON, stroke } from '../../core/icons.js';
 import { toast } from '../../core/ui.js';
 import { rpc } from '../../core/rpc.js';
-import { on } from '../../core/events.js';
+import { on, EVENTS } from '../../core/events.js';
 import { copyText } from '../../core/clipboard.js';
 import { createWindow } from '../../shell/wm.js';
 import { registerApp, useAppStyle } from '../../shell/apps.js';
@@ -359,7 +359,7 @@ function openViewer({ path = null } = {}) {
 }
 
 // A renamed or moved database (or a folder above it) takes its window along.
-on('fs:moved', (from, to) => {
+on(EVENTS.fsMoved, (from, to) => {
   for (const v of viewers) {
     const next = v.path === from ? to : v.path?.startsWith(from + '/') ? to + v.path.slice(from.length) : null;
     if (next) v.relocate(next);

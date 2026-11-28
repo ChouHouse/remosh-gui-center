@@ -9,7 +9,7 @@
 // The language is a system setting (設定 › 系統); the choice is also kept in
 // the browser so the login screen, before any account is known, uses it too.
 import { store } from './store.js';
-import { emit } from './events.js';
+import { emit, EVENTS } from './events.js';
 import en from './i18n/en.js';
 import ja from './i18n/ja.js';
 
@@ -62,6 +62,6 @@ export function setLang(next) {
   lang = now;
   document.documentElement.lang = lang;
   translateDom();
-  emit('lang:changed', lang);
+  emit(EVENTS.langChanged, lang);
 }
 document.documentElement.lang = lang;

@@ -2,12 +2,12 @@
 import { $ } from '../core/dom.js';
 import { dialog } from '../core/ui.js';
 import { conn } from '../core/rpc.js';
-import { on, emit } from '../core/events.js';
+import { on, emit, EVENTS } from '../core/events.js';
 import { wm } from './wm.js';
 import { listApps, launchApp, unsavedCount } from './apps.js';
 import { tt } from '../core/i18n.js';
 
-on('session:start', () => {
+on(EVENTS.sessionStart, () => {
   $('#desktop').hidden = false; // must be visible before any window measures itself
   for (const app of listApps()) if (app.autostart) launchApp(app.id);
 });
@@ -29,7 +29,7 @@ export async function logout() {
   $('#dock-items').replaceChildren();
   wm.cascade = 0;
   $('#desktop').hidden = true;
-  emit('session:end');
+  emit(EVENTS.sessionEnd);
 }
 
 window.addEventListener('beforeunload', (ev) => {

@@ -10,7 +10,7 @@ import { P, freeName, isInvisible } from '../../core/path.js';
 import { ICON, folderSvg, fileSvg } from '../../core/icons.js';
 import { fileCabinetSvg } from './icon.js';
 import { conn, rpc } from '../../core/rpc.js';
-import { on, emit } from '../../core/events.js';
+import { on, emit, EVENTS } from '../../core/events.js';
 import { rawSettings } from '../../core/settings.js';
 import { appStore } from '../../core/app-store.js';
 import { createWindow } from '../../shell/wm.js';
@@ -483,8 +483,8 @@ function createFinder(home, startPath = home) {
     } catch (err) {
       return toast(tt('無法重新命名「{0}」：{1}', e.name, errText(err)), true);
     }
-    emit('fs:moved', from, to); // open documents follow the file
-    emit('fs:changed', st.path);
+    emit(EVENTS.fsMoved, from, to); // open documents follow the file
+    emit(EVENTS.fsChanged, st.path);
   }
 
   // Copy or cut one entry or a list of them.
@@ -513,15 +513,15 @@ function createFinder(home, startPath = home) {
         taken.add(name);
         done++;
         if (cutting) {
-          emit('fs:moved', from, P.join(dir, name));
-          emit('fs:changed', P.parent(from));
+          emit(EVENTS.fsMoved, from, P.join(dir, name));
+          emit(EVENTS.fsChanged, P.parent(from));
         }
       } catch (err) {
         toast(tt('無法貼上「{0}」：{1}', P.base(from), errText(err)), true);
       }
     }
     if (clip.mode === 'cut') await clearFiles();
-    if (done) emit('fs:changed', dir);
+    if (done) emit(EVENTS.fsChanged, dir);
     else render();
   }
 
@@ -543,7 +543,7 @@ function createFinder(home, startPath = home) {
         toast(tt('無法刪除「{0}」：{1}', e.name, errText(err)), true);
       }
     }
-    emit('fs:changed', st.path);
+    emit(EVENTS.fsChanged, st.path);
   }
 
   const modeText = (mode) => {
@@ -592,7 +592,7 @@ function createFinder(home, startPath = home) {
     } catch (err) {
       return toast(tt('無法建立「{0}」：{1}', name, errText(err)), true);
     }
-    emit('fs:changed', st.path);
+    emit(EVENTS.fsChanged, st.path);
   }
 
   // ---- drag items out; drop things in (onto a folder = into that folder)
@@ -733,10 +733,10 @@ function openFinder({ path } = {}) {
   finders.add(createFinder(conn.info.home, path || conn.info.home));
 }
 
-on('fs:changed', (dir) => {
+on(EVENTS.fsChanged, (dir) => {
   for (const f of finders) if (f.getPath() === dir) f.navigate(dir, false);
 });
-on('session:resume', () => {
+on(EVENTS.sessionResume, () => {
   for (const f of finders) f.navigate(f.getPath(), false);
 });
 

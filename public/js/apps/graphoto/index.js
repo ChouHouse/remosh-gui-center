@@ -8,7 +8,7 @@ import { P } from '../../core/path.js';
 import { ICON, stroke } from '../../core/icons.js';
 import { graphotoSvg } from './icon.js';
 import { rpc } from '../../core/rpc.js';
-import { on } from '../../core/events.js';
+import { on, EVENTS } from '../../core/events.js';
 import { readFile } from '../../core/file-io.js';
 import { createWindow } from '../../shell/wm.js';
 import { registerApp, launchApp, useAppStyle } from '../../shell/apps.js';
@@ -277,7 +277,7 @@ function openViewer({ path = null } = {}) {
     },
   });
   // The folder changed (a picture added, renamed or deleted): list it again.
-  const offChanged = on('fs:changed', (dir) => {
+  const offChanged = on(EVENTS.fsChanged, (dir) => {
     if (v.path && dir === P.parent(v.path)) loadList();
   });
 
@@ -304,7 +304,7 @@ function openViewer({ path = null } = {}) {
 }
 
 // A renamed or moved picture (or a folder above it) takes its window along.
-on('fs:moved', (from, to) => {
+on(EVENTS.fsMoved, (from, to) => {
   for (const v of viewers) {
     const next = v.path === from ? to : v.path?.startsWith(from + '/') ? to + v.path.slice(from.length) : null;
     if (next) v.relocate(next);

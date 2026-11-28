@@ -12,7 +12,7 @@
 //   data.folder()      the app's folder, for apps that keep more files there
 import { rpc } from './rpc.js';
 import { P } from './path.js';
-import { on } from './events.js';
+import { on, EVENTS } from './events.js';
 import { toast } from './ui.js';
 import { errText } from './errors.js';
 import { toBase64, fromBase64 } from './text-codec.js';
@@ -99,10 +99,10 @@ export function appStore(appId, { defaults = {}, migrate = null } = {}) {
     },
     folder,
   };
-  on('session:start', () => {
+  on(EVENTS.sessionStart, () => {
     ready = load();
   });
-  on('session:end', () => {
+  on(EVENTS.sessionEnd, () => {
     clearTimeout(timer);
     data = {};
     changed();

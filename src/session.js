@@ -51,21 +51,24 @@ export class Session {
     } catch {
       return this.send({ error: { code: 'bad-request', message: 'Invalid JSON' } });
     }
-    const { id, op } = msg;
+    // request { id, op, args }  ->  reply { id, ok: true, result } | { id, ok: false, error }
+    // (the arguments and the result never share an object with the envelope)
+    const { id, op, args = {} } = msg ?? {};
     try {
-      const result = await this.handle(op, msg);
-      this.send({ id, ok: true, ...result });
+      if (!args || typeof args !== 'object' || Array.isArray(args)) throw codeError('bad-request', 'Invalid arguments');
+      const result = await this.handle(op, args);
+      this.send({ id, ok: true, result: result ?? {} });
     } catch (err) {
       this.send({ id, ok: false, error: describeError(err) });
     }
   }
 
-  async handle(op, msg) {
+  async handle(op, args) {
     if (op === 'ping') return {};
-    if (op === 'connect') return this.login(msg);
+    if (op === 'connect') return this.login(args);
     if (!this.sftp) throw codeError('not-connected', 'Not connected');
-    if (!Object.hasOwn(ops, op)) throw codeError('bad-request', `Unknown op: ${op}`);
-    return ops[op]({ client: this.client, sftp: this.sftp, env: this.env, session: this }, msg);
+    if (typeof op !== 'string' || !Object.hasOwn(ops, op)) throw codeError('bad-request', `Unknown op: ${op}`);
+    return ops[op]({ client: this.client, sftp: this.sftp, env: this.env, session: this }, args);
   }
 
   async login(msg) {

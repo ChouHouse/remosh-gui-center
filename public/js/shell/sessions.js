@@ -4,7 +4,7 @@
 // a full-size iframe on top of it, so each has its own connection, windows and
 // settings, and all of them stay connected while only one is shown. The page
 // at the top keeps the list; iframes reach it through window.parent.
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { conn } from '../core/rpc.js';
 import { tt } from '../core/i18n.js';
 
@@ -96,6 +96,6 @@ export const onSessionsChange = (fn) => changeListeners.add(fn);
 // MCP servers sit behind https, so the usual web ports are not worth showing.
 export const hostLabel = ({ username, host, port, mode }) => `${username}@${host}${port === 22 || (mode === 'mcp' && (port === 443 || port === 80)) ? '' : ':' + port}`;
 const label = () => hostLabel(conn.info);
-on('session:start', () => host.setLabel(sessionId, label()));
-on('session:resume', () => host.setLabel(sessionId, label()));
-on('session:end', () => (embedded ? host.remove(sessionId) : host.setLabel('main', null)));
+on(EVENTS.sessionStart, () => host.setLabel(sessionId, label()));
+on(EVENTS.sessionResume, () => host.setLabel(sessionId, label()));
+on(EVENTS.sessionEnd, () => (embedded ? host.remove(sessionId) : host.setLabel('main', null)));

@@ -10,7 +10,7 @@ import { errText } from '../core/errors.js';
 import { toast, dialog } from '../core/ui.js';
 import { folderSvg, fileSvg } from '../core/icons.js';
 import { conn, rpc } from '../core/rpc.js';
-import { on, emit } from '../core/events.js';
+import { on, emit, EVENTS } from '../core/events.js';
 import { settingsDir, whenSettingsReady } from '../core/settings.js';
 import { getApp, launchApp } from './apps.js';
 import { showContextMenu } from './context-menu.js';
@@ -189,7 +189,7 @@ async function load(force) {
     listed = signature;
     items = next;
     render();
-    emit('desktop:items');
+    emit(EVENTS.desktopItems);
   } catch {
     /* keep what is shown; the next round tries again */
   }
@@ -246,7 +246,7 @@ async function remove(what) {
       toast(tt('無法刪除「{0}」：{1}', it.label, errText(err)), true);
     }
   }
-  emit('fs:changed', desktopDir());
+  emit(EVENTS.fsChanged, desktopDir());
 }
 
 const itemAt = (ev) => {
@@ -375,7 +375,7 @@ registerDropTarget(layer, {
 });
 
 // A renamed icon keeps its place.
-on('fs:moved', (from, to) => {
+on(EVENTS.fsMoved, (from, to) => {
   if (!active || P.parent(from) !== desktopDir() || P.parent(to) !== desktopDir()) return;
   const p = placed.get(P.base(from));
   if (!p) return;
@@ -385,10 +385,10 @@ on('fs:moved', (from, to) => {
 });
 new ResizeObserver(() => active && render()).observe(layer);
 
-on('fs:changed', (dir) => {
+on(EVENTS.fsChanged, (dir) => {
   if (active && dir === desktopDir()) load(true);
 });
-on('session:start', async () => {
+on(EVENTS.sessionStart, async () => {
   active = true;
   await whenSettingsReady();
   try {
@@ -401,7 +401,7 @@ on('session:start', async () => {
   clearInterval(timer);
   timer = setInterval(() => !document.hidden && load(false), 4000);
 });
-on('session:end', () => {
+on(EVENTS.sessionEnd, () => {
   active = false;
   clearInterval(timer);
   items = [];
@@ -412,7 +412,7 @@ on('session:end', () => {
   clearTimeout(saveTimer);
   resolved.clear();
   render();
-  emit('desktop:items');
+  emit(EVENTS.desktopItems);
 });
 
 // ---- for the tablet home screen (shell/tablet/home.js), which shows the same

@@ -12,7 +12,7 @@ import { acceptsDrop, dropAction, dropInto } from '../../shell/file-drop.js';
 import { putFiles, takeFiles, clearFiles, cutPaths } from '../../shell/file-clipboard.js';
 import { toast, dialog } from '../../core/ui.js';
 import { writeFile } from '../../core/file-io.js';
-import { emit } from '../../core/events.js';
+import { emit, EVENTS } from '../../core/events.js';
 import { tt } from '../../core/i18n.js';
 
 const CHEVRON = stroke('<path d="m6 3.5 4.5 4.5L6 12.5"/>');
@@ -153,7 +153,7 @@ export function createTree(actions) {
     }
     selected = full; // what was just made is the selected row
     await expand(dir);
-    emit('fs:changed', dir);
+    emit(EVENTS.fsChanged, dir);
     if (!isDir) actions.openFile(full, 0);
   }
 
@@ -190,8 +190,8 @@ export function createTree(actions) {
     for (const p of expanded) if (!dirs.has(p)) load(p, true);
     focusNext = to;
     if (selected === full) selected = to;
-    emit('fs:moved', full, to); // open tabs follow the file
-    emit('fs:changed', dir);
+    emit(EVENTS.fsMoved, full, to); // open tabs follow the file
+    emit(EVENTS.fsChanged, dir);
   }
 
   async function remove(full, name, isDir) {
@@ -208,7 +208,7 @@ export function createTree(actions) {
     }
     for (const p of [...expanded]) if (p === full || p.startsWith(full + '/')) expanded.delete(p);
     actions.removed(full);
-    emit('fs:changed', P.parent(full));
+    emit(EVENTS.fsChanged, P.parent(full));
   }
 
   // ---- copy / cut / paste, on the same clipboard as the file cabinet
@@ -248,15 +248,15 @@ export function createTree(actions) {
       last = to;
       if (cutting) {
         for (const p of [...expanded]) if (p === from || p.startsWith(from + '/')) expanded.delete(p);
-        emit('fs:moved', from, to); // open tabs follow the file
-        emit('fs:changed', P.parent(from));
+        emit(EVENTS.fsMoved, from, to); // open tabs follow the file
+        emit(EVENTS.fsChanged, P.parent(from));
       }
     }
     if (cutting) await clearFiles();
     if (!last) return render();
     focusNext = last;
     await expand(dir);
-    emit('fs:changed', dir);
+    emit(EVENTS.fsChanged, dir);
   }
 
   // Keyboard, on the row that has the focus (the one clicked last): F2 renames,

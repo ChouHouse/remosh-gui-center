@@ -11,7 +11,7 @@
 // Throws when the terminal cannot be opened.
 import { toast } from '../core/ui.js';
 import { rpc } from '../core/rpc.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { fromBase64 } from '../core/text-codec.js';
 import { showContextMenu } from './context-menu.js';
 import { copyText, readText } from '../core/clipboard.js';
@@ -74,14 +74,14 @@ export async function createTerminalView(host, { cwd = null, run = null, onExit 
     onExit?.();
   };
 
-  offs.push(on('remote:term:data', (m) => {
+  offs.push(on(EVENTS.termData, (m) => {
     if (tid == null) early.push(m);
     else if (m.tid === tid) term.write(fromBase64(m.data));
   }));
-  offs.push(on('remote:term:exit', (m) => {
+  offs.push(on(EVENTS.termExit, (m) => {
     if (m.tid === tid) ended(tt('\r\n\u001b[90m[工作階段已結束]\u001b[0m\r\n'));
   }));
-  offs.push(on('conn:lost', () => {
+  offs.push(on(EVENTS.connLost, () => {
     if (tid != null) ended(tt('\r\n\u001b[90m[連線已中斷]\u001b[0m\r\n'));
   }));
 

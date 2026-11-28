@@ -9,7 +9,7 @@ import { copyText } from '../../core/clipboard.js';
 import { procoderSvg } from './icon.js';
 import { conn, rpc } from '../../core/rpc.js';
 import { readFile, writeFile } from '../../core/file-io.js';
-import { emit } from '../../core/events.js';
+import { emit, EVENTS } from '../../core/events.js';
 import { decodeText, encodeText } from '../../core/text-codec.js';
 import { createWindow, wm } from '../../shell/wm.js';
 import { attachMenuBar } from '../../shell/menubar.js';
@@ -741,7 +741,7 @@ export function createProcoder(hub, { folder = null } = {}) {
       doc.savedVersion = version;
       relocate(doc, target);
       remember(target);
-      emit('fs:changed', P.parent(target));
+      emit(EVENTS.fsChanged, P.parent(target));
       toast(tt('已另存為 {0}', target));
       return true;
     } catch (err) {

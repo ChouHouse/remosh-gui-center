@@ -70,7 +70,7 @@ async function smoke(kind) {
   ws.onmessage = (ev) => {
     const m = JSON.parse(ev.data);
     if (m.id && pending.has(m.id)) {
-      pending.get(m.id)(m);
+      pending.get(m.id)({ ok: m.ok, error: m.error, ...m.result });
       pending.delete(m.id);
     } else events.push(m);
   };
@@ -78,7 +78,7 @@ async function smoke(kind) {
     new Promise((res) => {
       const id = ++seq;
       pending.set(id, res);
-      ws.send(JSON.stringify({ id, op, ...a }));
+      ws.send(JSON.stringify({ id, op, args: a }));
     });
   const b64 = (s) => Buffer.from(s).toString('base64');
   const unb64 = (s) => Buffer.from(s, 'base64').toString('utf8');
@@ -193,8 +193,11 @@ async function smoke(kind) {
     const ws2 = new WebSocket(`ws://127.0.0.1:${WEB_PORT}/ws`);
     await new Promise((res) => (ws2.onopen = res));
     const r2 = await new Promise((res) => {
-      ws2.onmessage = (ev) => res(JSON.parse(ev.data));
-      ws2.send(JSON.stringify({ id: 1, op: 'connect', mode: 'mcp', url: `http://127.0.0.1:${AGENT_PORT + 1}/mcp`, token: '' }));
+      ws2.onmessage = (ev) => {
+        const m = JSON.parse(ev.data);
+        res({ ok: m.ok, error: m.error, ...m.result });
+      };
+      ws2.send(JSON.stringify({ id: 1, op: 'connect', args: { mode: 'mcp', url: `http://127.0.0.1:${AGENT_PORT + 1}/mcp`, token: '' } }));
     });
     ws2.close();
     assert(r2.ok && r2.home === home, 'an agent started with --no-key lets in a login with no token');

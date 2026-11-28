@@ -6,7 +6,7 @@ import { $, h } from '../core/dom.js';
 import { store } from '../core/store.js';
 import { errText } from '../core/errors.js';
 import { conn, rpc, openSocket } from '../core/rpc.js';
-import { on, emit } from '../core/events.js';
+import { on, emit, EVENTS } from '../core/events.js';
 import { ensureGate } from './gate.js';
 import { host, otherSessions, onSessionsChange } from './sessions.js';
 import { tt, tm } from '../core/i18n.js';
@@ -158,7 +158,7 @@ async function connectWith(creds) {
     conn.pingTimer = setInterval(() => rpc('ping').catch(() => {}), 25000);
     saved = creds;
     loginEl.hidden = true;
-    emit(resume ? 'session:resume' : 'session:start');
+    emit(resume ? EVENTS.sessionResume : EVENTS.sessionStart);
   } catch (err) {
     if (ws) {
       if (conn.ws === ws) conn.ws = null;
@@ -240,8 +240,8 @@ form.addEventListener('submit', (ev) => {
   doLogin();
 });
 
-on('conn:lost', reconnect);
-on('session:end', () => {
+on(EVENTS.connLost, reconnect);
+on(EVENTS.sessionEnd, () => {
   saved = null;
   setKey('', '');
   showLogin();

@@ -2,7 +2,7 @@
 // full screen and logout.
 import { $, h } from '../core/dom.js';
 import { conn } from '../core/rpc.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { errText } from '../core/errors.js';
 import { toast } from '../core/ui.js';
 import { getSettings, updateSettings, animationMs } from '../core/settings.js';
@@ -116,7 +116,7 @@ function renderApps() {
 // Call once, after every app module has registered itself.
 export function initStartMenu() {
   renderApps();
-  on('apps:requirements', renderApps);
+  on(EVENTS.appsRequirements, renderApps);
   for (const list of [$('#sm-apps'), $('#sm-all-list')]) {
     // Right-click: open, pin or unpin.
     list.addEventListener('contextmenu', (ev) => {
@@ -140,7 +140,7 @@ export function initStartMenu() {
   $('#sm-all-btn').addEventListener('click', () => showView(true));
   $('#sm-back').addEventListener('click', () => showView(false));
 }
-on('settings:changed', renderApps);
+on(EVENTS.settingsChanged, renderApps);
 
 startBtn.addEventListener('click', () => (isOpen ? closeStart() : openStart()));
 $('#sm-user').addEventListener('click', () => {
@@ -194,6 +194,6 @@ $('#disconnect').addEventListener('click', () => {
   closeStart();
   logout();
 });
-on('session:start', showUser);
-on('session:resume', showUser);
-on('session:end', closeStart);
+on(EVENTS.sessionStart, showUser);
+on(EVENTS.sessionResume, showUser);
+on(EVENTS.sessionEnd, closeStart);

@@ -1,7 +1,7 @@
 // Full screen: entered right after a successful login, left on logout, and
 // switchable from the start menu.
 import { $ } from '../core/dom.js';
-import { on } from '../core/events.js';
+import { on, EVENTS } from '../core/events.js';
 import { host } from './sessions.js';
 import { tt } from '../core/i18n.js';
 
@@ -44,7 +44,7 @@ const button = $('#sm-fullscreen');
 const sync = () => {
   $('#sm-fullscreen-label').textContent = isFullscreen() ? tt('離開全螢幕') : tt('全螢幕');
 };
-on('lang:changed', sync);
+on(EVENTS.langChanged, sync);
 sync();
 if (canFullscreen) {
   button.hidden = false;
@@ -54,8 +54,8 @@ if (canFullscreen) {
   sync();
 }
 
-on('session:start', enterFullscreen);
+on(EVENTS.sessionStart, enterFullscreen);
 // Logging out of one of several users keeps the others, and the screen, as they are.
-on('session:end', () => {
+on(EVENTS.sessionEnd, () => {
   if (!host.list().some((s) => s.label)) leaveFullscreen();
 });

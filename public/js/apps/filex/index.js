@@ -10,7 +10,7 @@ import { fmtSize } from '../../core/format.js';
 import { P, freeName } from '../../core/path.js';
 import { fileSvg, ICON } from '../../core/icons.js';
 import { conn, rpc } from '../../core/rpc.js';
-import { emit, on } from '../../core/events.js';
+import { emit, on, EVENTS } from '../../core/events.js';
 import { toBase64 } from '../../core/text-codec.js';
 import { createWindow } from '../../shell/wm.js';
 import { pickPath } from '../../shell/picker.js';
@@ -171,7 +171,7 @@ function openFilex() {
       paintAll();
     }
     running = false;
-    for (const dir of changed) emit('fs:changed', dir);
+    for (const dir of changed) emit(EVENTS.fsChanged, dir);
   }
 
   function clearDone() {
@@ -223,7 +223,7 @@ function openFilex() {
   paintAll();
 }
 
-on('session:end', () => {
+on(EVENTS.sessionEnd, () => {
   open = null;
 });
 
