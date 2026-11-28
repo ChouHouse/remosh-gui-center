@@ -2,29 +2,21 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { store } from '../../core/store.js';
-import { appStore } from '../../kernel/app-store.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../shell/ui.js';
 import { fmtSize } from '../../core/format.js';
 import { P } from '../../core/path.js';
 import { notepadSvg } from './icon.js';
-import { conn, rpc } from '../../kernel/rpc.js';
-import { on, emit, EVENTS } from '../../core/events.js';
 import { decodeText, encodeText, toBase64, fromBase64 } from '../../core/text-codec.js';
-import { createWindow } from '../../kernel/wm.js';
-import { attachMenuBar } from '../../shell/menubar.js';
-import { pickPath } from '../../shell/picker.js';
-import { registerApp, useAppStyle } from '../../kernel/apps.js';
-import { showContextMenu } from '../../shell/context-menu.js';
+import { apps, fs, ui, windows, session, storage } from '../../sdk/index.js';
 import { tt, tm } from '../../core/i18n.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const UNTITLED = tm('未命名');
 const notes = new Set(); // every open notepad
 // Saved in ~/.remosh-gui/app/notepad/ (earlier versions kept it in the browser).
-const data = appStore('notepad', {
+const data = storage('notepad', {
   defaults: { wrap: true },
   migrate() {
     const wrap = store.get('notepadWrap', undefined);
@@ -37,9 +29,9 @@ async function openNotepad({ path = null, size = 0 } = {}) {
   if (path) {
     const open = [...notes].find((n) => n.path === path);
     if (open) return open.win.focus();
-    if (size > MAX_BYTES) return toast(tt('「{0}」太大（{1}），記事本上限是 5 MB', P.base(path), fmtSize(size)), true);
+    if (size > MAX_BYTES) return ui.toast(tt('「{0}」太大（{1}），記事本上限是 5 MB', P.base(path), fmtSize(size)), true);
   }
-  const win = createWindow({ app: 'notepad', title: path ? P.base(path) : tt(UNTITLED), appName: tm('記事本'), iconHtml: notepadSvg(), width: 600, height: 440 });
+  const win = windows.open({ app: 'notepad', title: path ? P.base(path) : tt(UNTITLED), appName: tm('記事本'), iconHtml: notepadSvg(), width: 600, height: 440 });
   const area = h('textarea', { class: 'np-text', spellcheck: 'false', 'aria-label': tt('文字內容') });
   const menubar = h('div', { class: 'ed-menubar' });
   const sState = h('span');
@@ -75,7 +67,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
   if (path) {
     area.disabled = true;
     try {
-      const res = await rpc('read', { path });
+      const res = await fs.read({ path });
       const decoded = decodeText(fromBase64(res.data));
       if (!decoded) throw Object.assign(new Error(tt('不是文字檔')), { code: 'binary' });
       note.crlf = decoded.text.includes('\r\n');
@@ -84,7 +76,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
       Object.assign(note, { encoding: decoded.encoding, bom: decoded.bom, mtime: res.mtime });
     } catch (err) {
       await win.close(true);
-      return toast(tt('無法開啟「{0}」：{1}', P.base(path), err.code === 'binary' ? tt('不是文字檔') : errText(err)), true);
+      return ui.toast(tt('無法開啟「{0}」：{1}', P.base(path), err.code === 'binary' ? tt('不是文字檔') : errText(err)), true);
     }
     if (!notes.has(note)) return; // closed while loading
     area.disabled = false;
@@ -95,29 +87,29 @@ async function openNotepad({ path = null, size = 0 } = {}) {
     try {
       bytes = encodeText(note.crlf ? area.value.replace(/\n/g, '\r\n') : area.value, note.encoding, note.bom);
     } catch (err) {
-      toast(tt('無法儲存：{0}', err.message), true);
+      ui.toast(tt('無法儲存：{0}', err.message), true);
       return false;
     }
     const text = area.value;
     note.saving = true;
     refresh();
     try {
-      const r = await rpc('write', { path: target, data: toBase64(bytes), ...guard });
+      const r = await fs.write({ path: target, data: toBase64(bytes), ...guard });
       const moved = target !== note.path;
       Object.assign(note, { path: target, mtime: r.mtime, saved: text });
-      if (moved) emit(EVENTS.fsChanged, P.parent(target));
+      if (moved) fs.changed(P.parent(target));
       return true;
     } catch (err) {
       if (err.code === 'changed-on-server') {
         note.saving = false;
-        const overwrite = await dialog({
+        const overwrite = await ui.dialog({
           title: tt('主機上的檔案已被修改'),
           message: tt('「{0}」在你開啟之後，主機上的內容有變動。要用你的版本覆寫嗎？', P.base(target)),
           buttons: [{ label: tt('取消'), value: false, cancel: true }, { label: tt('覆寫'), value: true, danger: true, default: true }],
         });
         return overwrite ? write(target, { force: true }) : false;
       }
-      toast(tt('無法儲存「{0}」：{1}', P.base(target), err.code === 'not-found' ? tt('資料夾不存在') : errText(err)), true);
+      ui.toast(tt('無法儲存「{0}」：{1}', P.base(target), err.code === 'not-found' ? tt('資料夾不存在') : errText(err)), true);
       return false;
     } finally {
       note.saving = false;
@@ -126,20 +118,20 @@ async function openNotepad({ path = null, size = 0 } = {}) {
   }
 
   async function saveAs() {
-    const target = await pickPath({ mode: 'save', start: note.path ? P.parent(note.path) : conn.info.home, name: note.path ? P.base(note.path) : tt(UNTITLED) + '.txt' });
+    const target = await ui.pickPath({ mode: 'save', start: note.path ? P.parent(note.path) : session.home, name: note.path ? P.base(note.path) : tt(UNTITLED) + '.txt' });
     if (!target) return false;
     if (target === note.path) return save();
     if ([...notes].some((n) => n !== note && n.path === target)) {
-      toast(tt('「{0}」已經在另一個記事本視窗開啟', P.base(target)), true);
+      ui.toast(tt('「{0}」已經在另一個記事本視窗開啟', P.base(target)), true);
       return false;
     }
     try {
-      const existing = await rpc('stat', { path: target });
-      if (existing.entry.type === 'dir') {
-        toast(tt('「{0}」是資料夾，請輸入檔名', target), true);
+      const existing = await fs.stat(target);
+      if (existing.type === 'dir') {
+        ui.toast(tt('「{0}」是資料夾，請輸入檔名', target), true);
         return false;
       }
-      const replace = await dialog({
+      const replace = await ui.dialog({
         title: tt('「{0}」已經存在', P.base(target)),
         message: tt('要取代 {0} 嗎？原本的內容會被覆蓋。', target),
         buttons: [{ label: tt('取消'), value: false, cancel: true, default: true }, { label: tt('取代'), value: true, danger: true }],
@@ -147,7 +139,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
       if (!replace) return false;
     } catch (err) {
       if (err.code !== 'not-found') {
-        toast(tt('無法另存到「{0}」：{1}', target, errText(err)), true);
+        ui.toast(tt('無法另存到「{0}」：{1}', target, errText(err)), true);
         return false;
       }
     }
@@ -160,7 +152,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
   note.save = save;
 
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
-  attachMenuBar(menubar, [
+  ui.menuBar(menubar, [
     {
       label: tt('檔案'),
       items: [
@@ -187,7 +179,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
       document.execCommand(name);
       refresh();
     };
-    showContextMenu(ev, [
+    ui.contextMenu(ev, [
       { label: tt('剪下'), enabled: hasSelection, run: command('cut') },
       { label: tt('複製'), enabled: hasSelection, run: command('copy') },
       { label: tt('貼上'), run: async () => {
@@ -196,7 +188,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
           area.setRangeText(await navigator.clipboard.readText(), area.selectionStart, area.selectionEnd, 'end');
           refresh();
         } catch {
-          toast(tt('瀏覽器不允許讀取剪貼簿，請改用 Ctrl+V'), true);
+          ui.toast(tt('瀏覽器不允許讀取剪貼簿，請改用 Ctrl+V'), true);
         }
       } },
       null,
@@ -213,7 +205,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
   win.on('beforeclose', async () => {
     if (!isDirty()) return true;
     win.focus();
-    const choice = await dialog({
+    const choice = await ui.dialog({
       title: tt('要儲存「{0}」的修改嗎？', note.path ? P.base(note.path) : tt(UNTITLED)),
       message: tt('不儲存的話，修改的內容會遺失。'),
       buttons: [
@@ -230,7 +222,7 @@ async function openNotepad({ path = null, size = 0 } = {}) {
 }
 
 // A renamed or moved file (or a folder above it) takes its open notepads along.
-on(EVENTS.fsMoved, (from, to) => {
+fs.onMoved((from, to) => {
   for (const note of notes) {
     const next = note.path === from ? to : note.path?.startsWith(from + '/') ? to + note.path.slice(from.length) : null;
     if (next) {
@@ -240,7 +232,7 @@ on(EVENTS.fsMoved, (from, to) => {
   }
 });
 
-registerApp({
+apps.register({
   id: 'notepad',
   order: 30,
   name: tm('記事本'),

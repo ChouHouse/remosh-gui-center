@@ -1,7 +1,7 @@
 // Procoder's preferences and its recent list, shared by every Procoder window
 // and saved in ~/.remosh-gui/app/editor/.
 import { store } from '../../core/store.js';
-import { appStore } from '../../kernel/app-store.js';
+import { storage } from '../../sdk/index.js';
 import { tm } from '../../core/i18n.js';
 
 export const APP_NAME = 'Procoder';
@@ -19,7 +19,7 @@ export const SIDE_MIN = 120;
 export const SIDE_MAX = 480;
 export const clampSide = (n) => Math.max(SIDE_MIN, Math.min(SIDE_MAX, Math.round(Number(n)) || SIDE_DEFAULT));
 export const clampFont = (n) => Math.max(FONT_MIN, Math.min(FONT_MAX, Math.round(Number(n)) || FONT_DEFAULT));
-export const data = appStore('editor', {
+export const data = storage('editor', {
   defaults: { fontSize: FONT_DEFAULT, minimap: true, wordWrap: 'off', recent: [], langs: {}, theme: null, folder: null, sideWidth: SIDE_DEFAULT, sideShown: true, analysis: true, panelHeight: 220, allowLarge: false },
   migrate() {
     const out = {};

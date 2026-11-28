@@ -2,20 +2,12 @@
 // down the left side. index.js keeps track of the windows.
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { fileSvg, stroke } from '../../core/icons.js';
 import { copyText } from '../../core/clipboard.js';
 import { procoderSvg } from './icon.js';
-import { conn, rpc } from '../../kernel/rpc.js';
-import { readFile, writeFile } from '../../kernel/file-io.js';
-import { emit, EVENTS } from '../../core/events.js';
 import { decodeText, encodeText } from '../../core/text-codec.js';
-import { createWindow, wm } from '../../kernel/wm.js';
-import { attachMenuBar } from '../../shell/menubar.js';
-import { showContextMenu } from '../../shell/context-menu.js';
-import { registerDropTarget } from '../../shell/drag.js';
-import { pickPath } from '../../shell/picker.js';
+import { fs, ui, windows, session } from '../../sdk/index.js';
 import { loadMonaco, themeName, procoderMode, NAME_LANG, EXT_LANG } from './monaco.js';
 import { buildWelcome } from './welcome.js';
 import { createTree } from './tree.js';
@@ -90,7 +82,7 @@ export function createProcoder(hub, { folder = null } = {}) {
       app.win.focus();
       return app;
     }
-    const win = createWindow({ app: 'editor', title: APP_NAME, appName: APP_NAME, iconHtml: procoderSvg(), width: 980, height: 620 });
+    const win = windows.open({ app: 'editor', title: APP_NAME, appName: APP_NAME, iconHtml: procoderSvg(), width: 980, height: 620 });
     const s = {
       state: h('span'),
       path: h('span', { class: 'path' }),
@@ -115,7 +107,7 @@ export function createProcoder(hub, { folder = null } = {}) {
     const pane = h('div', { class: 'pc-pane' });
     const tree = createTree({ openFile, openFolder: askOpenFolder, closeFolder, removed });
     const panel = createTerminalPanel({
-      startDir: () => panelStartDir(tree.root, active?.path, conn.info.home),
+      startDir: () => panelStartDir(tree.root, active?.path, session.home),
       changed: () => paintTools(),
       focusBack: () => focusEditor(),
     });
@@ -160,11 +152,11 @@ export function createProcoder(hub, { folder = null } = {}) {
     const me = (app = { win, tabsEl, host, pane, s, main, tree, panel, tools, editor: null, monaco: null });
     applySide();
     if (folder) tree.setRoot(folder);
-    attachMenuBar(menubar, buildMenus(), focusEditor);
+    ui.menuBar(menubar, buildMenus(), focusEditor);
 
     // Files dragged onto the window (from the file cabinet or the desktop) open
     // as tabs; a dropped folder becomes the folder in the file tree.
-    const offDrop = registerDropTarget(win.el, {
+    const offDrop = ui.drag.registerDropTarget(win.el, {
       accepts: (payload) => payload.type === 'file',
       action: () => tt('用 Procoder 開啟'),
       onDrop: (payload) => openDropped(payload.data.paths || [payload.data.path]),
@@ -328,7 +320,7 @@ export function createProcoder(hub, { folder = null } = {}) {
     tab.addEventListener('contextmenu', (ev) => {
       const others = docs.filter((d) => d !== doc);
       const right = docs.slice(docs.indexOf(doc) + 1);
-      showContextMenu(ev, [
+      ui.contextMenu(ev, [
         { label: tt('關閉'), run: () => closeDoc(doc) },
         { label: tt('關閉其他分頁'), enabled: others.length > 0, run: () => closeMany(others) },
         { label: tt('關閉右側分頁'), enabled: right.length > 0, run: () => closeMany(right) },
@@ -405,7 +397,7 @@ export function createProcoder(hub, { folder = null } = {}) {
       }
       app.pane.style.display = 'none';
       app.pane.replaceChildren();
-      if (wm.focused === app.win) focusEditor();
+      if (windows.focused() === app.win) focusEditor();
     } else {
       if (doc.kind === 'welcome') {
         doc.page = buildWelcome(recentList(), { newFile: () => openFile(), openFile: askOpen, openFolder: askOpenFolder, openRecent: openPath, forget });
@@ -468,7 +460,7 @@ export function createProcoder(hub, { folder = null } = {}) {
     if (!isDirty(doc)) return true;
     app.win.focus();
     activate(doc);
-    const choice = await dialog({
+    const choice = await ui.dialog({
       title: tt('要儲存「{0}」的修改嗎？', doc.name),
       message: tt('不儲存的話，修改的內容會遺失。'),
       buttons: [
@@ -496,7 +488,7 @@ export function createProcoder(hub, { folder = null } = {}) {
   function tabsMenu(ev) {
     const files = docs.filter((d) => d.kind === 'file');
     const saved = files.filter((d) => !isDirty(d));
-    showContextMenu(ev, [
+    ui.contextMenu(ev, [
       { label: tt('關閉所有分頁'), enabled: files.length > 0, run: () => closeMany(files) },
       { label: tt('關閉已儲存分頁'), enabled: saved.length > 0, run: () => closeMany(saved) },
     ]);
@@ -537,11 +529,11 @@ export function createProcoder(hub, { folder = null } = {}) {
     setPage(loading);
     const fail = (message) => {
       if (docs.includes(doc)) removeDoc(doc, { keepWindow: docs.length > 1 });
-      toast(message, true);
+      ui.toast(message, true);
     };
     let monaco, res;
     try {
-      [monaco, res] = await Promise.all([ensureEditor(), doc.path ? readFile(doc.path, {
+      [monaco, res] = await Promise.all([ensureEditor(), doc.path ? fs.readFile(doc.path, {
         onProgress: (done, total) => {
           loading.textContent = tt('開啟中… {0}%', Math.floor((done / total) * 100));
         },
@@ -574,12 +566,12 @@ export function createProcoder(hub, { folder = null } = {}) {
   async function openPath(ref) {
     const path = isFolderRef(ref) ? ref.slice(0, -1) : ref;
     try {
-      const { entry } = await rpc('stat', { path });
+      const entry = await fs.stat(path);
       if (entry.type === 'dir') return openFolder(path);
       await openFile(path, entry.size);
     } catch (err) {
       if (err.code === 'not-found') forget(ref);
-      toast(tt('無法開啟「{0}」：{1}', P.base(path), errText(err)), true);
+      ui.toast(tt('無法開啟「{0}」：{1}', P.base(path), errText(err)), true);
     }
   }
 
@@ -604,15 +596,15 @@ export function createProcoder(hub, { folder = null } = {}) {
     for (const doc of [...docs]) if (movedPath(doc.path, path, path) && !isDirty(doc)) removeDoc(doc);
   }
 
-  const startDir = () => (active?.path ? P.parent(active.path) : app?.tree.root || conn.info.home);
+  const startDir = () => (active?.path ? P.parent(active.path) : app?.tree.root || session.home);
 
   async function askOpen() {
-    const path = await pickPath({ mode: 'file', start: startDir() });
+    const path = await ui.pickPath({ mode: 'file', start: startDir() });
     if (path) await openPath(path);
   }
 
   async function askOpenFolder() {
-    const path = await pickPath({ mode: 'folder', start: app?.tree.root || startDir() });
+    const path = await ui.pickPath({ mode: 'folder', start: app?.tree.root || startDir() });
     if (path) openFolder(path);
   }
 
@@ -620,11 +612,11 @@ export function createProcoder(hub, { folder = null } = {}) {
     let folder = null;
     for (const path of paths) {
       try {
-        const { entry } = await rpc('stat', { path });
+        const entry = await fs.stat(path);
         if (entry.type === 'dir') folder = folder || path;
         else await openFile(path, entry.size);
       } catch (err) {
-        toast(tt('無法開啟「{0}」：{1}', P.base(path), errText(err)), true);
+        ui.toast(tt('無法開啟「{0}」：{1}', P.base(path), errText(err)), true);
       }
     }
     if (folder) openFolder(folder);
@@ -637,28 +629,28 @@ export function createProcoder(hub, { folder = null } = {}) {
     try {
       bytes = encodeText(doc.model.getValue(), doc.encoding, doc.bom);
     } catch (err) {
-      toast(tt('無法儲存「{0}」：{1}', doc.name, err.message), true);
+      ui.toast(tt('無法儲存「{0}」：{1}', doc.name, err.message), true);
       return false;
     }
     const version = doc.model.getAlternativeVersionId();
     doc.saving = true;
     refresh();
     try {
-      const r = await writeFile(doc.path, bytes, { expectMtime: doc.mtime, force });
+      const r = await fs.writeFile(doc.path, bytes, { expectMtime: doc.mtime, force });
       doc.mtime = r.mtime;
       doc.savedVersion = version;
       return true;
     } catch (err) {
       if (err.code === 'changed-on-server') {
         doc.saving = false;
-        const choice = await dialog({
+        const choice = await ui.dialog({
           title: tt('主機上的檔案已被修改'),
           message: tt('「{0}」在你開啟之後，主機上的內容有變動。要用你的版本覆寫嗎？', doc.name),
           buttons: [{ label: tt('取消'), value: false, cancel: true }, { label: tt('覆寫'), value: true, danger: true, default: true }],
         });
         return choice ? saveDoc(doc, true) : false;
       }
-      toast(tt('無法儲存「{0}」：{1}', doc.name, errText(err)), true);
+      ui.toast(tt('無法儲存「{0}」：{1}', doc.name, errText(err)), true);
       return false;
     } finally {
       doc.saving = false;
@@ -699,20 +691,20 @@ export function createProcoder(hub, { folder = null } = {}) {
 
   async function saveDocAs(doc) {
     if (!doc?.model || doc.saving) return false;
-    const target = await pickPath({ mode: 'save', start: doc.path ? P.parent(doc.path) : app?.tree.root || conn.info.home, name: doc.path ? doc.name : tt(UNTITLED) + '.txt' });
+    const target = await ui.pickPath({ mode: 'save', start: doc.path ? P.parent(doc.path) : app?.tree.root || session.home, name: doc.path ? doc.name : tt(UNTITLED) + '.txt' });
     if (!target) return false;
     if (target === doc.path) return saveDoc(doc);
     if (hub.owner(target)) {
-      toast(tt('「{0}」已經在另一個分頁開啟，請先關閉它', P.base(target)), true);
+      ui.toast(tt('「{0}」已經在另一個分頁開啟，請先關閉它', P.base(target)), true);
       return false;
     }
     try {
-      const existing = await rpc('stat', { path: target });
-      if (existing.entry.type === 'dir') {
-        toast(tt('「{0}」是資料夾，請輸入檔名', target), true);
+      const existing = await fs.stat(target);
+      if (existing.type === 'dir') {
+        ui.toast(tt('「{0}」是資料夾，請輸入檔名', target), true);
         return false;
       }
-      const overwrite = await dialog({
+      const overwrite = await ui.dialog({
         title: tt('「{0}」已經存在', P.base(target)),
         message: tt('要取代 {0} 嗎？原本的內容會被覆蓋。', target),
         buttons: [{ label: tt('取消'), value: false, cancel: true, default: true }, { label: tt('取代'), value: true, danger: true }],
@@ -720,7 +712,7 @@ export function createProcoder(hub, { folder = null } = {}) {
       if (!overwrite) return false;
     } catch (err) {
       if (err.code !== 'not-found') {
-        toast(tt('無法另存到「{0}」：{1}', target, errText(err)), true);
+        ui.toast(tt('無法另存到「{0}」：{1}', target, errText(err)), true);
         return false;
       }
     }
@@ -728,24 +720,24 @@ export function createProcoder(hub, { folder = null } = {}) {
     try {
       bytes = encodeText(doc.model.getValue(), doc.encoding, doc.bom);
     } catch (err) {
-      toast(tt('無法儲存：{0}', err.message), true);
+      ui.toast(tt('無法儲存：{0}', err.message), true);
       return false;
     }
     const version = doc.model.getAlternativeVersionId();
     doc.saving = true;
     refresh();
     try {
-      const r = await writeFile(target, bytes);
+      const r = await fs.writeFile(target, bytes);
       // The tab now edits the new file, like "Save As" in a desktop editor.
       doc.mtime = r.mtime;
       doc.savedVersion = version;
       relocate(doc, target);
       remember(target);
-      emit(EVENTS.fsChanged, P.parent(target));
-      toast(tt('已另存為 {0}', target));
+      fs.changed(P.parent(target));
+      ui.toast(tt('已另存為 {0}', target));
       return true;
     } catch (err) {
-      toast(tt('無法另存到「{0}」：{1}', target, err.code === 'not-found' ? tt('資料夾不存在') : errText(err)), true);
+      ui.toast(tt('無法另存到「{0}」：{1}', target, err.code === 'not-found' ? tt('資料夾不存在') : errText(err)), true);
       return false;
     } finally {
       doc.saving = false;

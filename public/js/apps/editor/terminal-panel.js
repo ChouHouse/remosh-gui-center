@@ -3,10 +3,9 @@
 // its left switches between them. Each Procoder window has its own.
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { stroke } from '../../core/icons.js';
-import { createTerminalView } from '../../shell/terminal-view.js';
+import { ui } from '../../sdk/index.js';
 import { data } from './prefs.js';
 import { tt } from '../../core/i18n.js';
 
@@ -85,7 +84,7 @@ export function createTerminalPanel({ startDir, changed, focusBack }) {
     select(t);
     changed();
     try {
-      t.view = await createTerminalView(host, {
+      t.view = await ui.terminal.view(host, {
         cwd,
         keys: (ev) => {
           if (!isPanelKey(ev)) return false;
@@ -97,7 +96,7 @@ export function createTerminalPanel({ startDir, changed, focusBack }) {
       if (!terms.includes(t)) return t.view?.dispose();
       if (current === t && shown) t.view.focus();
     } catch (err) {
-      toast(tt('無法開啟終端機：{0}', errText(err)), true);
+      ui.toast(tt('無法開啟終端機：{0}', errText(err)), true);
       close(t);
     }
     return t;

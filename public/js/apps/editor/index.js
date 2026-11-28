@@ -3,20 +3,17 @@
 // file opens in.
 import './i18n.js'; // this app's texts in the other languages
 import { on, EVENTS } from '../../core/events.js';
-import { wm } from '../../kernel/wm.js';
-import { registerApp, useAppStyle } from '../../kernel/apps.js';
+import { apps, fs, ui, system, windows as sdkWindows } from '../../sdk/index.js';
 import { procoderSvg } from './icon.js';
 import { loadMonaco } from './monaco.js';
 import { APP_NAME, data, toggleSide, themePref, setTheme } from './prefs.js';
-import { dialog } from '../../shell/ui.js';
-import { effectiveMode, onDeviceModeChange } from '../../shell/style.js';
 import { createProcoder } from './window.js';
 import { initModules } from './modules.js';
 import { isPanelKey } from './terminal-panel.js';
 import { P } from '../../core/path.js';
 import { tt } from '../../core/i18n.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 // Open Procoder windows, least recently used first: a file opened from outside
 // (the file cabinet, the desktop) goes to the last one that was used.
@@ -70,8 +67,8 @@ async function askThemeOnce() {
   await data.ready();
   if (themePref() || asking) return;
   asking = true;
-  const dark = effectiveMode() === 'dark';
-  const choice = await dialog({
+  const dark = system.style.effectiveMode() === 'dark';
+  const choice = await ui.dialog({
     title: tt('Procoder 要用亮色還是暗色？'),
     message: tt('之後可以從 Procoder 的「介面」選單更改。'),
     buttons: [{ label: tt('亮色'), value: 'light', default: !dark }, { label: tt('暗色'), value: 'dark', default: dark }],
@@ -93,14 +90,14 @@ const followPrefs = () => {
 };
 data.onChange(followPrefs);
 // Until a look has been chosen Procoder goes by the desktop's light / dark.
-onDeviceModeChange(followPrefs);
+system.style.onDeviceModeChange(followPrefs);
 on(EVENTS.settingsChanged, followPrefs);
 
 // Ctrl/Cmd+S saves the active tab instead of the browser's "save page"; Alt+W
 // closes it, Ctrl/Cmd+B shows or hides the file tree and Ctrl+` the terminal
 // panel, also when the focus is outside the editor (e.g. on the welcome page).
 window.addEventListener('keydown', (ev) => {
-  const inst = document.querySelector('.modal') ? null : windows.find((w) => w.win === wm.focused);
+  const inst = document.querySelector('.modal') ? null : windows.find((w) => w.win === sdkWindows.focused());
   const inEditor = !!ev.target.closest?.('.monaco-editor'); // Monaco's own keybindings handle it there
   const cmd = (ev.ctrlKey || ev.metaKey) && !ev.altKey;
   if (cmd && ev.key.toLowerCase() === 's') {
@@ -126,16 +123,16 @@ window.addEventListener('unhandledrejection', (ev) => {
 });
 
 // A renamed or moved file (or a folder above it) takes its open tab along.
-on(EVENTS.fsMoved, (from, to) => {
+fs.onMoved((from, to) => {
   for (const inst of windows) inst.moved(from, to);
 });
-on(EVENTS.fsChanged, (dir) => {
+fs.onChanged((dir) => {
   for (const inst of windows) inst.refreshTree(dir);
 });
 
 on(EVENTS.sessionStart, () => loadMonaco().catch(() => {})); // warm up so the first file opens quickly
 
-registerApp({
+apps.register({
   id: 'editor',
   order: 20,
   name: APP_NAME,

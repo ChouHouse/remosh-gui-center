@@ -12,7 +12,7 @@
 // pyright takes its files once, when it starts. When an edit brings in an
 // import that needs files it does not have, they are fetched and pyright is
 // started again with the larger set.
-import { rpc } from '../../../../kernel/rpc.js';
+import { server } from '../../../../sdk/index.js';
 import { P } from '../../../../core/path.js';
 import { errText } from '../../../../core/errors.js';
 import { tt, tm } from '../../../../core/i18n.js';
@@ -73,7 +73,7 @@ async function collect(s) {
   const models = [...s.models];
   for (const m of models) s.imports.set(m, importLines(m.getValue()));
   try {
-    const res = await rpc('pyCollect', {
+    const res = await server.call('pyCollect', {
       root: s.root,
       code: models.map((m) => m.getValue()),
       skip: Object.keys(s.files),
