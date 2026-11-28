@@ -1,9 +1,15 @@
 // e2e area "terminal": terminal. Run alone with --only=terminal (see test/e2e.cjs).
+// Shows a folder in the (first) file cabinet window, wherever an earlier area left it.
+const showFolder = (page, path) => page.evaluate((p) => import('/js/kernel/wm.js').then((m) => {
+  const win = m.wm.wins.find((w) => w.app === 'files');
+  win.focus();
+  win.navigate(p);
+}), path);
 module.exports = {
   needs: ['setup'],
-  // The file cabinet shows ~/project (setup leaves it in project/src).
-  async alone({ page, item }) {
-    await page.click('button[title="上層資料夾"]');
+  // The file cabinet shows ~/project.
+  async alone({ page, item, home }) {
+    await showFolder(page, home + '/project');
     await item('hello.sh').waitFor();
   },
   async run(shared) {

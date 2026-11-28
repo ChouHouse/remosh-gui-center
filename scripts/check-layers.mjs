@@ -5,8 +5,12 @@
 //   shell/    imports core, kernel and shell; the shared parts (shell/*.js)
 //             do not import a layout, and the two layouts (shell/desktop/,
 //             shell/tablet/) do not import each other
-//   apps/<id> may import core, kernel and shell, but not another app
+//   sdk/      the App SDK: imports core, kernel and shell (any layout); only apps import it
+//   apps/<id> imports core, sdk and its own folder only (not kernel or shell, not another app)
 //   main.js   the entry point: anything
+//
+// --strict-apps makes an app's import of kernel/ or shell/ an error; without it
+// those are listed as warnings (while phase 4 moves the apps onto the SDK).
 //
 // Run: node scripts/check-layers.mjs   (also part of `npm run lint`).
 // Exits with 1 and lists every import that goes the wrong way.
@@ -31,6 +35,7 @@ function layerOf(rel) {
     return { name: 'shell', layout: null };
   }
   if (top === 'apps') return { name: 'apps', app: second };
+  if (top === 'sdk') return { name: 'sdk' };
   return { name: 'entry' };
 }
 
@@ -75,11 +80,16 @@ function violation(from, to) {
       if (from.layout !== to.layout) return `the ${from.layout} layout imports the ${to.layout} layout`;
     }
   }
+  if (to.name === 'sdk' && !['apps', 'sdk'].includes(from.name)) return `${from.name} imports the SDK (only apps do)`;
+  if (from.name === 'sdk' && to.name === 'apps') return 'the SDK imports an app';
   if (from.name === 'apps' && to.name === 'apps' && to.app !== from.app) return 'an app imports another app';
+  if (from.name === 'apps' && (to.name === 'kernel' || to.name === 'shell')) return { soft: `an app imports ${to.name} (use the SDK)` };
   return null;
 }
+const strictApps = process.argv.includes('--strict-apps');
 
 const problems = [];
+const soft = [];
 for (const file of walk(ROOT)) {
   const rel = path.relative(ROOT, file).split(path.sep).join('/');
   const from = layerOf(rel);
@@ -87,7 +97,9 @@ for (const file of walk(ROOT)) {
     const target = resolve(rel, spec);
     if (!target) continue;
     const why = violation(from, layerOf(target));
-    if (why) problems.push(`public/js/${rel}:${line}  ${spec}  (${why})`);
+    if (!why) continue;
+    if (why.soft && !strictApps) soft.push(`public/js/${rel}:${line}  ${spec}  (${why.soft})`);
+    else problems.push(`public/js/${rel}:${line}  ${spec}  (${why.soft || why})`);
   }
 }
 
@@ -95,4 +107,5 @@ if (problems.length) {
   console.error(`Imports that go up a layer (see docs/REFACTOR.md):\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log('layers: ok');
+if (soft.length) console.log(`layers: ok, but ${soft.length} app import(s) still bypass the SDK (--strict-apps to list them as errors)`);
+else console.log('layers: ok');

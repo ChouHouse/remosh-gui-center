@@ -1,16 +1,23 @@
 // e2e area "files": right-click menus. Run alone with --only=files (see test/e2e.cjs).
+// Shows a folder in the (first) file cabinet window, wherever an earlier area left it.
+const showFolder = (page, path) => page.evaluate((p) => import('/js/kernel/wm.js').then((m) => {
+  const win = m.wm.wins.find((w) => w.app === 'files');
+  win.focus();
+  win.navigate(p);
+}), path);
 module.exports = {
   needs: ['setup'],
-  // Procoder's first-run question (light or dark) is answered in the editor
-  // area, and the file cabinet is back at the home folder.
-  async alone({ page, item }) {
-    await page.click('button[title="上層資料夾"]');
-    await item('src').waitFor();
-    await page.click('button[title="上層資料夾"]');
+  // Procoder's first-run question (light or dark) is answered (by the editor
+  // area, or here), and the file cabinet is back at the home folder.
+  async alone({ page, item, home, sleep }) {
+    await showFolder(page, home);
     await item('docs').waitFor();
     await page.click('#start-btn');
     await page.click('#sm-editor');
-    await page.locator('.modal button', { hasText: '亮色' }).click();
+    await page.locator('.win[data-app="Procoder"]').waitFor();
+    await sleep(500);
+    const ask = page.locator('.modal button', { hasText: '亮色' });
+    if (await ask.count()) await ask.click();
     await page.locator('.win[data-app="Procoder"] .traffic .close').click();
     await page.waitForFunction(() => !document.querySelector('.win[data-app="Procoder"]'));
   },
