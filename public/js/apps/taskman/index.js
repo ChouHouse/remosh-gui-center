@@ -5,20 +5,17 @@ import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
 import { fmtSize, fmtDuration } from '../../core/format.js';
 import { gaugeSvg } from './icon.js';
-import { conn, rpc } from '../../kernel/rpc.js';
 import { store } from '../../core/store.js';
-import { appStore } from '../../kernel/app-store.js';
-import { createWindow } from '../../kernel/wm.js';
-import { registerApp, useAppStyle } from '../../kernel/apps.js';
+import { apps, session, server, windows, storage } from '../../sdk/index.js';
 import { parseStats } from './stats.js';
 import { openProcessWindow } from './process.js';
 import { lineChart } from './chart.js';
 import { tt, tm } from '../../core/i18n.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 // Saved in ~/.remosh-gui/app/tasks/: which page was open last.
-const data = appStore('tasks', {
+const data = storage('tasks', {
   defaults: { tab: 'procs' },
   migrate() {
     const tab = store.get('tmTab', undefined);
@@ -32,7 +29,7 @@ const HISTORY = 60; // samples kept for the charts (3 s apart: three minutes)
 let taskman = null;
 function openTaskManager() {
   if (taskman) return taskman.focus();
-  const win = (taskman = createWindow({ app: 'tasks', title: tt('工作管理員'), appName: tm('工作管理員'), iconHtml: gaugeSvg(), width: 640, height: 520 }));
+  const win = (taskman = windows.open({ app: 'tasks', title: tt('工作管理員'), appName: tm('工作管理員'), iconHtml: gaugeSvg(), width: 640, height: 520 }));
   const meta = h('div', { class: 'tm-meta' });
   // One card on the 圖表 page: a figure, a line under it, a bar, and a chart.
   const meter = (key, title, withChart = true) => {
@@ -196,9 +193,9 @@ function openTaskManager() {
   async function tick() {
     if (!alive) return;
     let delay = 3000;
-    if (!win.minimized && conn.ws) {
+    if (!win.minimized && session.connected) {
       try {
-        const res = await rpc('stats');
+        const res = await server.call('stats');
         if (!alive) return;
         const s = parseStats(res.out);
         if (last) prev = last;
@@ -231,4 +228,4 @@ function openTaskManager() {
   return win;
 }
 
-registerApp({ id: 'tasks', order: 70, name: tm('工作管理員'), icon: gaugeSvg, startMenu: true, launch: openTaskManager });
+apps.register({ id: 'tasks', order: 70, name: tm('工作管理員'), icon: gaugeSvg, startMenu: true, launch: openTaskManager });

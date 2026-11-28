@@ -4,21 +4,17 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast } from '../../shell/ui.js';
 import { P } from '../../core/path.js';
 import { terminalSvg } from './icon.js';
-import { rpc } from '../../kernel/rpc.js';
-import { createWindow } from '../../kernel/wm.js';
-import { registerApp, useAppStyle } from '../../kernel/apps.js';
-import { createTerminalView, shellQuote } from '../../shell/terminal-view.js';
+import { apps, fs, windows, ui } from '../../sdk/index.js';
 import { tt, tm } from '../../core/i18n.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const RUN_MODE = 0o777; // permissions given to a file before it is run
 
 async function openTerminal({ path = null, cwd = null } = {}) {
-  const win = createWindow({ app: 'terminal', title: path ? P.base(path) : cwd ? P.base(cwd) : tt('終端機'), appName: tm('終端機'), iconHtml: terminalSvg(), width: 720, height: 440 });
+  const win = windows.open({ app: 'terminal', title: path ? P.base(path) : cwd ? P.base(cwd) : tt('終端機'), appName: tm('終端機'), iconHtml: terminalSvg(), width: 720, height: 440 });
   const host = h('div', { class: 'term-host' });
   win.body.append(host);
   let view = null;
@@ -28,22 +24,22 @@ async function openTerminal({ path = null, cwd = null } = {}) {
     view?.dispose();
   });
   try {
-    if (path) await rpc('chmod', { path, mode: RUN_MODE });
+    if (path) await fs.chmod(path, RUN_MODE);
     if (!alive) return;
     // Opened on a file: run it from its own folder, like typing ./name.
     // Opened from a folder in the file cabinet: start there.
-    const run = path ? `cd -- ${shellQuote(P.parent(path))} && ${shellQuote('./' + P.base(path))}\n` : null;
-    view = await createTerminalView(host, { cwd, run });
+    const run = path ? `cd -- ${ui.terminal.quote(P.parent(path))} && ${ui.terminal.quote('./' + P.base(path))}\n` : null;
+    view = await ui.terminal.view(host, { cwd, run });
     if (!alive) return view?.dispose();
     win.on('focus', () => view.focus());
     view.focus();
   } catch (err) {
     await win.close(true);
-    toast(tt('無法開啟終端機：{0}', errText(err)), true);
+    ui.toast(tt('無法開啟終端機：{0}', errText(err)), true);
   }
 }
 
-registerApp({
+apps.register({
   id: 'terminal',
   order: 60,
   name: tm('終端機'),

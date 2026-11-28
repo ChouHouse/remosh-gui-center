@@ -10,18 +10,12 @@ import { errText } from '../../core/errors.js';
 import { fmtSize } from '../../core/format.js';
 import { P } from '../../core/path.js';
 import { ICON, stroke } from '../../core/icons.js';
-import { toast } from '../../shell/ui.js';
-import { rpc } from '../../kernel/rpc.js';
-import { on, EVENTS } from '../../core/events.js';
 import { copyText } from '../../core/clipboard.js';
-import { createWindow } from '../../kernel/wm.js';
-import { registerApp, useAppStyle } from '../../kernel/apps.js';
-import { pickPath } from '../../shell/picker.js';
-import { showContextMenu } from '../../shell/context-menu.js';
+import { apps, fs, server, windows, ui } from '../../sdk/index.js';
 import { tt, tm } from '../../core/i18n.js';
 import { sqliteSvg } from './icon.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const APP_NAME = tm('SQLite 檢視器');
 export const SQLITE_EXTS = ['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3'];
@@ -62,7 +56,7 @@ function cellEl(v) {
 }
 const copyValue = (v) => {
   const t = v !== null && typeof v === 'object' && 'blob' in v ? v.hex : cellText(v);
-  copyText(t ?? 'NULL').then(() => toast(tt('已複製')));
+  copyText(t ?? 'NULL').then(() => ui.toast(tt('已複製')));
 };
 
 // A results table; a click on a header asks for sorting (when sortable).
@@ -80,9 +74,9 @@ function grid(columns, rows, { order, desc, sort } = {}) {
     tr.addEventListener('contextmenu', (ev) => {
       const i = [...tr.children].indexOf(ev.target.closest('td'));
       if (i < 0) return;
-      showContextMenu(ev, [
+      ui.contextMenu(ev, [
         { label: tt('複製值'), run: () => copyValue(r[i]) },
-        { label: tt('複製整列'), run: () => copyText(r.map((v) => cellText(v) ?? '').join('\t')).then(() => toast(tt('已複製'))) },
+        { label: tt('複製整列'), run: () => copyText(r.map((v) => cellText(v) ?? '').join('\t')).then(() => ui.toast(tt('已複製'))) },
       ]);
     });
     return tr;
@@ -97,7 +91,7 @@ function openViewer({ path = null } = {}) {
     const open = [...viewers].find((v) => v.path === path);
     if (open) return open.win.focus();
   }
-  const win = createWindow({ app: 'sqlite', title: path ? P.base(path) : tt(APP_NAME), appName: APP_NAME, iconHtml: sqliteSvg(), width: 960, height: 580 });
+  const win = windows.open({ app: 'sqlite', title: path ? P.base(path) : tt(APP_NAME), appName: APP_NAME, iconHtml: sqliteSvg(), width: 960, height: 580 });
   const v = { win, path: null, db: null, tables: [], current: null, tab: 'data', token: 0 };
   viewers.add(v);
 
@@ -131,7 +125,7 @@ function openViewer({ path = null } = {}) {
   }
 
   async function choose() {
-    const p = await pickPath({ mode: 'file', title: tt('開啟 SQLite 資料庫'), start: v.path ? P.parent(v.path) : undefined });
+    const p = await ui.pickPath({ mode: 'file', title: tt('開啟 SQLite 資料庫'), start: v.path ? P.parent(v.path) : undefined });
     if (!p) return;
     const other = [...viewers].find((o) => o !== v && o.path === p);
     if (other) return other.win.focus();
@@ -139,7 +133,7 @@ function openViewer({ path = null } = {}) {
   }
 
   function release() {
-    if (v.db) rpc('sqliteClose', { db: v.db }).catch(() => {});
+    if (v.db) server.call('sqliteClose', { db: v.db }).catch(() => {});
     v.db = null;
   }
 
@@ -153,14 +147,14 @@ function openViewer({ path = null } = {}) {
     showBlank(h('div', { class: 'sq-loading' }, tt('正在讀取「{0}」…', P.base(p))));
     let res;
     try {
-      res = await rpc('sqliteOpen', { path: p });
+      res = await server.call('sqliteOpen', { path: p });
     } catch (e) {
       if (token !== v.token) return;
       bReload.disabled = false;
       return showBlank(h('div', null, tt('無法開啟「{0}」：', P.base(p))), h('div', { class: 'sq-err' }, err(e)),
         h('button', { type: 'button', class: 'sq-pick', onclick: () => choose() }, tt('開啟其他檔案…')));
     }
-    if (token !== v.token || !viewers.has(v)) return rpc('sqliteClose', { db: res.db }).catch(() => {});
+    if (token !== v.token || !viewers.has(v)) return server.call('sqliteClose', { db: res.db }).catch(() => {});
     v.db = res.db;
     v.size = res.size;
     v.tables = res.tables;
@@ -190,12 +184,12 @@ function openViewer({ path = null } = {}) {
           h('span', { class: 'ico', html: type === 'view' ? I.view : I.table }), h('span', { class: 'nm' }, t.name),
           t.rows != null ? h('small', null, t.rows.toLocaleString()) : null);
         row.addEventListener('click', () => select(t.name));
-        row.addEventListener('contextmenu', (ev) => showContextMenu(ev, [
+        row.addEventListener('contextmenu', (ev) => ui.contextMenu(ev, [
           { label: tt('查看資料'), run: () => select(t.name, { tab: 'data' }) },
           { label: tt('查看結構'), run: () => select(t.name, { tab: 'schema' }) },
           { label: tt('用 SQL 查詢'), run: () => { sql = `SELECT * FROM "${t.name.replace(/"/g, '""')}" LIMIT 100;`; select(t.name, { tab: 'sql' }); } },
           null,
-          { label: tt('複製名稱'), run: () => copyText(t.name).then(() => toast(tt('已複製'))) },
+          { label: tt('複製名稱'), run: () => copyText(t.name).then(() => ui.toast(tt('已複製'))) },
         ]));
         return row;
       })];
@@ -238,7 +232,7 @@ function openViewer({ path = null } = {}) {
     pane.classList.add('busy');
     let res;
     try {
-      res = await rpc('sqliteRows', { db: v.db, table: t.name, offset: at.offset, limit: PAGE, order: at.order, desc: at.desc });
+      res = await server.call('sqliteRows', { db: v.db, table: t.name, offset: at.offset, limit: PAGE, order: at.order, desc: at.desc });
     } catch (e) {
       if (token === v.token && v.current === t) pane.replaceChildren(h('div', { class: 'sq-note sq-err' }, err(e)));
       return;
@@ -331,7 +325,7 @@ function openViewer({ path = null } = {}) {
     sqlOut.replaceChildren(h('div', { class: 'sq-note' }, tt('執行中…')));
     let res;
     try {
-      res = await rpc('sqliteQuery', { db: v.db, sql: text });
+      res = await server.call('sqliteQuery', { db: v.db, sql: text });
     } catch (e) {
       if (token === v.token) sqlOut.replaceChildren(h('div', { class: 'sq-note sq-err' }, err(e)));
       return;
@@ -359,14 +353,14 @@ function openViewer({ path = null } = {}) {
 }
 
 // A renamed or moved database (or a folder above it) takes its window along.
-on(EVENTS.fsMoved, (from, to) => {
+fs.onMoved((from, to) => {
   for (const v of viewers) {
     const next = v.path === from ? to : v.path?.startsWith(from + '/') ? to + v.path.slice(from.length) : null;
     if (next) v.relocate(next);
   }
 });
 
-registerApp({
+apps.register({
   id: 'sqlite',
   order: 47,
   name: APP_NAME,

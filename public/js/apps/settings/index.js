@@ -8,22 +8,14 @@
 import './i18n.js'; // this app's texts in the other languages
 import { h } from '../../core/dom.js';
 import { errText } from '../../core/errors.js';
-import { toast, dialog } from '../../shell/ui.js';
-import { rpc } from '../../kernel/rpc.js';
 import { settingsSvg } from './icon.js';
-import { on, EVENTS } from '../../core/events.js';
-import { getSettings, saveSettings, updateSettings } from '../../kernel/settings.js';
 import { productLine } from '../../core/version.js';
 import { localSystem } from './local-system.js';
-import { createWindow } from '../../kernel/wm.js';
-import { registerApp, listApps, useAppStyle } from '../../kernel/apps.js';
 import { fmtSize } from '../../core/format.js';
-import { setTaskbar } from '../../shell/desktop/taskbar.js';
-import { setTabletLayout } from '../../shell/tablet/layout.js';
-import { COLORS, systemColor, MODES, setColor, setMode, setControls, uploadWallpaper, useWallpaper, clearWallpaper, wallpaperUrl } from '../../shell/style.js';
+import { apps, server, windows, ui, events, system } from '../../sdk/index.js';
 import { tt, tm, LANGS } from '../../core/i18n.js';
 
-useAppStyle(import.meta.url);
+apps.useStyle(import.meta.url);
 
 const row = (title, desc, control) =>
   h('div', { class: 'set-row' }, h('div', { class: 'set-text' }, h('b', null, title), h('small', null, desc)), control);
@@ -36,7 +28,7 @@ const segmented = (id, label, options, value, onPick) =>
       class: value === key ? 'current' : '',
       'data-value': String(key),
       'aria-pressed': String(value === key),
-      onclick: () => onPick(key).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true)),
+      onclick: () => onPick(key).catch((err) => ui.toast(tt('無法儲存：{0}', errText(err)), true)),
     }, tt(text))));
 
 // Categories whose changes apply and save at once (the others wait for 儲存).
@@ -51,13 +43,13 @@ const CATEGORIES = [
         [['auto', tt('跟隨瀏覽器')], ...LANGS.map((l) => [l.id, l.name])].map(([value, label]) =>
           h('option', { value, selected: draft.system.lang === value }, label)));
       lang.addEventListener('change', () => {
-        updateSettings((s) => {
+        system.settings.update((s) => {
           s.system.lang = lang.value;
-        }).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true));
+        }).catch((err) => ui.toast(tt('無法儲存：{0}', errText(err)), true));
       });
       // What this is running on: the web system, this computer, and the host.
       const host = { os: h('span', null, '…'), cpu: h('span', null, '…'), mem: h('span', null, '…'), disk: h('span', null, '…') };
-      rpc('sysInfo').then((info) => {
+      server.call('sysInfo').then((info) => {
         host.os.textContent = [info.os, info.arch].filter(Boolean).join(' · ') || '—';
         host.cpu.textContent = info.cpu ? `${info.cpu}${info.cores ? ' · ' + tt('{0} 核', info.cores) : ''}` : info.cores ? tt('{0} 核', info.cores) : '—';
         host.mem.textContent = info.memBytes ? fmtSize(info.memBytes) : '—';
@@ -75,12 +67,12 @@ const CATEGORIES = [
         fact('sys-disk', tt('儲存空間'), host.disk));
       // Which apps' 「用 … 開啟」 show in the right-click menus.
       const hidden = draft.system.hiddenOpenWith;
-      const opens = listApps().filter((app) => app.extensions || app.folders).map((app) => {
+      const opens = apps.list().filter((app) => app.extensions || app.folders).map((app) => {
         const shown = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'data-app': app.id, 'aria-label': tt('用 {0} 開啟', tt(app.name)), checked: !hidden.includes(app.id) });
         shown.addEventListener('change', () => {
-          updateSettings((st) => {
+          system.settings.update((st) => {
             st.system.hiddenOpenWith = shown.checked ? st.system.hiddenOpenWith.filter((id) => id !== app.id) : [...st.system.hiddenOpenWith, app.id];
-          }).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true));
+          }).catch((err) => ui.toast(tt('無法儲存：{0}', errText(err)), true));
         });
         return h('label', { class: 'sys-open', 'data-app': app.id },
           h('span', { class: 'sys-open-ico', html: app.icon() }),
@@ -126,13 +118,13 @@ const CATEGORIES = [
     // Unlike the other categories, changes here take effect and are saved at
     // once (a wallpaper is a file on the host, not just a value).
     render(draft) {
-      const fail = (what) => (err) => toast(`${what}：${errText(err)}`, true);
-      const modes = segmented('set-mode', tt('模式'), MODES, draft.style.mode, setMode);
-      const controls = segmented('set-controls', tt('視窗按鈕'), [['left', tt('左上')], ['right', tt('右上')]], draft.style.controls, setControls);
-      const now = systemColor();
+      const fail = (what) => (err) => ui.toast(`${what}：${errText(err)}`, true);
+      const modes = segmented('set-mode', tt('模式'), system.style.MODES, draft.style.mode, system.style.setMode);
+      const controls = segmented('set-controls', tt('視窗按鈕'), [['left', tt('左上')], ['right', tt('右上')]], draft.style.controls, system.style.setControls);
+      const now = system.style.systemColor();
       const colourPick = h('select', { id: 'set-color', 'aria-label': tt('顏色') },
-        COLORS.map((c) => h('option', { value: c.id, selected: c.id === now.id }, tt(c.label))));
-      colourPick.addEventListener('change', () => setColor(colourPick.value).catch(fail(tt('無法儲存顏色'))));
+        system.style.COLORS.map((c) => h('option', { value: c.id, selected: c.id === now.id }, tt(c.label))));
+      colourPick.addEventListener('change', () => system.style.setColor(colourPick.value).catch(fail(tt('無法儲存顏色'))));
       const colours = h('div', { class: 'look-row colour-row' },
         h('span', { class: 'chip', style: `background:${now.color || 'var(--accent)'}` }), colourPick);
 
@@ -145,7 +137,7 @@ const CATEGORIES = [
         upload.disabled = true;
         upload.textContent = tt('上傳中…');
         try {
-          await uploadWallpaper(file);
+          await system.style.uploadWallpaper(file);
         } catch (err) {
           fail(tt('無法上傳壁紙'))(err);
           upload.disabled = false;
@@ -161,9 +153,9 @@ const CATEGORIES = [
           'data-name': name,
           'aria-label': using ? tt('使用中的壁紙') : tt('改用這張壁紙'),
           'aria-pressed': String(using),
-          onclick: () => useWallpaper(name).catch(fail(tt('無法切換壁紙'))),
+          onclick: () => system.style.useWallpaper(name).catch(fail(tt('無法切換壁紙'))),
         });
-        wallpaperUrl(name).then((url) => {
+        system.style.wallpaperUrl(name).then((url) => {
           b.style.backgroundImage = `url("${url}")`;
         }, () => b.classList.add('missing'));
         return b;
@@ -179,7 +171,7 @@ const CATEGORIES = [
         h('h3', null, tt('壁紙')),
         thumbs,
         h('div', { class: 'wp-actions' }, picker, upload,
-          h('button', { type: 'button', id: 'wp-none', disabled: !draft.style.wallpaper, onclick: () => clearWallpaper().catch(fail(tt('無法儲存'))) }, tt('不使用壁紙'))));
+          h('button', { type: 'button', id: 'wp-none', disabled: !draft.style.wallpaper, onclick: () => system.style.clearWallpaper().catch(fail(tt('無法儲存'))) }, tt('不使用壁紙'))));
     },
   },
   {
@@ -199,15 +191,15 @@ const CATEGORIES = [
         const again = field('acc-new2', tt('再輸入一次新密碼'));
         const change = h('button', { type: 'button', id: 'acc-change', class: 'set-save' }, tt('變更密碼'));
         change.addEventListener('click', async () => {
-          if (!next.input.value) return toast(tt('請輸入新密碼'), true);
-          if (next.input.value !== again.input.value) return toast(tt('兩次輸入的新密碼不一樣'), true);
+          if (!next.input.value) return ui.toast(tt('請輸入新密碼'), true);
+          if (next.input.value !== again.input.value) return ui.toast(tt('兩次輸入的新密碼不一樣'), true);
           change.disabled = true;
           try {
-            await rpc('changePassword', { oldPassword: old.input.value, newPassword: next.input.value });
+            await server.call('changePassword', { oldPassword: old.input.value, newPassword: next.input.value });
             for (const f of [old, next, again]) f.input.value = '';
-            toast(tt('密碼已變更'));
+            ui.toast(tt('密碼已變更'));
           } catch (err) {
-            toast(errText(err), true);
+            ui.toast(errText(err), true);
           } finally {
             change.disabled = false;
           }
@@ -230,10 +222,10 @@ const CATEGORIES = [
           listUsers(info.users);
           create.addEventListener('click', async () => {
             const username = name.input.value.trim();
-            if (!username) return toast(tt('請輸入帳號名稱'), true);
-            if (!pass.input.value) return toast(tt('請輸入密碼'), true);
-            if (pass.input.value !== pass2.input.value) return toast(tt('兩次輸入的密碼不一樣'), true);
-            const ok = await dialog({
+            if (!username) return ui.toast(tt('請輸入帳號名稱'), true);
+            if (!pass.input.value) return ui.toast(tt('請輸入密碼'), true);
+            if (pass.input.value !== pass2.input.value) return ui.toast(tt('兩次輸入的密碼不一樣'), true);
+            const ok = await ui.dialog({
               title: tt('要建立帳號「{0}」嗎？', username),
               message: tt('會在這台主機上新增一個可以登入的使用者，並建立它的家目錄。'),
               buttons: [{ label: tt('取消'), value: false, cancel: true }, { label: tt('建立'), value: true, default: true }],
@@ -241,12 +233,12 @@ const CATEGORIES = [
             if (!ok) return;
             create.disabled = true;
             try {
-              await rpc('createUser', { username, password: pass.input.value, sudoPassword: sudoPw.input.value });
+              await server.call('createUser', { username, password: pass.input.value, sudoPassword: sudoPw.input.value });
               for (const f of [name, pass, pass2, sudoPw]) f.input.value = '';
-              toast(tt('已建立帳號「{0}」', username));
-              listUsers((await rpc('accountInfo')).users);
+              ui.toast(tt('已建立帳號「{0}」', username));
+              listUsers((await server.call('accountInfo')).users);
             } catch (err) {
-              toast(tt('無法建立帳號：{0}', errText(err)), true);
+              ui.toast(tt('無法建立帳號：{0}', errText(err)), true);
             } finally {
               create.disabled = false;
             }
@@ -257,7 +249,7 @@ const CATEGORIES = [
         }
         box.replaceChildren(...parts.filter(Boolean));
       };
-      rpc('accountInfo').then(fill, (err) => box.replaceChildren(h('h2', null, tt('帳號')), h('p', { class: 'set-desc' }, tt('無法讀取帳號資訊：{0}', errText(err)))));
+      server.call('accountInfo').then(fill, (err) => box.replaceChildren(h('h2', null, tt('帳號')), h('p', { class: 'set-desc' }, tt('無法讀取帳號資訊：{0}', errText(err)))));
       return box;
     },
   },
@@ -268,18 +260,18 @@ const CATEGORIES = [
     render(draft) {
       const t = draft.taskbar;
       const autoHide = h('input', { type: 'checkbox', id: 'tb-autohide', class: 'switch', role: 'switch', 'aria-label': tt('自動隱藏'), checked: t.autoHide });
-      autoHide.addEventListener('change', () => setTaskbar({ autoHide: autoHide.checked }).catch((err) => toast(tt('無法儲存：{0}', errText(err)), true)));
+      autoHide.addEventListener('change', () => system.setTaskbar({ autoHide: autoHide.checked }).catch((err) => ui.toast(tt('無法儲存：{0}', errText(err)), true)));
       return h('div', null,
         h('h2', null, tt('工作列')),
         h('p', { class: 'set-desc' }, tt('變更會立即套用。')),
         row(tt('自動隱藏'), tt('滑鼠移到畫面底部才出現'), autoHide),
-        row(tt('大小'), '', segmented('tb-size', tt('大小'), [['small', tt('小')], ['medium', tt('中')], ['large', tt('大')]], t.size, (size) => setTaskbar({ size }))),
-        row(tt('項目顯示'), '', segmented('tb-labels', tt('項目顯示'), [[true, tt('圖示與文字')], [false, tt('只顯示圖示')]], t.labels, (labels) => setTaskbar({ labels }))),
-        row(tt('樣式'), '', segmented('tb-float', tt('樣式'), [[false, tt('貼齊底部')], [true, tt('懸浮')]], t.float, (float) => setTaskbar({ float }))),
-        row(tt('對齊'), '', segmented('tb-align', tt('對齊'), [['left', tt('靠左')], ['center', tt('置中')]], t.align, (align) => setTaskbar({ align }))),
-        row(tt('合併視窗'), tt('同一個應用程式的視窗合成一個項目'), segmented('tb-group', tt('合併視窗'), [[false, tt('不合併')], [true, tt('合併')]], t.group, (group) => setTaskbar({ group }))),
-        row(tt('工作區按鈕'), tt('也可以連按兩下 Tab 叫出工作區'), segmented('tb-ws', tt('工作區按鈕'), [[true, tt('顯示')], [false, tt('隱藏')]], t.workspaces, (workspaces) => setTaskbar({ workspaces }))),
-        row(tt('時間'), '', segmented('tb-clock', tt('時間'), [[true, tt('顯示')], [false, tt('隱藏')]], t.clock, (clock) => setTaskbar({ clock }))));
+        row(tt('大小'), '', segmented('tb-size', tt('大小'), [['small', tt('小')], ['medium', tt('中')], ['large', tt('大')]], t.size, (size) => system.setTaskbar({ size }))),
+        row(tt('項目顯示'), '', segmented('tb-labels', tt('項目顯示'), [[true, tt('圖示與文字')], [false, tt('只顯示圖示')]], t.labels, (labels) => system.setTaskbar({ labels }))),
+        row(tt('樣式'), '', segmented('tb-float', tt('樣式'), [[false, tt('貼齊底部')], [true, tt('懸浮')]], t.float, (float) => system.setTaskbar({ float }))),
+        row(tt('對齊'), '', segmented('tb-align', tt('對齊'), [['left', tt('靠左')], ['center', tt('置中')]], t.align, (align) => system.setTaskbar({ align }))),
+        row(tt('合併視窗'), tt('同一個應用程式的視窗合成一個項目'), segmented('tb-group', tt('合併視窗'), [[false, tt('不合併')], [true, tt('合併')]], t.group, (group) => system.setTaskbar({ group }))),
+        row(tt('工作區按鈕'), tt('也可以連按兩下 Tab 叫出工作區'), segmented('tb-ws', tt('工作區按鈕'), [[true, tt('顯示')], [false, tt('隱藏')]], t.workspaces, (workspaces) => system.setTaskbar({ workspaces }))),
+        row(tt('時間'), '', segmented('tb-clock', tt('時間'), [[true, tt('顯示')], [false, tt('隱藏')]], t.clock, (clock) => system.setTaskbar({ clock }))));
     },
   },
   {
@@ -288,7 +280,7 @@ const CATEGORIES = [
     label: tm('桌面'),
     render(draft) {
       const t = draft.tablet;
-      const save = (change) => setTabletLayout(change);
+      const save = (change) => system.setTabletLayout(change);
       return h('div', null,
         h('h2', null, tt('平板的桌面')),
         h('p', { class: 'set-desc' }, tt('平板模式主畫面上的圖示排列方式。變更會立即套用。')),
@@ -310,8 +302,8 @@ function openSettings(args) {
     if (args?.category) showCategory(args.category);
     return;
   }
-  win = createWindow({ app: 'settings', title: tt('設定'), appName: tm('設定'), iconHtml: settingsSvg(), width: 660, height: 440 });
-  const draft = getSettings();
+  win = windows.open({ app: 'settings', title: tt('設定'), appName: tm('設定'), iconHtml: settingsSvg(), width: 660, height: 440 });
+  const draft = system.settings.get();
   let saved = JSON.stringify(draft);
   let saving = false;
   let active = CATEGORIES[0];
@@ -345,11 +337,11 @@ function openSettings(args) {
     saving = true;
     refresh();
     try {
-      await saveSettings(draft);
+      await system.settings.save(draft);
       saved = JSON.stringify(draft); // keep the same draft object: the controls edit it in place
       status.textContent = tt('已儲存');
     } catch (err) {
-      toast(tt('無法儲存設定：{0}', errText(err)), true);
+      ui.toast(tt('無法儲存設定：{0}', errText(err)), true);
     } finally {
       saving = false;
       refresh();
@@ -357,7 +349,7 @@ function openSettings(args) {
   });
   // Settings can change behind this window (e.g. a new file association is
   // remembered); follow along unless the user has unsaved edits here.
-  const off = on(EVENTS.settingsChanged, (next) => {
+  const off = events.on(events.EVENTS.settingsChanged, (next) => {
     if (saving) return;
     if (JSON.stringify(draft) !== saved) {
       // Unsaved edits in another category: keep them, but the live categories
@@ -388,4 +380,4 @@ function openSettings(args) {
   refresh();
 }
 
-registerApp({ id: 'settings', order: 900, name: tm('設定'), icon: settingsSvg, startMenu: true, launch: openSettings });
+apps.register({ id: 'settings', order: 900, name: tm('設定'), icon: settingsSvg, startMenu: true, launch: openSettings });
