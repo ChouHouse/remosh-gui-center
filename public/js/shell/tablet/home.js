@@ -3,23 +3,29 @@
 // sized as 設定 › 平板 › 桌面 says. A tap opens an icon.
 //
 // Edit mode: hold a finger (or the mouse button) on the screen or on an icon.
-// The icons wiggle and a trash bar shows at the top; drag an icon onto it to
-// delete it (after asking). 完成, a tap on an empty spot or Escape leaves.
+// The icons wiggle and a dark bar at the top says so (完成, a tap on an empty
+// spot or Escape leaves). While something is dragged the bar turns red: let go
+// over it to remove (an icon is deleted after asking, an app leaves the dock,
+// an app from the library is just not added). An app let go on the home screen
+// becomes an app shortcut there. See drag.js.
 import { $, h } from '../../core/dom.js';
 import { on } from '../../core/events.js';
 import { getSettings } from '../../core/settings.js';
 import { tm, translateDom } from '../../core/i18n.js';
+import { getApp } from '../apps.js';
+import { dropInto } from '../file-drop.js';
+import { desktopDir } from '../shortcuts.js';
 import { desktopItems, openDesktopItem, removeDesktopItems, isFolderItem } from '../desktop-icons.js';
 import { isTablet } from './mode.js';
+import { HOLD_MS, SLOP, addDropZone, onDragChange, startDrag } from './drag.js';
 
-const HOLD_MS = 550; // how long a press lasts before it starts edit mode
-const SLOP = 8; // px a finger may wander before a press counts as a move
 const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>';
 
 const grid = h('div', { class: 'th-grid', role: 'list' });
-const trash = h('div', { class: 'th-trash' }, h('span', { class: 'ico', html: TRASH }), h('span', { 'data-i18n': tm('拖到這裡刪除') }, tm('拖到這裡刪除')));
+const note = h('span', { class: 'th-note', 'data-i18n': tm('目前正在編輯模式') }, tm('目前正在編輯模式'));
+const trash = h('span', { class: 'th-trash' }, h('span', { class: 'ico', html: TRASH }), h('span', { 'data-i18n': tm('移除') }, tm('移除')));
 const done = h('button', { type: 'button', class: 'th-done', 'data-i18n': tm('完成') }, tm('完成'));
-const bar = h('div', { class: 'th-edit-bar' }, trash, done);
+const bar = h('div', { class: 'th-edit-bar' }, note, trash, done);
 const home = h('div', { id: 'tablet-home', 'aria-label': tm('主畫面'), 'data-i18n-aria-label': tm('主畫面') }, bar, grid);
 $('#windows').prepend(home);
 translateDom(home);
@@ -46,37 +52,61 @@ function render() {
       h('span', { class: 'ico', html: it.icon }), h('span', { class: 'name' }, it.label))));
 }
 
-function setEditing(next) {
+export function setEditing(next) {
   editing = next;
   home.classList.toggle('editing', next);
 }
 
-// ---- pressing, holding, dragging
+// ---- drop zones: the bar at the top (remove) and the home screen (add an app)
+addDropZone({
+  el: () => (editing ? bar : null),
+  accepts: () => true,
+  over: (on) => bar.classList.toggle('over', on),
+  drop(p) {
+    if (p.type === 'item') removeDesktopItems([p.it]);
+    else if (p.from === 'dock') unpin(p.app);
+    // an app from the library: let go here, it is just not added
+  },
+});
+let unpin = () => {};
+export const setUnpin = (fn) => (unpin = fn); // dock.js: how an app comes off the dock
+addDropZone({
+  el: () => (isTablet() ? home : null),
+  accepts: (p) => p.type === 'app' && !!getApp(p.app),
+  over: (on) => home.classList.toggle('drop-ok', on),
+  drop: (p) => dropInto(desktopDir(), { type: 'app', name: getApp(p.app).name, data: { id: p.app } }, {}),
+});
+onDragChange((p) => home.classList.toggle('dragging', !!p));
+
+// ---- pressing, holding, dragging the icons here
 const itemAt = (target) => {
   const el = target.closest?.('.th-item');
   return el ? { el, it: shown[Number(el.dataset.i)] } : null;
 };
-let press = null; // { x, y, hit, timer, held, drag }
+let press = null; // { x, y, hit, timer, held, id }
 
 function endPress() {
   if (!press) return;
   clearTimeout(press.timer);
-  press.drag?.ghost.remove();
-  press.drag?.hit.el.classList.remove('dragging');
-  trash.classList.remove('over');
   press = null;
 }
 
-const overTrash = (x, y) => {
-  const r = trash.getBoundingClientRect();
-  return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-};
+function pickUp(hit, x, y, pointerId) {
+  const app = hit.it.shortcut?.kind === 'app' ? hit.it.shortcut.id : null;
+  hit.el.classList.add('dragging');
+  const off = onDragChange((p) => {
+    if (p) return;
+    hit.el.classList.remove('dragging');
+    off();
+  });
+  startDrag({ payload: { type: 'item', it: hit.it, app }, icon: hit.it.icon, x, y, pointerId });
+}
 
 home.addEventListener('pointerdown', (ev) => {
   if (ev.button !== 0 || ev.target.closest('.th-edit-bar')) return;
   endPress();
   const hit = itemAt(ev.target);
-  press = { x: ev.clientX, y: ev.clientY, hit, held: false, drag: null, timer: 0, id: ev.pointerId };
+  press = { x: ev.clientX, y: ev.clientY, hit, held: false, timer: 0, id: ev.pointerId };
   // holding still starts edit mode (on an icon or on the screen itself)
   if (!editing) {
     press.timer = setTimeout(() => {
@@ -85,45 +115,22 @@ home.addEventListener('pointerdown', (ev) => {
       setEditing(true);
     }, HOLD_MS);
   }
-  if (hit) {
-    try {
-      home.setPointerCapture(ev.pointerId);
-    } catch {
-      /* not capturable: the press still works while the pointer stays put */
-    }
-  }
 });
 
 home.addEventListener('pointermove', (ev) => {
   if (!press || ev.pointerId !== press.id) return;
-  const far = Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > SLOP;
-  if (!press.drag && far) {
-    clearTimeout(press.timer);
-    // an icon only moves in edit mode (which a hold has just started, or was on)
-    if (editing && press.hit) {
-      const ghost = h('div', { class: 'th-ghost', html: press.hit.it.icon });
-      document.body.append(ghost);
-      press.hit.el.classList.add('dragging');
-      press.drag = { ghost, hit: press.hit };
-    }
-  }
-  if (press.drag) {
-    ev.preventDefault();
-    press.drag.ghost.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px)`;
-    trash.classList.toggle('over', overTrash(ev.clientX, ev.clientY));
-  }
+  if (Math.hypot(ev.clientX - press.x, ev.clientY - press.y) <= SLOP) return;
+  const { hit } = press;
+  endPress();
+  // an icon moves only in edit mode (which a hold has just started, or was on)
+  if (editing && hit) pickUp(hit, ev.clientX, ev.clientY, ev.pointerId);
 });
 
 home.addEventListener('pointerup', (ev) => {
   if (!press || ev.pointerId !== press.id) return;
-  const { drag, hit, held } = press;
-  const far = Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > SLOP;
+  const { hit, held } = press;
   endPress();
-  if (drag) {
-    if (overTrash(ev.clientX, ev.clientY)) removeDesktopItems([drag.hit.it]);
-    return;
-  }
-  if (held || far) return; // that press started edit mode, or was a swipe
+  if (held) return; // that press started edit mode
   if (editing) {
     if (!hit) setEditing(false); // a tap on an empty spot leaves edit mode
     return;

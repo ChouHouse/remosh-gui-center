@@ -212,17 +212,21 @@ On a narrow screen only the form is shown.
   Each extra user is the same page in a full-size frame (`shell/sessions.js`).
 - **平板模式** (tablet mode): 開始 › the user card › 平板模式; the dock's 桌面模式
   button goes back; both ask first. This browser remembers which mode it is in.
-  Apps fill the screen one at a time, their title bar at the top as usual
-  (close, back home, the app's own tools; no moving or resizing). Apps grow in
-  and shrink away, overlays fade in, the dock slides up (as long as 設定 › 動畫
-  has animations on). The home screen shows the desktop's
-  icons in a grid (設定 › 平板 › 桌面: icon size, order, names); a tap opens
-  one. Hold the screen or an icon for edit mode, then drag an icon onto the
-  trash at the top to delete it. The dock: pinned apps (the taskbar's, or a few
-  everyday ones) | the three apps used last | 桌面模式, 多工 (the open apps as
-  cards: tap to go there, × to close, an empty spot for home) and 應用程式庫
-  (every app, search, the account and 登出). Tapping the app in front again
-  goes home.
+  Apps fill the screen one at a time, their title bar at the top without the
+  window buttons (no moving or resizing; close them in 多工). Apps grow in and
+  shrink away, overlays fade in, the dock slides up (as long as 設定 › 動畫 has
+  animations on). The home screen shows the desktop's icons in a grid
+  (設定 › 平板 › 桌面: icon size, order, names); a tap opens one. Hold the
+  screen or an icon for edit mode: a dark bar at the top says so. Dragging
+  turns it red with a remove icon: an icon let go there is deleted (after
+  asking), an app from the dock leaves the dock. Hold an app in the dock or in
+  the app library to drag it: on the home screen it becomes a shortcut, on the
+  dock it is pinned (the dock takes apps only, also app shortcuts from the home
+  screen). The dock: its pinned apps (settings: tablet.dock; a few everyday
+  ones until changed) | the three apps used last | 桌面模式, 多工 (the open apps
+  as cards: tap to go there, × to close, an empty spot for home) and 應用程式庫
+  (every app, search, the account and 登出); ⌂ in the bottom right corner (or
+  tapping the app in front again) goes home.
 - **Desktop**: shows whatever is in `~/.remosh-gui/desktop`. New icons fill
   columns from the top left; an icon dragged to another grid cell stays there
   (positions are an array of `{ name, col, row }` in

@@ -47,6 +47,7 @@ const DEFAULTS = {
     iconSize: 'medium', // 'small' | 'medium' | 'large'
     sort: 'name', // 'name' | 'kind' (folders, apps, shortcuts, files) | 'date' (newest first)
     labels: true, // names under the icons
+    dock: null, // app ids pinned to the tablet dock, in order; null = a few everyday apps
   },
   style: {
     mode: 'auto', // 'auto' (follow the device), 'light' or 'dark'
@@ -90,6 +91,9 @@ function normalise(obj) {
       iconSize: ['small', 'medium', 'large'].includes(obj?.tablet?.iconSize) ? obj.tablet.iconSize : DEFAULTS.tablet.iconSize,
       sort: ['name', 'kind', 'date'].includes(obj?.tablet?.sort) ? obj.tablet.sort : DEFAULTS.tablet.sort,
       labels: obj?.tablet?.labels !== false,
+      dock: Array.isArray(obj?.tablet?.dock)
+        ? [...new Set(obj.tablet.dock.filter((id) => typeof id === 'string' && /^[a-z0-9-]{1,32}$/.test(id)))].slice(0, 12)
+        : null,
     },
     taskbar: {
       autoHide: obj?.taskbar?.autoHide === true,

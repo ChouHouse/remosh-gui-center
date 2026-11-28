@@ -1,9 +1,12 @@
-// The tablet dock, always at the bottom, in three parts:
-//   pinned apps | the three apps used most recently | 桌面模式, 多工, 應用程式庫
-// Pinned apps are the taskbar's pinned launchers (設定 shares them with the
-// desktop), or a few everyday apps while none are pinned. A pinned app that is
-// running gets a dot instead of a second icon. Tapping the app in front again
-// goes back to the home screen.
+// The tablet dock, always at the bottom, in three parts, and the home button
+// in the bottom right corner:
+//   pinned apps | the three apps used most recently | 桌面模式, 多工, 應用程式庫     ⌂
+// The pinned apps are the dock's own (settings: tablet.dock; a few everyday
+// apps until it is changed). A pinned app that is running gets a dot instead
+// of a second icon. Tapping the app in front again goes back home, as ⌂ does.
+// Hold an app in the dock or in the library to drag it: onto the home screen
+// for a shortcut there, onto the dock to pin it, onto the red bar at the top
+// to take it off the dock. Only apps can be dropped on the dock (drag.js).
 //   多工: every open app as a card; tap one to go to it, × to close it, an
 //         empty spot for the home screen.
 //   應用程式庫: every app, with a search box, the account and 登出.
@@ -18,6 +21,9 @@ import { cloneWindow, copyScroll } from '../preview.js';
 import { hostLabel } from '../sessions.js';
 import { logout } from '../desktop.js';
 import { isTablet, askTablet } from './mode.js';
+import { setTabletLayout } from './layout.js';
+import { setEditing, setUnpin } from './home.js';
+import { addDropZone, holdToDrag } from './drag.js';
 
 const EVERYDAY = ['files', 'editor', 'terminal', 'settings'];
 const RECENT = 3;
@@ -26,6 +32,7 @@ const ICON = {
   desktop: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>'),
   switcher: svg('<rect x="3" y="7" width="12" height="13" rx="2"/><path d="M7 4h10a2 2 0 0 1 2 2v10"/>'),
   library: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>'),
+  home: svg('<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/>'),
 };
 
 // ---- which app a window is, and which windows were used last
@@ -39,10 +46,10 @@ onWindowsChange(() => {
   if (!switcher.hidden) showSwitcher(); // a window closed or opened meanwhile
 });
 const windowsOf = (id) => order.filter((w) => appOf(w)?.id === id);
-const pinnedIds = () => {
-  const ids = getSettings().taskbar.pinned.filter((id) => getApp(id));
-  return ids.length ? ids : EVERYDAY.filter((id) => getApp(id));
-};
+const pinnedIds = () => (getSettings().tablet.dock ?? EVERYDAY).filter((id) => getApp(id));
+const savePins = (dock) => setTabletLayout({ dock });
+const pin = (id) => !pinnedIds().includes(id) && savePins([...pinnedIds(), id]);
+setUnpin((id) => savePins(pinnedIds().filter((x) => x !== id)));
 
 function goHome() {
   wm.focused?.minimize();
@@ -64,8 +71,31 @@ const tools = h('div', { class: 'td-part td-tools' },
   tool('td-desktop', tm('桌面模式'), ICON.desktop, () => askTablet(false)),
   tool('td-switcher', tm('多工'), ICON.switcher, () => (switcher.hidden ? showSwitcher() : hideOverlays())),
   tool('td-library', tm('應用程式庫'), ICON.library, () => (library.hidden ? showLibrary() : hideOverlays())));
-const dock = h('nav', { id: 'tablet-dock', 'aria-label': tm('Dock'), 'data-i18n-aria-label': tm('Dock') }, pins, h('span', { class: 'td-sep' }), recent, h('span', { class: 'td-sep' }), tools);
+const homeBtn = tool('td-home', tm('回到主畫面'), ICON.home, () => {
+  hideOverlays();
+  goHome();
+});
+const dock = h('nav', { id: 'tablet-dock', 'aria-label': tm('Dock'), 'data-i18n-aria-label': tm('Dock') }, pins, h('span', { class: 'td-sep' }), recent, h('span', { class: 'td-sep' }), tools, homeBtn);
 $('#dock').after(dock);
+
+// ---- dragging apps out of the dock and the library, and onto the dock
+const appPayload = (el, from) => {
+  const app = getApp(el.dataset.app);
+  return app ? { payload: { type: 'app', app: app.id, from }, icon: app.icon() } : null;
+};
+// picking an app up shows the home screen in edit mode, where it can land
+const toHomeEditing = () => {
+  hideOverlays();
+  goHome();
+  setEditing(true);
+};
+holdToDrag(dock, '.td-app', { pick: (el) => appPayload(el, el.closest('.td-pins') ? 'dock' : 'recent'), started: toHomeEditing });
+addDropZone({
+  el: () => (isTablet() ? dock : null),
+  accepts: (p) => !!p.app && !!getApp(p.app), // apps only: no files or folders
+  over: (on) => dock.classList.toggle('drop-ok', on),
+  drop: (p) => pin(p.app),
+});
 
 const appButton = (app, { running }) =>
   h('button', {
@@ -81,6 +111,7 @@ const appButton = (app, { running }) =>
   }, h('span', { class: 'ico', html: app.icon() }));
 
 function render() {
+  homeBtn.disabled = !wm.focused;
   const pinned = pinnedIds();
   pins.replaceChildren(...pinned.map((id) => appButton(getApp(id), { running: windowsOf(id).length > 0 })));
   const others = [];
@@ -167,6 +198,7 @@ function paintLibrary() {
     : [h('div', { class: 'tl-none' }, tt('找不到應用程式'))]));
 }
 search.addEventListener('input', paintLibrary);
+holdToDrag(appGrid, '.tl-app', { pick: (el) => appPayload(el, 'library'), started: toHomeEditing });
 
 function showLibrary() {
   hideOverlays();

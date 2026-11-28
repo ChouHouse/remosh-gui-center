@@ -53,10 +53,10 @@ module.exports = {
     check(hb.x < area.x + 60 && hb.y < area.y + 60, 'the grid fills from the top left');
 
     // the dock: pinned | recent | tools
-    const taskbarPins = await page.evaluate(() => import('/js/core/settings.js').then((m) => m.getSettings().taskbar.pinned));
-    const pinned = taskbarPins.length ? taskbarPins : ['files', 'editor', 'terminal', 'settings'];
+    const dockPins = () => page.evaluate(() => import('/js/core/settings.js').then((m) => m.getSettings().tablet.dock));
+    const pinned = (await dockPins()) ?? ['files', 'editor', 'terminal', 'settings'];
     check((await page.locator('#tablet-dock .td-pins .td-app').evaluateAll((els) => els.map((e) => e.dataset.app))).join() === pinned.join(),
-      'the dock starts with the pinned apps (a few everyday ones while none are pinned)');
+      'the dock starts with its pinned apps (a few everyday ones until it is changed)');
     check((await page.locator('#tablet-dock .td-tools .td-btn').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).join() === '桌面模式,多工,應用程式庫',
       'and ends with 桌面模式, 多工 and 應用程式庫');
 
@@ -73,8 +73,8 @@ module.exports = {
     const wa = await winArea();
     check(Math.abs(fb.x - wa.x) < 1 && Math.abs(fb.y - wa.y) < 1 && Math.abs(fb.width - wa.width) < 1 && Math.abs(fb.height - wa.height) < 1, 'an app fills the whole screen above the dock');
     const tbar = await fwin.locator('.titlebar').boundingBox();
-    check(Math.abs(tbar.y - wa.y) < 1 && await fwin.locator('.traffic .close').isVisible() && await fwin.locator('.traffic .min').isVisible() && !(await fwin.locator('.traffic .max').isVisible()),
-      'its title bar stays at the top: close and back home, no maximise');
+    check(Math.abs(tbar.y - wa.y) < 1 && await fwin.locator('.titlebar .ttext').isVisible() && !(await fwin.locator('.traffic').isVisible()),
+      'its title bar stays at the top, without the window buttons');
     await page.mouse.move(tbar.x + tbar.width / 2, tbar.y + tbar.height / 2);
     await page.mouse.down();
     await page.mouse.move(tbar.x + tbar.width / 2 + 120, tbar.y + 140, { steps: 5 });
@@ -90,6 +90,15 @@ module.exports = {
     check(leaving.join() === (animOn ? 'true,true' : 'false,false'), 'going home: the app shrinks away and the icons come up (animations)', leaving.join());
     await sleep(600);
     check(await page.locator('#tablet-home .th-item').first().isVisible(), 'tapping the app in front again goes back to the home screen');
+    check(await page.locator('#tablet-dock .td-home').isDisabled(), 'the home button (bottom right) has nothing to do on the home screen');
+    await page.click('#tablet-dock .td-pins .td-app[data-app="files"]');
+    await page.locator('#windows > .win.focused[data-app="檔案櫃"]').waitFor();
+    const hbBtn = await page.locator('#tablet-dock .td-home').boundingBox();
+    const dkBox = await page.locator('#tablet-dock').boundingBox();
+    check(hbBtn.x + hbBtn.width > dkBox.x + dkBox.width - 40, 'the home button sits in the bottom right corner');
+    await page.click('#tablet-dock .td-home');
+    await page.waitForFunction(() => !document.querySelector('#windows > .win.focused'));
+    check(true, 'and takes an app back to the home screen');
 
     // 應用程式庫: search, open
     await page.click('#tablet-dock .td-library');
@@ -121,29 +130,81 @@ module.exports = {
     await page.waitForFunction(() => !document.querySelector('#windows > .win.focused'));
     check(await page.isHidden('#tablet-switcher'), 'an empty spot in 多工 goes to the home screen');
 
-    // edit mode: hold, then drag an icon to the trash
+    // edit mode: a dark bar at the top says so; only while something is dragged
+    // does it turn red and show remove
     const item = (name) => page.locator('#tablet-home .th-item', { has: page.locator('.name', { hasText: new RegExp('^' + name.replace(/[.]/g, '\\.') + '$') }) });
+    const center = (b) => ({ x: b.x + b.width / 2, y: b.y + Math.min(b.height / 2, 24) });
+    const dragTo = async (from, to, { hold = false } = {}) => {
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      if (hold) await sleep(650);
+      for (let i = 1; i <= 10; i++) await page.mouse.move(from.x + (to.x - from.x) * i / 10, from.y + (to.y - from.y) * i / 10);
+    };
+    const homeHas = (cls) => page.locator('#tablet-home').evaluate((el, c) => el.classList.contains(c), cls);
+    const barBox = () => page.locator('#tablet-home .th-edit-bar').boundingBox();
+    const dockCenter = async () => {
+      const d = await page.locator('#tablet-dock').boundingBox();
+      return { x: d.x + d.width / 2, y: d.y + d.height / 2 };
+    };
     const ib = await item('tb-c.txt').boundingBox();
     await page.mouse.move(ib.x + ib.width / 2, ib.y + 20);
     await page.mouse.down();
     await sleep(800);
     await page.mouse.up();
-    check(await page.locator('#tablet-home').evaluate((el) => el.classList.contains('editing')) && await shown('#tablet-home .th-trash'), 'holding an icon starts edit mode, with the trash at the top');
+    check(await homeHas('editing') && (await page.locator('#tablet-home .th-note').textContent()) === '目前正在編輯模式' && !(await shown('#tablet-home .th-trash')),
+      'holding an icon starts edit mode: a dark bar at the top says so, no remove yet');
     await sleep(150);
-    const tb = await page.locator('#tablet-home .th-trash').boundingBox();
-    const ib2 = await item('tb-c.txt').boundingBox(); // the icons moved down to make room for the trash
-    Object.assign(ib, { x: ib2.x, y: ib2.y });
-    await page.mouse.move(ib.x + ib.width / 2, ib.y + 20);
-    await page.mouse.down();
-    for (let i = 1; i <= 8; i++) await page.mouse.move(ib.x + ib.width / 2 + (tb.x + tb.width / 2 - ib.x - ib.width / 2) * i / 8, ib.y + 20 + (tb.y + tb.height / 2 - ib.y - 20) * i / 8);
-    check(await page.locator('#tablet-home .th-trash').evaluate((el) => el.classList.contains('over')), 'dragging an icon over the trash lights it up');
+    const bb = await barBox();
+    await dragTo(center(await item('tb-c.txt').boundingBox()), center(bb));
+    check(await homeHas('dragging') && await page.locator('#tablet-home .th-edit-bar').evaluate((el) => el.classList.contains('over')) && await shown('#tablet-home .th-trash')
+      && (await page.locator('#tablet-home .th-trash').textContent()) === '移除' && !(await shown('#tablet-home .th-note')),
+      'dragging an icon: the bar turns red and shows remove');
     await page.mouse.up();
     await page.locator('.modal button', { hasText: '刪除' }).click();
     for (let i = 0; i < 30 && fs.existsSync(`${desk}/${mine.older}`); i++) await sleep(100);
-    check(!fs.existsSync(`${desk}/${mine.older}`), 'dropping it there deletes it (after asking)');
+    check(!fs.existsSync(`${desk}/${mine.older}`), 'let go over it: the icon is deleted (after asking)');
     await page.waitForFunction(() => ![...document.querySelectorAll('#tablet-home .th-item .name')].some((e) => e.textContent === 'tb-c.txt'));
+    check(!(await homeHas('dragging')) && await shown('#tablet-home .th-note'), 'after the drag the bar is the dark one again');
+    // a file cannot go on the dock
+    const before = await dockPins();
+    await dragTo(center(await item('tb-a.txt').boundingBox()), await dockCenter());
+    check(!(await page.locator('#tablet-dock').evaluate((el) => el.classList.contains('drop-ok'))), 'a file held over the dock is not taken: only apps');
+    await page.mouse.up();
+    await sleep(200);
+    check(JSON.stringify(await dockPins()) === JSON.stringify(before) && fs.existsSync(`${desk}/${mine.file}`), 'and stays where it was');
+    // an app from the library onto the home screen: a new shortcut there
     await page.click('#tablet-home .th-done');
-    check(!(await page.locator('#tablet-home').evaluate((el) => el.classList.contains('editing'))), '完成 leaves edit mode');
+    await page.click('#tablet-dock .td-library');
+    await page.locator('#tablet-library .tl-app[data-app="mounds"]').waitFor();
+    const wa2 = await winArea();
+    await dragTo(center(await page.locator('#tablet-library .tl-app[data-app="mounds"]').boundingBox()), { x: wa2.x + wa2.width / 2, y: wa2.y + wa2.height * 0.7 }, { hold: true });
+    check(await page.isHidden('#tablet-library') && await homeHas('editing') && await homeHas('dragging') && await homeHas('drop-ok'),
+      'holding an app in the library picks it up: the library makes way for the home screen in edit mode');
+    await page.mouse.up();
+    const mfile = `${desk}/Mounds.remosh_gui-app`;
+    for (let i = 0; i < 30 && !fs.existsSync(mfile); i++) await sleep(100);
+    check(fs.existsSync(mfile) && fs.readFileSync(mfile, 'utf8').trim() === 'app:mounds', 'let go on the home screen: a shortcut to that app is added');
+    await item('Mounds').waitFor();
+    // that shortcut onto the dock: pinned
+    await dragTo(center(await item('Mounds').boundingBox()), await dockCenter());
+    check(await page.locator('#tablet-dock').evaluate((el) => el.classList.contains('drop-ok')), 'an app held over the dock lights it up');
+    await page.mouse.up();
+    check(await waitSetting((st) => st.tablet?.dock?.includes('mounds')), 'let go there: it is pinned to the dock (and saved)');
+    await page.locator('#tablet-dock .td-pins .td-app[data-app="mounds"]').waitFor();
+    // a pinned app held and dragged to the red bar: off the dock, the shortcut stays
+    await dragTo(center(await page.locator('#tablet-dock .td-pins .td-app[data-app="mounds"]').boundingBox()), center(await barBox()), { hold: true });
+    check(await homeHas('dragging') && await page.locator('#tablet-home .th-edit-bar').evaluate((el) => el.classList.contains('over')), 'an app can be dragged out of the dock too');
+    await page.mouse.up();
+    check(await waitSetting((st) => Array.isArray(st.tablet?.dock) && !st.tablet.dock.includes('mounds')) && fs.existsSync(mfile), 'dropped on the red bar it leaves the dock; its shortcut stays');
+    // the dock's app onto the home screen: a shortcut (here: files, already pinned)
+    await dragTo(center(await page.locator('#tablet-dock .td-pins .td-app[data-app="files"]').boundingBox()), { x: wa2.x + wa2.width / 2, y: wa2.y + wa2.height * 0.7 }, { hold: true });
+    await page.mouse.up();
+    const ffile = `${desk}/檔案櫃.remosh_gui-app`;
+    for (let i = 0; i < 30 && !fs.existsSync(ffile); i++) await sleep(100);
+    check(fs.existsSync(ffile), 'an app dragged from the dock to the home screen gets a shortcut there');
+    fs.rmSync(ffile, { force: true });
+    await page.click('#tablet-home .th-done');
+    check(!(await homeHas('editing')), '完成 leaves edit mode');
     // holding on an empty spot starts it too; a tap on an empty spot ends it
     const hb2 = await page.locator('#tablet-home').boundingBox();
     await page.mouse.move(hb2.x + hb2.width - 40, hb2.y + hb2.height - 40);
@@ -184,6 +245,7 @@ module.exports = {
     check(fb2 && fb2.width < (await winArea()).width - 10 && await page.locator('#windows > .win.focused .titlebar').isVisible(), 'windows are ordinary windows again, title bar and all');
     // put the layout back, remove what was made here
     await page.evaluate(() => import('/js/shell/tablet/layout.js').then((m) => m.setTabletLayout({ iconSize: 'medium', sort: 'name', labels: true })));
-    for (const n of Object.values(mine)) fs.rmSync(`${desk}/${n}`, { recursive: true, force: true });
+    await page.evaluate(() => import('/js/shell/tablet/layout.js').then((m) => m.setTabletLayout({ dock: null })));
+    for (const n of [...Object.values(mine), 'Mounds.remosh_gui-app']) fs.rmSync(`${desk}/${n}`, { recursive: true, force: true });
   },
 };
