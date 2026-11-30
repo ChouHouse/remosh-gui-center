@@ -8,7 +8,7 @@
 //   sdk.app        { id, name, version, permissions, args }   args: what it was opened with ({ path, folder })
 //   sdk.session    { home, user }
 //   sdk.fs         stat, list, read, write, readText, writeText, mkdir, remove, copy, move,
-//                  readFile -> Uint8Array, writeFile, changed, onChanged          (permission fs)
+//                  readFile -> { bytes: Uint8Array, size, mtime }, writeFile, changed, onChanged (permission fs)
 //   sdk.exec       run(command, { stdin, timeoutMs }) -> { stdout, stderr, code } (permission exec)
 //   sdk.terminal   open({ cols, rows, cwd }) -> { write, resize, close, onData, onExit } (permission terminal)
 //   sdk.window     setTitle(text), close()
@@ -124,7 +124,7 @@ export const sdk = {
     remove: (path) => call('fs.remove', { path }),
     copy: (from, to) => call('fs.copy', { from, to }),
     move: (from, to) => call('fs.move', { from, to }),
-    readFile: (path) => call('fs.readFile', { path }), //            -> Uint8Array, any size
+    readFile: (path) => call('fs.readFile', { path }), //            -> { bytes: Uint8Array, size, mtime }, any size
     writeFile: (path, bytes, { expectMtime, force } = {}) => call('fs.writeFile', { path, bytes, expectMtime, force }),
     changed: (dir) => call('fs.changed', { dir }), //                tell the other windows that folder changed
     onChanged: (fn) => onEvent('fs:changed', fn),
