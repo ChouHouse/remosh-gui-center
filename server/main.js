@@ -5,6 +5,8 @@
 //
 // Environment:
 //   PORT           port to listen on (default 8080)
+//   HOST           address to listen on (default 0.0.0.0, every interface;
+//                  the local launcher, scripts/start-local.mjs, uses 127.0.0.1)
 //   WEB_PASSWORD   access password asked before the SSH login screen
 //   ALLOWED_HOSTS  optional comma-separated allowlist of SSH targets
 import http from 'node:http';
@@ -26,6 +28,7 @@ const DOWNLOADS = {
   'mcp.mjs': { file: 'remogui-agent.mjs', type: 'text/javascript; charset=utf-8' },
 };
 const PORT = Number(process.env.PORT) || 8080;
+const HOST = process.env.HOST || '0.0.0.0';
 const env = { ALLOWED_HOSTS: process.env.ALLOWED_HOSTS || '', WEB_PASSWORD: process.env.WEB_PASSWORD || '' };
 const gate = createGate(env.WEB_PASSWORD);
 
@@ -177,8 +180,11 @@ server.on('upgrade', async (req, socket, head) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`ssh-desk listening on :${PORT}`);
-  console.log(gate.required ? 'Access password (WEB_PASSWORD) is required.' : 'WARNING: WEB_PASSWORD is not set; anyone who can reach this port can use it.');
+server.listen(PORT, HOST, () => {
+  console.log(`ssh-desk listening on ${HOST === '0.0.0.0' ? '' : HOST}:${PORT}`);
+  const localOnly = ['127.0.0.1', 'localhost', '::1'].includes(HOST);
+  console.log(gate.required ? 'Access password (WEB_PASSWORD) is required.'
+    : localOnly ? 'No access password: only this computer can reach this port.'
+      : 'WARNING: WEB_PASSWORD is not set; anyone who can reach this port can use it.');
 });
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => process.exit(0));

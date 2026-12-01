@@ -5,7 +5,29 @@ Version 1.0, code name Sandbox (`public/js/core/version.js`). The repository is 
 A desktop in the browser for SSH hosts. A small Node server logs in to an SSH
 server and shows its files as a desktop: a file cabinet, a code editor
 (Procoder, built on Monaco), a terminal, a task manager and settings, with a
-taskbar at the bottom. It ships as a Docker image.
+taskbar at the bottom. It ships as a Docker image, or runs on your own
+computer without Docker.
+
+## Without Docker (Windows, macOS, Linux)
+
+Install [Node.js](https://nodejs.org/) 22.13 or newer (the LTS version; on
+Windows also `winget install OpenJS.NodeJS.LTS`), download this repository,
+then double-click `start.bat` on Windows, or run `./start.sh` on macOS / Linux.
+
+The first start installs the packages and copies the editor files (a few
+minutes); later starts take seconds. It opens `http://localhost:8080/` in the
+browser; stop it with Ctrl+C.
+
+| Option | |
+| :--- | :--- |
+| `--port <n>` | Port to use (default 8080; the next free one when it is taken) |
+| `--lan` | Let other computers on the network in. An access password is then always asked: the one given, or a new one printed at start |
+| `--password <pw>` | The access password (or the environment variable `WEB_PASSWORD`) |
+| `--no-open` | Do not open the browser |
+
+Without `--lan` the server listens on 127.0.0.1 only, so no other computer
+can reach it and no access password is needed. Both scripts only check for
+Node and hand over to `scripts/start-local.mjs`.
 
 ## Docker
 
@@ -24,6 +46,7 @@ docker run -d \
 | `cloudflared` | (Optional) Cloudflare Tunnel token; the tunnel should point at `http://localhost:8080`. | *None* |
 | `ALLOWED_HOSTS` | (Optional) Comma-separated SSH targets that may be reached, e.g. `10.0.0.5,example.com:2222`. | *None* |
 | `PORT` | Port inside the container. | `8080` |
+| `HOST` | Address to listen on. | `0.0.0.0` |
 
 The image is based on `ccp-base-debian`, runs as a non-root user, and keeps
 the tunnel token in `/ccp/flags` like Remosh. It can reach anything the
