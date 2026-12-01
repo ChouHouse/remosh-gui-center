@@ -283,8 +283,8 @@ const CATEGORIES = [
       const save = (change) => system.setTabletLayout(change);
       return h('div', null,
         h('h2', null, tt('平板的桌面')),
-        h('p', { class: 'set-desc' }, tt('平板模式主畫面上的圖示排列方式。變更會立即套用。')),
-        row(tt('圖示大小'), '', segmented('tb-home-size', tt('圖示大小'), [['small', tt('小')], ['medium', tt('中')], ['large', tt('大')]], t.iconSize, (iconSize) => save({ iconSize }))),
+        h('p', { class: 'set-desc' }, tt('平板模式的主畫面和 Dock。變更會立即套用。')),
+        row(tt('介面大小'), tt('Dock 和桌面圖示的大小'), segmented('tb-home-size', tt('介面大小'), [['small', tt('小')], ['medium', tt('中')], ['large', tt('大')]], t.iconSize, (iconSize) => save({ iconSize }))),
         row(tt('排列順序'), tt('依類型：資料夾、應用程式、捷徑，然後是檔案'), segmented('tb-home-sort', tt('排列順序'), [['name', tt('名稱')], ['kind', tt('類型')], ['date', tt('修改時間')]], t.sort, (sort) => save({ sort }))),
         row(tt('名稱'), tt('圖示底下的名稱'), segmented('tb-home-labels', tt('名稱'), [[true, tt('顯示')], [false, tt('隱藏')]], t.labels, (labels) => save({ labels }))));
     },

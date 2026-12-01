@@ -17,13 +17,16 @@ html.tablet #windows > .win > .titlebar { cursor: default; }
 #tablet-home {
   --th-cell: 104px; --th-ico: 64px;
   position: absolute; inset: 0; z-index: 0; flex-direction: column; overflow: hidden;
-  /* the top is kept free for the edit-mode bar, so the cells do not move when it shows */
-  padding: 80px 28px 6px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+  /* the top is kept free for the edit-mode bar, so the cells do not move when it shows;
+     room at the sides too, so the cells do not spread over the whole width */
+  padding: 80px clamp(28px, 7vw, 120px) 6px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
 }
 #tablet-home[data-size="small"] { --th-cell: 84px; --th-ico: 48px; }
 #tablet-home[data-size="large"] { --th-cell: 128px; --th-ico: 80px; }
  /* pages of fixed cells: 6 × 4 in landscape, 4 × 6 in portrait (--cols / --rows from home.js) */
-.th-pages { flex: 1; min-height: 0; overflow: hidden; }
+/* the cells keep near their icons: the grid stops growing and sits in the middle */
+.th-pages { flex: 1; min-height: 0; overflow: hidden; width: 100%; margin: auto; max-width: calc(var(--cols, 6) * var(--th-cell) * 1.6); max-height: calc(var(--rows, 4) * var(--th-cell) * 1.7); }
+@media (orientation: portrait) { #tablet-home { padding-left: clamp(20px, 5vw, 64px); padding-right: clamp(20px, 5vw, 64px); } }
 .th-track { display: flex; height: 100%; transition: transform var(--anim, .2s) ease; }
 .th-page { flex: 0 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr)); gap: 6px; }
 .th-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 0; padding: 6px 2px; border-radius: 14px; cursor: pointer; }
@@ -72,25 +75,28 @@ html.tablet #windows > .win > .titlebar { cursor: default; }
 /* ---- dock: pinned | recent | tools */
 #tablet-dock {
   flex: none; align-items: center; justify-content: center; gap: 12px; z-index: 30;
-  height: calc(76px + env(safe-area-inset-bottom, 0px)); padding: 0 16px env(safe-area-inset-bottom, 0px);
+  --td-app: 56px; --td-ico: 46px;
+  height: calc(var(--td-app) + 20px + env(safe-area-inset-bottom, 0px)); padding: 0 16px env(safe-area-inset-bottom, 0px);
   background: var(--bar); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--border);
   overflow-x: auto; scrollbar-width: none;
 }
 #tablet-dock::-webkit-scrollbar { display: none; }
+#tablet-dock[data-size="small"] { --td-app: 48px; --td-ico: 38px; }
+#tablet-dock[data-size="large"] { --td-app: 66px; --td-ico: 56px; }
 .td-part { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .td-part[hidden], .td-sep[hidden] { display: none; }
-.td-sep { flex: none; width: 1px; height: 40px; background: var(--border); }
-.td-app, .td-btn { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 16px; background: transparent; color: var(--text); }
-.td-app .ico { width: 46px; height: 46px; }
+.td-sep { flex: none; width: 1px; height: calc(var(--td-app) * .72); background: var(--border); }
+.td-app, .td-btn { position: relative; flex: none; display: grid; place-items: center; width: var(--td-app); height: var(--td-app); padding: 0; border: 0; border-radius: calc(var(--td-app) * .29); background: transparent; color: var(--text); }
+.td-app .ico { width: var(--td-ico); height: var(--td-ico); }
 .td-app .ico svg { width: 100%; height: 100%; display: block; }
 .td-app.running::after { content: ""; position: absolute; bottom: 1px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--text); opacity: .7; }
 .td-app.front, .td-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .td-app.needs { opacity: .5; }
-.td-btn svg { width: 26px; height: 26px; display: block; }
+.td-btn svg { width: calc(var(--td-app) * .46); height: calc(var(--td-app) * .46); display: block; }
 .td-app:active, .td-btn:active { transform: scale(.94); }
 .td-btn:disabled { opacity: .35; }
 /* the home button sits in the bottom right corner */
-.td-home { position: absolute; right: 18px; top: 50%; margin-top: -28px; }
+.td-home { position: absolute; right: 18px; top: 50%; margin-top: calc(var(--td-app) / -2); }
 #tablet-dock { position: relative; }
 /* an app held over the dock: it would be pinned there */
 #tablet-dock.drop-ok { background: color-mix(in srgb, var(--accent) 22%, var(--bar)); box-shadow: inset 0 0 0 2px var(--accent); }
@@ -127,8 +133,9 @@ html.tablet #windows > .win > .titlebar { cursor: default; }
   /* no room for the recent apps on a phone: 多工 has them */
   #tablet-dock :is(.td-recent, .td-recent + .td-sep) { display: none; }
   .td-home { position: static; margin: 0; }
-  .td-app, .td-btn { width: 46px; height: 46px; }
-  .td-app .ico { width: 38px; height: 38px; }
+  #tablet-dock { --td-app: 46px; --td-ico: 38px; }
+  #tablet-dock[data-size="small"] { --td-app: 40px; --td-ico: 32px; }
+  #tablet-dock[data-size="large"] { --td-app: 52px; --td-ico: 44px; }
   #tablet-home { padding: 76px 10px 4px; }
 }
 

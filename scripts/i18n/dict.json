@@ -2887,14 +2887,6 @@
   "Tablet home screen",
   "タブレットのホーム画面"
  ],
- "平板模式主畫面上的圖示排列方式。變更會立即套用。": [
-  "How the icons are laid out on the home screen in tablet mode. Changes apply right away.",
-  "タブレットモードのホーム画面でのアイコンの並べ方です。変更はすぐに反映されます。"
- ],
- "圖示大小": [
-  "Icon size",
-  "アイコンのサイズ"
- ],
  "排列順序": [
   "Order",
   "並び順"
@@ -3122,5 +3114,17 @@
  "第 {0} 頁": [
   "Page {0}",
   "{0} ページ目"
+ ],
+ "介面大小": [
+  "Interface size",
+  "インターフェースのサイズ"
+ ],
+ "Dock 和桌面圖示的大小": [
+  "The size of the dock and the home screen icons",
+  "Dock とホーム画面のアイコンのサイズ"
+ ],
+ "平板模式的主畫面和 Dock。變更會立即套用。": [
+  "The home screen and the dock in tablet mode. Changes apply right away.",
+  "タブレットモードのホーム画面と Dock です。変更はすぐに反映されます。"
  ]
 }

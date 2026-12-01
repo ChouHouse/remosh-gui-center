@@ -219,6 +219,13 @@ module.exports = {
     {
       const shapeNow = () => page.locator('#tablet-home').evaluate((el) => [el.style.getPropertyValue('--cols'), el.style.getPropertyValue('--rows')].join('x'));
       check((await shapeNow()) === '6x4', 'landscape: 6 columns × 4 rows, as on an iPad');
+      const sides = await page.evaluate(() => {
+        const hm = document.querySelector('#tablet-home').getBoundingClientRect();
+        const pg = document.querySelector('#tablet-home .th-pages').getBoundingClientRect();
+        return { left: pg.left - hm.left, right: hm.right - pg.right, width: pg.width, screen: hm.width };
+      });
+      check(sides.left >= 60 && Math.abs(sides.left - sides.right) < 2 && sides.width <= 6 * 104 * 1.6 + 1,
+        'the cells keep room at the left and right instead of spreading over the whole width', JSON.stringify(sides));
       const vp = page.viewportSize();
       const wasFull = await page.evaluate(() => !!document.fullscreenElement);
       if (wasFull) await page.evaluate(() => document.exitFullscreen());
@@ -306,10 +313,13 @@ module.exports = {
     check(await waitSetting((st) => st.tablet?.sort === 'kind'), 'it is saved at once');
     await sw.locator('#tb-home-size button[data-value="large"]').click();
     await sw.locator('#tb-home-labels button[data-value="false"]').click();
-    check(await waitSetting((st) => st.tablet?.iconSize === 'large' && st.tablet?.labels === false), 'icon size and names too');
+    check(await waitSetting((st) => st.tablet?.iconSize === 'large' && st.tablet?.labels === false), 'interface size and names too');
     await sw.locator('.traffic .close').evaluate((el) => el.click());
     await page.waitForFunction(() => !document.querySelector('#windows > .win.focused'));
     check((await page.locator('#tablet-home').getAttribute('data-size')) === 'large' && !(await page.locator('#tablet-home .th-item .name').first().isVisible()), 'the home screen follows: large icons, no names');
+    const dockApp = await page.locator('#tablet-dock .td-app').first().boundingBox();
+    check((await page.locator('#tablet-dock').getAttribute('data-size')) === 'large' && Math.round(dockApp.width) === 66,
+      '介面大小 sizes the dock as well', String(dockApp?.width));
     // the order is for icons without a cell of their own: forget the cells the drags above gave them
     fs.rmSync(`${desk}/tablet.inv-remosh_gui-config`, { force: true });
     await page.evaluate(() => import('/js/core/events.js').then((m) => m.emit(m.EVENTS.tabletChanged, true)));

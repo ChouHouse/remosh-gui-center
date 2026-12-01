@@ -112,6 +112,7 @@ const appButton = (app, { running }) =>
   }, h('span', { class: 'ico', html: app.icon() }));
 
 function render() {
+  dock.dataset.size = getSettings().tablet.iconSize; // 設定 › 平板 › 桌面 › 介面大小: the dock and the home screen together
   homeBtn.disabled = !wm.focused;
   const pinned = pinnedIds();
   pins.replaceChildren(...pinned.map((id) => appButton(getApp(id), { running: windowsOf(id).length > 0 })));
